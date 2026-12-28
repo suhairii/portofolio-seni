@@ -3,10 +3,11 @@
 import { useState } from "react";
 import type { Artwork } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
-import { TidalHero } from "@/components/sections/TidalHero";
-import { PanoramicSpreads } from "@/components/sections/PanoramicSpreads";
-import { ArtifactRoom } from "@/components/sections/ArtifactRoom";
-import { ExhibitionArchive } from "@/components/sections/ExhibitionArchive";
+import { OceanBackdrop } from "@/components/ui/OceanBackdrop";
+import { EditorialBoardHero } from "@/components/sections/EditorialBoardHero";
+import { SpreadGallery } from "@/components/sections/SpreadGallery";
+import { PrintedEditionRoom } from "@/components/sections/PrintedEditionRoom";
+import { VisualIndex } from "@/components/sections/VisualIndex";
 import { ArtworkLightbox } from "@/components/ui/ArtworkLightbox";
 
 interface PortfolioGalleryProps {
@@ -16,33 +17,38 @@ interface PortfolioGalleryProps {
 export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
 
-  const heroWork =
+  const heroPoster =
     artworks.find((item) => item.featuredInHero) ?? artworks[0];
+  const studyWork =
+    artworks.find((item) => item.format === "study") ?? artworks[1];
   const spreadWorks = artworks.filter((item) => item.featuredInSpreads);
+  const featuredSpread =
+    spreadWorks.find((item) => item.id === "current-scroll") ?? spreadWorks[0];
   const bookmarkWorks = artworks.filter((item) => item.featuredInBookmarks);
-  const studyWork = artworks.find((item) => item.format === "study");
 
   return (
     <>
+      <OceanBackdrop />
       <Navbar />
       <main>
-        <TidalHero
-          featuredWork={heroWork}
+        <EditorialBoardHero
+          poster={heroPoster}
+          study={studyWork}
+          featuredSpread={featuredSpread}
           onInspect={setSelectedArtwork}
         />
-        <PanoramicSpreads
+        <SpreadGallery
           spreads={spreadWorks}
           onInspect={setSelectedArtwork}
         />
-        <ArtifactRoom
-          coverWork={heroWork}
+        <PrintedEditionRoom
+          coverWork={heroPoster}
           spreadWorks={spreadWorks}
           bookmarks={bookmarkWorks}
           onInspect={setSelectedArtwork}
         />
-        <ExhibitionArchive
+        <VisualIndex
           artworks={artworks}
-          studyWork={studyWork}
           onInspect={setSelectedArtwork}
         />
       </main>

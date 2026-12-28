@@ -1,25 +1,41 @@
 "use client";
 
-import { Moon, Sun } from "@phosphor-icons/react";
-import { useOceanTheme } from "@/components/layout/ThemeProvider";
+import { useEffect, useState } from "react";
 
 export function Navbar() {
-  const { theme, toggleTheme } = useOceanTheme();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const sentinel = document.getElementById("nav-sentinel");
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setScrolled(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-8">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        scrolled
+          ? "border-b border-[var(--ocean-line)] bg-[#edf5f7]/88 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
       <nav
         aria-label="Primary"
-        className="ocean-glass mx-auto flex h-16 max-w-[1360px] items-center justify-between rounded-full px-5 sm:px-7"
+        className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-6 sm:px-10"
       >
         <a
           href="#top"
-          className="font-display text-2xl font-medium tracking-tight text-[var(--ocean-ink)] transition-opacity hover:opacity-80"
+          className="font-display text-2xl font-medium tracking-tight text-[var(--ocean-ink)] transition-opacity hover:opacity-75"
         >
           Portofolio
         </a>
 
-        <div className="hidden items-center gap-8 text-sm font-medium text-[var(--ocean-muted)] md:flex">
+        <div className="flex items-center gap-7 text-[13px] font-medium text-[var(--ocean-muted)] sm:gap-10">
           <a
             href="#spreads"
             className="whitespace-nowrap transition-colors hover:text-[var(--ocean-ink)]"
@@ -27,41 +43,18 @@ export function Navbar() {
             Spreads
           </a>
           <a
-            href="#folio-3d"
+            href="#edition"
             className="whitespace-nowrap transition-colors hover:text-[var(--ocean-ink)]"
           >
             Folio 3D
           </a>
           <a
-            href="#archive"
+            href="#index"
             className="whitespace-nowrap transition-colors hover:text-[var(--ocean-ink)]"
           >
             Archive
           </a>
         </div>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={
-            theme === "light"
-              ? "Switch to Abyssal Tide dark mode"
-              : "Switch to Morning Tide light mode"
-          }
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--ocean-border)] bg-[var(--ocean-surface-elevated)] px-4 text-xs font-medium text-[var(--ocean-ink)] transition-colors hover:border-[var(--accent-sun)] active:scale-[0.98]"
-        >
-          {theme === "light" ? (
-            <>
-              <Moon size={16} weight="light" />
-              <span className="hidden sm:inline">Abyssal</span>
-            </>
-          ) : (
-            <>
-              <Sun size={16} weight="light" />
-              <span className="hidden sm:inline">Morning</span>
-            </>
-          )}
-        </button>
       </nav>
     </header>
   );

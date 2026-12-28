@@ -1,48 +1,27 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 :root {
-  --ocean-canvas: #d2e0e3;
-  --ocean-canvas-deep: #bfd2d6;
-  --ocean-surface: #eaf2f3;
-  --ocean-surface-elevated: #f3f8f8;
-  --ocean-mid: #6faab0;
-  --ocean-teal: #246b78;
-  --ocean-deep: #164652;
-  --ocean-ink: #0d2730;
-  --ocean-muted: #395c66;
-  --ocean-border: rgba(13, 39, 48, 0.14);
-  --ocean-shadow: rgba(14, 47, 58, 0.16);
-  --accent-sun: #df8334;
-  --accent-sun-hover: #c96f22;
-  --accent-sun-ink: #fffaf5;
-}
-
-.dark {
-  --ocean-canvas: #091b22;
-  --ocean-canvas-deep: #061318;
-  --ocean-surface: #102a34;
-  --ocean-surface-elevated: #153642;
-  --ocean-mid: #2a6d7a;
-  --ocean-teal: #78bdb7;
-  --ocean-deep: #9ad4cf;
-  --ocean-ink: #ebf5f4;
-  --ocean-muted: #9ebbc0;
-  --ocean-border: rgba(168, 218, 212, 0.16);
-  --ocean-shadow: rgba(2, 10, 14, 0.52);
-  --accent-sun: #eb9648;
-  --accent-sun-hover: #f3a65f;
-  --accent-sun-ink: #091b22;
+  /* Luminous Bright Ocean-Mist Editorial Palette (Inspired by Reference Board) */
+  --ocean-sky: #ebf4f6;
+  --ocean-mist: #d9e8ec;
+  --ocean-tide: #c2dae0;
+  --ocean-paper: #f7fbfc;
+  --ocean-celadon: #7cb9b6;
+  --ocean-teal: #1d6474;
+  --ocean-ink: #0d323d;
+  --ocean-muted: #426873;
+  --ocean-line: rgba(13, 50, 61, 0.12);
+  --ocean-shadow: rgba(17, 68, 82, 0.14);
+  --accent-sun: #e58735;
 }
 
 @theme inline {
-  --color-ocean-canvas: var(--ocean-canvas);
-  --color-ocean-surface: var(--ocean-surface);
-  --color-ocean-elevated: var(--ocean-surface-elevated);
-  --color-ocean-mid: var(--ocean-mid);
+  --color-ocean-sky: var(--ocean-sky);
+  --color-ocean-mist: var(--ocean-mist);
+  --color-ocean-tide: var(--ocean-tide);
+  --color-ocean-paper: var(--ocean-paper);
+  --color-ocean-celadon: var(--ocean-celadon);
   --color-ocean-teal: var(--ocean-teal);
-  --color-ocean-deep: var(--ocean-deep);
   --color-ocean-ink: var(--ocean-ink);
   --color-ocean-muted: var(--ocean-muted);
   --color-accent-sun: var(--accent-sun);
@@ -51,76 +30,86 @@
 }
 
 html {
-  background-color: var(--ocean-canvas);
+  background-color: var(--ocean-sky);
   color: var(--ocean-ink);
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--ocean-canvas);
+  background: linear-gradient(
+    180deg,
+    #edf5f7 0%,
+    #dcebee 34%,
+    #cde1e6 68%,
+    #bdd6dd 100%
+  );
+  background-attachment: scroll;
   color: var(--ocean-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  min-height: 100dvh;
 }
 
 ::selection {
-  background-color: var(--accent-sun);
-  color: var(--accent-sun-ink);
+  background-color: #1d6474;
+  color: #f7fbfc;
 }
 
-/* Subtle archival paper grain strictly on fixed non-scrolling layer */
-.ocean-paper-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.032;
-  background-image: radial-gradient(
-    rgba(13, 39, 48, 0.7) 0.55px,
-    transparent 0.55px
-  );
-  background-size: 4px 4px;
+/* Crisp gallery print elevation tinted to ocean teal */
+.art-plate {
+  box-shadow:
+    0 24px 48px -22px rgba(15, 58, 70, 0.22),
+    0 6px 16px -8px rgba(15, 58, 70, 0.12);
 }
 
-.dark .ocean-paper-grain {
-  opacity: 0.04;
-  background-image: radial-gradient(
-    rgba(235, 245, 244, 0.65) 0.55px,
-    transparent 0.55px
-  );
+.art-plate-soft {
+  box-shadow:
+    0 14px 32px -16px rgba(15, 58, 70, 0.18),
+    0 4px 10px -6px rgba(15, 58, 70, 0.1);
 }
 
-/* Tinted ocean exhibition plate shadow */
-.plate-shadow {
-  box-shadow: 0 22px 48px -18px var(--ocean-shadow),
-    0 6px 16px -6px var(--ocean-shadow);
-}
-
-/* Frosted ocean bar approximation with reduced-transparency fallback */
-.ocean-glass {
-  background-color: color-mix(in srgb, var(--ocean-surface) 76%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid var(--ocean-border);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .ocean-glass {
-    background-color: var(--ocean-surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+/* Featherweight pure-CSS ocean current drift (GPU transform only) */
+@keyframes oceanDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2.5%, 6px, 0);
   }
 }
 
+@keyframes sunBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.03);
+    opacity: 1;
+  }
+}
+
+.animate-ocean-drift {
+  animation: oceanDrift 18s ease-in-out infinite;
+}
+
+.animate-ocean-drift-slow {
+  animation: oceanDrift 26s ease-in-out infinite reverse;
+}
+
+.animate-sun-breathe {
+  animation: sunBreathe 9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-ocean-drift,
+  .animate-ocean-drift-slow,
+  .animate-sun-breathe {
+    animation: none !important;
   }
 }
