@@ -9,6 +9,8 @@ import {
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 import { LagoonCurrentLayer } from "@/components/sea/LagoonCurrentLayer";
+import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
+import { SeaFloraLayer } from "@/components/sea/SeaFloraLayer";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
@@ -35,7 +37,9 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
     >
       <BrushPaintedBackground variant="archive" direction="ltr" />
+      <JellyfishDriftLayer zone="archive" />
       <LagoonCurrentLayer />
+      <SeaFloraLayer zone="archive" />
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">

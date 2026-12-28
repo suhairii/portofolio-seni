@@ -4,6 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
+import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
+import { SeaFloraLayer } from "@/components/sea/SeaFloraLayer";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface SpreadGalleryProps {
@@ -20,6 +22,8 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
     >
       <BrushPaintedBackground variant="spreads" direction="ltr" />
+      <JellyfishDriftLayer zone="spreads" />
+      <SeaFloraLayer zone="spreads" />
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="overflow-hidden">

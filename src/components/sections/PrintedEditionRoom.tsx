@@ -7,6 +7,7 @@ import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
+import { SeaFloraLayer } from "@/components/sea/SeaFloraLayer";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
@@ -41,7 +42,8 @@ export function PrintedEditionRoom({
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
     >
       <BrushPaintedBackground variant="edition" direction="rtl" />
-      <JellyfishDriftLayer />
+      <JellyfishDriftLayer zone="edition" />
+      <SeaFloraLayer zone="edition" />
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="overflow-hidden">

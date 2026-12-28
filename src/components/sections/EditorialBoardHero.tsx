@@ -10,6 +10,8 @@ import {
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
+import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
+import { SeaFloraLayer } from "@/components/sea/SeaFloraLayer";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface EditorialBoardHeroProps {
@@ -44,6 +46,8 @@ export function EditorialBoardHero({
       className="relative z-10 min-h-[100dvh] overflow-hidden bg-transparent pt-20 pb-14 sm:pt-24 sm:pb-24"
     >
       <BrushPaintedBackground variant="hero" direction="ltr" />
+      <JellyfishDriftLayer zone="hero" />
+      <SeaFloraLayer zone="hero" />
 
       <div id="nav-sentinel" className="h-1 w-full" aria-hidden="true" />
 
