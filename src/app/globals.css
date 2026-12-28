@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --ocean-canvas: #d2e0e3;
+  --ocean-canvas-deep: #bfd2d6;
+  --ocean-surface: #eaf2f3;
+  --ocean-surface-elevated: #f3f8f8;
+  --ocean-mid: #6faab0;
+  --ocean-teal: #246b78;
+  --ocean-deep: #164652;
+  --ocean-ink: #0d2730;
+  --ocean-muted: #395c66;
+  --ocean-border: rgba(13, 39, 48, 0.14);
+  --ocean-shadow: rgba(14, 47, 58, 0.16);
+  --accent-sun: #df8334;
+  --accent-sun-hover: #c96f22;
+  --accent-sun-ink: #fffaf5;
+}
+
+.dark {
+  --ocean-canvas: #091b22;
+  --ocean-canvas-deep: #061318;
+  --ocean-surface: #102a34;
+  --ocean-surface-elevated: #153642;
+  --ocean-mid: #2a6d7a;
+  --ocean-teal: #78bdb7;
+  --ocean-deep: #9ad4cf;
+  --ocean-ink: #ebf5f4;
+  --ocean-muted: #9ebbc0;
+  --ocean-border: rgba(168, 218, 212, 0.16);
+  --ocean-shadow: rgba(2, 10, 14, 0.52);
+  --accent-sun: #eb9648;
+  --accent-sun-hover: #f3a65f;
+  --accent-sun-ink: #091b22;
+}
+
+@theme inline {
+  --color-ocean-canvas: var(--ocean-canvas);
+  --color-ocean-surface: var(--ocean-surface);
+  --color-ocean-elevated: var(--ocean-surface-elevated);
+  --color-ocean-mid: var(--ocean-mid);
+  --color-ocean-teal: var(--ocean-teal);
+  --color-ocean-deep: var(--ocean-deep);
+  --color-ocean-ink: var(--ocean-ink);
+  --color-ocean-muted: var(--ocean-muted);
+  --color-accent-sun: var(--accent-sun);
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--ocean-canvas);
+  color: var(--ocean-ink);
+  scroll-behavior: auto;
+}
+
+body {
+  background-color: var(--ocean-canvas);
+  color: var(--ocean-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::selection {
+  background-color: var(--accent-sun);
+  color: var(--accent-sun-ink);
+}
+
+/* Subtle archival paper grain strictly on fixed non-scrolling layer */
+.ocean-paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: radial-gradient(
+    rgba(13, 39, 48, 0.7) 0.55px,
+    transparent 0.55px
+  );
+  background-size: 4px 4px;
+}
+
+.dark .ocean-paper-grain {
+  opacity: 0.04;
+  background-image: radial-gradient(
+    rgba(235, 245, 244, 0.65) 0.55px,
+    transparent 0.55px
+  );
+}
+
+/* Tinted ocean exhibition plate shadow */
+.plate-shadow {
+  box-shadow: 0 22px 48px -18px var(--ocean-shadow),
+    0 6px 16px -6px var(--ocean-shadow);
+}
+
+/* Frosted ocean bar approximation with reduced-transparency fallback */
+.ocean-glass {
+  background-color: color-mix(in srgb, var(--ocean-surface) 76%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--ocean-border);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ocean-glass {
+    background-color: var(--ocean-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,13 +1,21 @@
-.env
-*.log
-__pycache__/
-.venv/
-venv/
-output/
-backups/
-.DS_Store
+# Dependencies
 node_modules/
+.pnp
+.pnp.*
+
+# Next.js
 .next/
-dist/
+out/
 build/
-.cache/
+
+# Environment
+.env
+.env*.local
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
