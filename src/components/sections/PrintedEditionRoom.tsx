@@ -8,6 +8,7 @@ import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
+import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
 
 interface PrintedEditionRoomProps {
   coverWork: Artwork;
@@ -36,8 +37,10 @@ export function PrintedEditionRoom({
   return (
     <section
       id="edition"
-      className="relative z-10 scroll-mt-16 overflow-hidden bg-[var(--sea-jade-mist)] py-20 sm:py-28"
+      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
     >
+      {/* Underwater ink-in-water diffusion bloom + calligraphy stroke */}
+      <ChineseInkLayer variant="edition" />
       {/* Scroll-triggered translucent sea-green jellyfish & rising bubbles */}
       <JellyfishDriftLayer />
 

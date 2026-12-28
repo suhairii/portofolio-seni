@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Artwork } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
 import { OceanBackdrop } from "@/components/ui/OceanBackdrop";
+import { InkWashDiffusion } from "@/components/sea/InkWashDiffusion";
 import { ScrollWaveDivider } from "@/components/sea/ScrollWaveDivider";
 import { EditorialBoardHero } from "@/components/sections/EditorialBoardHero";
 import { SpreadGallery } from "@/components/sections/SpreadGallery";
@@ -29,9 +30,10 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
 
   return (
     <>
+      <InkWashDiffusion />
       <OceanBackdrop />
       <Navbar />
-      <main>
+      <main className="relative z-10">
         <EditorialBoardHero
           poster={heroPoster}
           study={studyWork}
@@ -39,12 +41,11 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
-        {/* Scroll-triggered wave transition: Surface Mist -> Celadon Spreads */}
+        {/* Scroll-triggered translucent sea-green wave ribbons */}
         <ScrollWaveDivider
-          fromColor="#edf7f4"
-          backColor="#cbe9df"
-          midColor="#b8e2d5"
-          toColor="#d7efe7"
+          backColor="#9cd7c8"
+          midColor="#74c0b0"
+          frontColor="#177a6b"
         />
 
         <SpreadGallery
@@ -52,12 +53,10 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
-        {/* Scroll-triggered wave transition: Celadon -> Jade Mist (Jellyfish Zone) */}
         <ScrollWaveDivider
-          fromColor="#d7efe7"
-          backColor="#a7d8ca"
-          midColor="#96d0bf"
-          toColor="#c1e5db"
+          backColor="#88ccb9"
+          midColor="#5eb1a1"
+          frontColor="#146b5e"
           flip
         />
 
@@ -68,12 +67,10 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
-        {/* Scroll-triggered wave transition: Jade Mist -> Lagoon Archive */}
         <ScrollWaveDivider
-          fromColor="#c1e5db"
-          backColor="#95cbbe"
-          midColor="#87c4b5"
-          toColor="#add9ce"
+          backColor="#7bc2b2"
+          midColor="#52a495"
+          frontColor="#126155"
         />
 
         <VisualIndex
@@ -81,12 +78,10 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
-        {/* Calm closing shore tide into Footer */}
         <ScrollWaveDivider
-          fromColor="#add9ce"
-          backColor="#88c2b4"
-          midColor="#7ebbb0"
-          toColor="#9bcfc2"
+          backColor="#72b9a9"
+          midColor="#4c9d8e"
+          frontColor="#0f574c"
           flip
         />
       </main>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
+import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
 
 interface SpreadGalleryProps {
   spreads: Artwork[];
@@ -16,9 +17,12 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
   return (
     <section
       id="spreads"
-      className="relative z-10 scroll-mt-16 bg-[var(--sea-celadon)] py-20 sm:py-28"
+      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-[1380px] px-6 sm:px-10">
+      {/* Scroll-triggered ink blooms & sweeping calligraphy brush strokes */}
+      <ChineseInkLayer variant="spreads" />
+
+      <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-10">
         <motion.h2
           initial={reduce ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}

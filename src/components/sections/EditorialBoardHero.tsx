@@ -10,6 +10,7 @@ import {
 } from "motion/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
+import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
 
 interface EditorialBoardHeroProps {
   poster: Artwork;
@@ -39,11 +40,14 @@ export function EditorialBoardHero({
     <section
       id="top"
       ref={sectionRef}
-      className="relative z-10 min-h-[100dvh] bg-[var(--sea-surface)] pt-24 pb-16 sm:pt-28 sm:pb-24"
+      className="relative z-10 min-h-[100dvh] overflow-hidden bg-transparent pt-24 pb-16 sm:pt-28 sm:pb-24"
     >
+      {/* Opening Chinese Ink-Wash Bloom & Shanshui Coastal Brushstroke */}
+      <ChineseInkLayer variant="hero" />
+
       <div id="nav-sentinel" className="h-1 w-full" aria-hidden="true" />
 
-      <div className="mx-auto max-w-[1380px] px-6 sm:px-10">
+      <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-10">
         {/* Quiet editorial masthead */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 18 }}

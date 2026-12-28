@@ -37,7 +37,14 @@ html {
 }
 
 body {
-  background-color: var(--sea-surface);
+  background: linear-gradient(
+    180deg,
+    #edf7f4 0%,
+    #dbf1ea 28%,
+    #c6e8de 58%,
+    #b1dcd0 84%,
+    #9fd2c5 100%
+  );
   color: var(--sea-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
