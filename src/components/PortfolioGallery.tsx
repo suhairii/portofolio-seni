@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Artwork } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
 import { OceanBackdrop } from "@/components/ui/OceanBackdrop";
-import { InkWashDiffusion } from "@/components/sea/InkWashDiffusion";
+import { BrushWashCanvas } from "@/components/sea/BrushWashCanvas";
 import { ScrollWaveDivider } from "@/components/sea/ScrollWaveDivider";
 import { EditorialBoardHero } from "@/components/sections/EditorialBoardHero";
 import { SpreadGallery } from "@/components/sections/SpreadGallery";
@@ -30,7 +30,7 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
 
   return (
     <>
-      <InkWashDiffusion />
+      <BrushWashCanvas />
       <OceanBackdrop />
       <Navbar />
       <main className="relative z-10">

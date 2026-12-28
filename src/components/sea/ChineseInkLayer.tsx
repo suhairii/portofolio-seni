@@ -17,11 +17,9 @@ interface ChineseInkLayerProps {
 }
 
 /**
- * Scroll-triggered Chinese ink-wash (Shuimohua) background engine.
- * Combines calligraphic brush strokes (pathLength drawn on scroll) with
- * multi-layered ink-in-water blooms (organic translucent pigment pools
- * diffusing outward on wet sea-green paper). Pure GPU transform/opacity,
- * zero WebGL, zero heavy per-frame SVG filters.
+ * Scroll-triggered Chinese brushwork (Shuimohua) background layers.
+ * Strictly sweeping calligraphic brush bands, watery wash ribbons, and
+ * misty Shanshui coastal mountain sweeps (zero round polka-dot blobs).
  */
 export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -36,23 +34,16 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 65,
+    stiffness: 68,
     damping: 24,
-    mass: 0.7,
+    mass: 0.65,
   });
 
-  // Brush strokes paint themselves smoothly as user scrolls into the section
-  const brushProgressA = useTransform(smooth, [0.02, 0.58], [0, 1]);
-  const brushProgressB = useTransform(smooth, [0.14, 0.78], [0, 1]);
-
-  // Ink-in-water diffusion blooms expand gently outward like pigment hitting wet paper
-  const bloomScaleA = useTransform(smooth, [0, 0.55, 1], [0.45, 1.08, 1.24]);
-  const bloomScaleB = useTransform(smooth, [0.08, 0.65, 1], [0.38, 1.02, 1.18]);
-  const bloomOpacityA = useTransform(smooth, [0, 0.25, 0.85, 1], [0.06, 0.42, 0.36, 0.14]);
-  const bloomOpacityB = useTransform(smooth, [0.05, 0.32, 0.88, 1], [0.04, 0.34, 0.3, 0.12]);
-  const driftX = useTransform(smooth, [0, 1], [-28, 36]);
-  const driftY = useTransform(smooth, [0, 1], [24, -34]);
-  const mountainY = useTransform(smooth, [0, 1], [32, -24]);
+  // Brush sweeps draw themselves cleanly as user scrolls through each section
+  const sweepA = useTransform(smooth, [0.02, 0.56], [0, 1]);
+  const sweepB = useTransform(smooth, [0.16, 0.78], [0, 1]);
+  const sweepX = useTransform(smooth, [0, 1], [-24, 32]);
+  const mountainY = useTransform(smooth, [0, 1], [30, -24]);
 
   if (variant === "hero") {
     return (
@@ -61,53 +52,59 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        {/* Opening ink-in-water bloom on page load + subtle scroll drift */}
-        <motion.div
-          initial={reduce ? false : { scale: 0.42, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 2.1, ease: EASE_OCEAN }}
-          style={reduce ? undefined : { y: driftY }}
-          className="absolute -left-24 -top-16 h-[560px] w-[620px] will-change-transform sm:h-[680px] sm:w-[760px]"
+        {/* Broad horizontal opening watercolor brush wash across upper hero */}
+        <svg
+          viewBox="0 0 1440 520"
+          preserveAspectRatio="none"
+          fill="none"
+          className="absolute inset-x-0 top-10 h-[360px] w-full sm:h-[460px]"
         >
-          <svg viewBox="0 0 600 540" fill="none" className="h-full w-full">
-            <defs>
-              <radialGradient id="heroInkMain" cx="46%" cy="48%" r="52%">
-                <stop offset="0%" stopColor="#1c8070" stopOpacity="0.22" />
-                <stop offset="44%" stopColor="#5db5a6" stopOpacity="0.14" />
-                <stop offset="76%" stopColor="#9ad8ca" stopOpacity="0.07" />
-                <stop offset="100%" stopColor="#edf7f4" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="heroInkRim" cx="55%" cy="44%" r="48%">
-                <stop offset="0%" stopColor="#146358" stopOpacity="0.15" />
-                <stop offset="65%" stopColor="#7dc8b8" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#edf7f4" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            {/* Organic multi-lobe ink diffusion puddle */}
-            <path
-              d="M118 228 C82 146, 168 62, 272 78 C346 88, 398 54, 466 108 C538 164, 548 282, 474 358 C410 422, 336 470, 232 454 C138 438, 62 346, 118 228 Z"
-              fill="url(#heroInkMain)"
-            />
-            <path
-              d="M162 254 C136 184, 214 120, 304 134 C382 146, 444 214, 412 296 C380 374, 278 408, 204 374 C150 350, 178 298, 162 254 Z"
-              fill="url(#heroInkRim)"
-            />
-            {/* Delicate wet-edge watercolor bleed ring */}
-            <path
-              d="M132 232 C104 162, 184 86, 278 96 C356 104, 434 114, 478 184 C520 250, 484 354, 404 398 C318 446, 186 432, 138 346"
-              stroke="#177a6b"
-              strokeOpacity="0.11"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </motion.div>
+          <defs>
+            <linearGradient id="heroBrushGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#167c6c" stopOpacity="0" />
+              <stop offset="22%" stopColor="#167c6c" stopOpacity="0.16" />
+              <stop offset="68%" stopColor="#5db5a6" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#8ed0c3" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* Wide watery brush-wash belly */}
+          <motion.path
+            d="M-40 165 C220 92, 510 218, 860 132 C1120 68, 1290 156, 1480 108"
+            stroke="url(#heroBrushGrad)"
+            strokeWidth="76"
+            strokeLinecap="round"
+            initial={reduce ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 2.0, ease: EASE_OCEAN }}
+          />
+          {/* Fine bristle-edge calligraphy core */}
+          <motion.path
+            d="M-30 156 C230 88, 520 208, 868 124 C1124 62, 1294 148, 1470 102"
+            stroke="#177a6b"
+            strokeOpacity="0.2"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            initial={reduce ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 2.2, delay: 0.12, ease: EASE_OCEAN }}
+          />
+          <motion.path
+            d="M20 184 C260 116, 540 232, 888 152 C1140 94, 1300 170, 1460 134"
+            stroke="#177a6b"
+            strokeOpacity="0.12"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            initial={reduce ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 2.35, delay: 0.24, ease: EASE_OCEAN }}
+          />
+        </svg>
 
-        {/* Distant Chinese Shanshui coastal ink mountains & calligraphic brush sweep */}
+        {/* Distant Chinese Shanshui coastal ink-washed mountain ridges */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.6, delay: 0.25, ease: EASE_OCEAN }}
+          transition={{ duration: 1.5, delay: 0.2, ease: EASE_OCEAN }}
           style={reduce ? undefined : { y: mountainY }}
           className="absolute inset-x-0 bottom-0 h-[340px] will-change-transform sm:h-[420px]"
         >
@@ -119,18 +116,17 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
           >
             <defs>
               <linearGradient id="shanshuiFar" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#1e7b6d" stopOpacity="0.16" />
-                <stop offset="68%" stopColor="#6ebdb0" stopOpacity="0.09" />
+                <stop offset="0%" stopColor="#1c7b6d" stopOpacity="0.16" />
+                <stop offset="68%" stopColor="#6ebdb0" stopOpacity="0.08" />
                 <stop offset="100%" stopColor="#edf7f4" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="shanshuiNear" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stopColor="#115b50" stopOpacity="0.14" />
-                <stop offset="72%" stopColor="#56ad9f" stopOpacity="0.06" />
+                <stop offset="72%" stopColor="#56ad9f" stopOpacity="0.05" />
                 <stop offset="100%" stopColor="#edf7f4" stopOpacity="0" />
               </linearGradient>
             </defs>
 
-            {/* Misty ink-washed mountain silhouette */}
             <path
               d="M0 320 C140 240, 230 164, 346 196 C440 222, 520 120, 646 156 C760 188, 868 264, 1004 204 C1126 150, 1252 96, 1440 168 L1440 420 L0 420 Z"
               fill="url(#shanshuiFar)"
@@ -140,7 +136,6 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
               fill="url(#shanshuiNear)"
             />
 
-            {/* Calligraphic sweeping ink brush stroke drawn on load */}
             <motion.path
               d="M-40 286 C180 218, 396 312, 654 242 C898 176, 1142 264, 1480 186"
               stroke="#177a6b"
@@ -149,17 +144,7 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
               strokeLinecap="round"
               initial={reduce ? false : { pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 2.2, delay: 0.35, ease: EASE_OCEAN }}
-            />
-            <motion.path
-              d="M60 308 C290 252, 514 334, 774 268 C1010 208, 1220 278, 1460 222"
-              stroke="#177a6b"
-              strokeOpacity="0.11"
-              strokeWidth="12"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 2.5, delay: 0.5, ease: EASE_OCEAN }}
+              transition={{ duration: 2.2, delay: 0.3, ease: EASE_OCEAN }}
             />
           </svg>
         </motion.div>
@@ -174,102 +159,70 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        {/* Scroll-triggered blooming ink cloud upper-right */}
-        <motion.div
-          style={
-            reduce
-              ? { opacity: 0.34 }
-              : { scale: bloomScaleA, opacity: bloomOpacityA, x: driftX }
-          }
-          className="absolute -right-24 top-10 h-[520px] w-[580px] origin-center will-change-transform"
-        >
-          <svg viewBox="0 0 560 500" fill="none" className="h-full w-full">
-            <defs>
-              <radialGradient id="spreadInkA" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#146c5f" stopOpacity="0.34" />
-                <stop offset="48%" stopColor="#4da899" stopOpacity="0.18" />
-                <stop offset="82%" stopColor="#94d2c4" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#d7efe7" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <path
-              d="M94 214 C72 132, 166 56, 268 74 C362 90, 466 118, 488 214 C510 310, 424 416, 308 424 C192 432, 118 308, 94 214 Z"
-              fill="url(#spreadInkA)"
-            />
-            <path
-              d="M144 236 C128 168, 212 108, 294 126 C378 144, 434 218, 404 294 C374 370, 262 394, 194 348"
-              stroke="#177a6b"
-              strokeOpacity="0.18"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </svg>
-        </motion.div>
-
-        {/* Scroll-triggered lower-left ink wash bleed */}
-        <motion.div
-          style={
-            reduce
-              ? { opacity: 0.28 }
-              : { scale: bloomScaleB, opacity: bloomOpacityB, y: driftY }
-          }
-          className="absolute -left-28 bottom-10 h-[460px] w-[540px] origin-center will-change-transform"
-        >
-          <svg viewBox="0 0 540 460" fill="none" className="h-full w-full">
-            <defs>
-              <radialGradient id="spreadInkB" cx="48%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#1d7e6f" stopOpacity="0.28" />
-                <stop offset="55%" stopColor="#65b8aa" stopOpacity="0.13" />
-                <stop offset="100%" stopColor="#d7efe7" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <path
-              d="M78 242 C66 156, 148 76, 258 84 C364 92, 454 166, 444 264 C434 362, 330 412, 224 398 C126 384, 90 322, 78 242 Z"
-              fill="url(#spreadInkB)"
-            />
-          </svg>
-        </motion.div>
-
-        {/* Sweeping Chinese calligraphy brush strokes painted by scroll */}
-        <svg
-          viewBox="0 0 1440 900"
+        <motion.svg
+          style={reduce ? undefined : { x: sweepX }}
+          viewBox="0 0 1440 960"
           preserveAspectRatio="none"
           fill="none"
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0 h-full w-full will-change-transform"
         >
+          <defs>
+            <linearGradient id="spreadBrushA" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#146c5f" stopOpacity="0" />
+              <stop offset="28%" stopColor="#146c5f" stopOpacity="0.16" />
+              <stop offset="76%" stopColor="#58b2a2" stopOpacity="0.11" />
+              <stop offset="100%" stopColor="#d7efe7" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="spreadBrushB" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stopColor="#177a6b" stopOpacity="0" />
+              <stop offset="30%" stopColor="#177a6b" stopOpacity="0.15" />
+              <stop offset="78%" stopColor="#65b8aa" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#d7efe7" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+
+          {/* Upper wide wet brush wash + fine dry-brush streaks */}
           <motion.path
-            d="M-60 220 C210 116, 468 294, 764 192 C1042 96, 1244 238, 1500 148"
+            d="M-80 218 C210 112, 478 296, 780 186 C1050 88, 1254 232, 1520 140"
+            stroke="url(#spreadBrushA)"
+            strokeWidth="86"
+            strokeLinecap="round"
+            style={reduce ? undefined : { pathLength: sweepA }}
+          />
+          <motion.path
+            d="M-60 206 C220 106, 486 286, 788 178 C1056 82, 1260 222, 1500 132"
             stroke="#177a6b"
-            strokeOpacity="0.2"
+            strokeOpacity="0.22"
             strokeWidth="3.5"
             strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressA }}
+            style={reduce ? undefined : { pathLength: sweepA }}
           />
           <motion.path
-            d="M-40 244 C238 148, 490 322, 788 220 C1060 126, 1262 262, 1500 176"
+            d="M-30 236 C246 138, 504 316, 804 208 C1070 114, 1270 250, 1500 166"
             stroke="#177a6b"
-            strokeOpacity="0.09"
-            strokeWidth="16"
+            strokeOpacity="0.13"
+            strokeWidth="2"
             strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressA }}
+            style={reduce ? undefined : { pathLength: sweepA }}
+          />
+
+          {/* Lower return calligraphy sweep */}
+          <motion.path
+            d="M1520 680 C1200 582, 926 756, 636 654 C356 558, 156 704, -80 620"
+            stroke="url(#spreadBrushB)"
+            strokeWidth="78"
+            strokeLinecap="round"
+            style={reduce ? undefined : { pathLength: sweepB }}
           />
           <motion.path
-            d="M1500 660 C1190 568, 926 738, 636 642 C360 550, 162 690, -60 612"
+            d="M1500 668 C1190 572, 920 744, 630 644 C354 550, 156 692, -60 610"
             stroke="#146358"
-            strokeOpacity="0.18"
+            strokeOpacity="0.2"
             strokeWidth="3"
             strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressB }}
+            style={reduce ? undefined : { pathLength: sweepB }}
           />
-          <motion.path
-            d="M1500 682 C1198 594, 932 764, 640 666 C364 574, 168 710, -60 636"
-            stroke="#3a9889"
-            strokeOpacity="0.1"
-            strokeWidth="14"
-            strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressB }}
-          />
-        </svg>
+        </motion.svg>
       </div>
     );
   }
@@ -281,75 +234,44 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        {/* Underwater diffused ink blossom expanding behind the flat-lay book & jellyfish */}
-        <motion.div
-          style={
-            reduce
-              ? { opacity: 0.34 }
-              : { scale: bloomScaleA, opacity: bloomOpacityA }
-          }
-          className="absolute left-[18%] top-[12%] h-[560px] w-[620px] origin-center will-change-transform"
-        >
-          <svg viewBox="0 0 600 560" fill="none" className="h-full w-full">
-            <defs>
-              <radialGradient id="editionInkCenter" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#126a5e" stopOpacity="0.34" />
-                <stop offset="46%" stopColor="#4ea698" stopOpacity="0.18" />
-                <stop offset="78%" stopColor="#89ccc0" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="#c1e5db" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="editionInkWarm" cx="62%" cy="38%" r="42%">
-                <stop offset="0%" stopColor="#e48a3b" stopOpacity="0.14" />
-                <stop offset="65%" stopColor="#e48a3b" stopOpacity="0.04" />
-                <stop offset="100%" stopColor="#c1e5db" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <path
-              d="M108 264 C80 162, 174 68, 294 82 C406 94, 514 166, 510 284 C506 400, 394 490, 272 478 C156 466, 132 354, 108 264 Z"
-              fill="url(#editionInkCenter)"
-            />
-            <circle cx="358" cy="216" r="142" fill="url(#editionInkWarm)" />
-            {/* Fine wet ink-ring dispersion contour */}
-            <path
-              d="M148 258 C132 178, 206 108, 304 118 C394 126, 472 192, 466 286 C460 374, 368 442, 274 432"
-              stroke="#0f5c51"
-              strokeOpacity="0.16"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        </motion.div>
-
-        {/* Vertical-curved brush silk ribbons drawn on scroll */}
         <svg
           viewBox="0 0 1440 760"
           preserveAspectRatio="none"
           fill="none"
           className="absolute inset-0 h-full w-full"
         >
+          <defs>
+            <linearGradient id="editionBrush" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#126a5e" stopOpacity="0" />
+              <stop offset="28%" stopColor="#126a5e" stopOpacity="0.16" />
+              <stop offset="72%" stopColor="#52ab9c" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#c1e5db" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+
+          {/* Sweeping underwater silk brush stroke behind the printed book & jellyfish */}
           <motion.path
-            d="M-40 520 C240 420, 440 240, 740 310 C1020 376, 1210 190, 1480 260"
+            d="M-60 540 C240 430, 448 232, 756 306 C1038 374, 1218 182, 1500 254"
+            stroke="url(#editionBrush)"
+            strokeWidth="92"
+            strokeLinecap="round"
+            style={reduce ? undefined : { pathLength: sweepA }}
+          />
+          <motion.path
+            d="M-40 526 C248 418, 452 222, 760 294 C1040 362, 1222 174, 1480 244"
             stroke="#13685c"
-            strokeOpacity="0.2"
+            strokeOpacity="0.22"
             strokeWidth="3.2"
             strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressA }}
+            style={reduce ? undefined : { pathLength: sweepA }}
           />
           <motion.path
-            d="M-40 546 C248 448, 456 266, 752 338 C1028 402, 1222 216, 1480 286"
-            stroke="#177a6b"
-            strokeOpacity="0.09"
-            strokeWidth="18"
-            strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressA }}
-          />
-          <motion.path
-            d="M160 740 C380 560, 620 620, 880 490 C1100 380, 1280 460, 1480 390"
+            d="M120 710 C360 548, 616 614, 886 482 C1110 372, 1286 452, 1480 384"
             stroke="#e48a3b"
-            strokeOpacity="0.18"
-            strokeWidth="2.2"
+            strokeOpacity="0.2"
+            strokeWidth="2.4"
             strokeLinecap="round"
-            style={reduce ? undefined : { pathLength: brushProgressB }}
+            style={reduce ? undefined : { pathLength: sweepB }}
           />
         </svg>
       </div>
@@ -363,92 +285,57 @@ export function ChineseInkLayer({ variant }: ChineseInkLayerProps) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Expanding lagoon ink wash cloud top-left */}
-      <motion.div
-        style={
-          reduce
-            ? { opacity: 0.34 }
-            : { scale: bloomScaleA, opacity: bloomOpacityA, x: driftX }
-        }
-        className="absolute -left-24 top-16 h-[560px] w-[620px] origin-center will-change-transform"
-      >
-        <svg viewBox="0 0 600 540" fill="none" className="h-full w-full">
-          <defs>
-            <radialGradient id="archiveInkA" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#0f5e53" stopOpacity="0.32" />
-              <stop offset="50%" stopColor="#3c9688" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#add9ce" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <path
-            d="M96 244 C78 148, 174 62, 294 74 C408 86, 514 166, 502 276 C490 388, 378 468, 260 456 C148 444, 114 336, 96 244 Z"
-            fill="url(#archiveInkA)"
-          />
-        </svg>
-      </motion.div>
-
-      {/* Expanding lagoon ink wash cloud bottom-right */}
-      <motion.div
-        style={
-          reduce
-            ? { opacity: 0.3 }
-            : { scale: bloomScaleB, opacity: bloomOpacityB, y: driftY }
-        }
-        className="absolute -right-20 bottom-20 h-[520px] w-[580px] origin-center will-change-transform"
-      >
-        <svg viewBox="0 0 580 520" fill="none" className="h-full w-full">
-          <defs>
-            <radialGradient id="archiveInkB" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#136559" stopOpacity="0.3" />
-              <stop offset="52%" stopColor="#4fa496" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#add9ce" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <path
-            d="M90 236 C78 144, 172 68, 286 78 C396 88, 496 170, 484 274 C472 378, 364 446, 250 434 C142 422, 102 324, 90 236 Z"
-            fill="url(#archiveInkB)"
-          />
-        </svg>
-      </motion.div>
-
-      {/* Long flowing calligraphy water currents across the Archive scroll */}
       <svg
         viewBox="0 0 1440 1200"
         preserveAspectRatio="none"
         fill="none"
         className="absolute inset-0 h-full w-full"
       >
+        <defs>
+          <linearGradient id="archiveBrushA" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#0f5c51" stopOpacity="0" />
+            <stop offset="26%" stopColor="#0f5c51" stopOpacity="0.16" />
+            <stop offset="76%" stopColor="#439b8d" stopOpacity="0.11" />
+            <stop offset="100%" stopColor="#add9ce" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="archiveBrushB" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#136559" stopOpacity="0" />
+            <stop offset="28%" stopColor="#136559" stopOpacity="0.15" />
+            <stop offset="78%" stopColor="#4fa496" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#add9ce" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* Broad sweeping lagoon brush washes drawn smoothly on scroll */}
         <motion.path
-          d="M-60 280 C260 180, 520 390, 860 260 C1140 152, 1300 290, 1500 210"
+          d="M-80 286 C260 176, 530 398, 872 264 C1150 156, 1308 296, 1520 212"
+          stroke="url(#archiveBrushA)"
+          strokeWidth="88"
+          strokeLinecap="round"
+          style={reduce ? undefined : { pathLength: sweepA }}
+        />
+        <motion.path
+          d="M-60 274 C264 168, 534 388, 876 254 C1152 148, 1308 286, 1500 204"
+          stroke="#0f5c51"
+          strokeOpacity="0.22"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+          style={reduce ? undefined : { pathLength: sweepA }}
+        />
+        <motion.path
+          d="M1520 846 C1180 740, 912 958, 578 824 C288 708, 128 854, -80 772"
+          stroke="url(#archiveBrushB)"
+          strokeWidth="82"
+          strokeLinecap="round"
+          style={reduce ? undefined : { pathLength: sweepB }}
+        />
+        <motion.path
+          d="M1500 834 C1176 730, 908 946, 574 814 C288 700, 128 844, -60 764"
           stroke="#0f5c51"
           strokeOpacity="0.2"
-          strokeWidth="3.5"
+          strokeWidth="3"
           strokeLinecap="round"
-          style={reduce ? undefined : { pathLength: brushProgressA }}
-        />
-        <motion.path
-          d="M-60 308 C270 212, 534 422, 872 292 C1148 184, 1310 318, 1500 242"
-          stroke="#177a6b"
-          strokeOpacity="0.1"
-          strokeWidth="16"
-          strokeLinecap="round"
-          style={reduce ? undefined : { pathLength: brushProgressA }}
-        />
-        <motion.path
-          d="M1500 840 C1180 740, 910 950, 580 820 C290 706, 130 850, -60 770"
-          stroke="#0f5c51"
-          strokeOpacity="0.18"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          style={reduce ? undefined : { pathLength: brushProgressB }}
-        />
-        <motion.path
-          d="M1500 868 C1188 770, 916 980, 586 850 C296 736, 136 878, -60 800"
-          stroke="#177a6b"
-          strokeOpacity="0.09"
-          strokeWidth="16"
-          strokeLinecap="round"
-          style={reduce ? undefined : { pathLength: brushProgressB }}
+          style={reduce ? undefined : { pathLength: sweepB }}
         />
       </svg>
     </div>
