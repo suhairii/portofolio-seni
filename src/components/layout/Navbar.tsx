@@ -20,7 +20,7 @@ export function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         scrolled
-          ? "border-b border-[var(--ocean-line)] bg-[#edf5f7]/88 backdrop-blur-md"
+          ? "border-b border-[var(--sea-line)] bg-[#edf7f4]/88 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
@@ -30,27 +30,27 @@ export function Navbar() {
       >
         <a
           href="#top"
-          className="font-display text-2xl font-medium tracking-tight text-[var(--ocean-ink)] transition-opacity hover:opacity-75"
+          className="font-display text-2xl font-medium tracking-tight text-[var(--sea-ink)] transition-opacity hover:opacity-75"
         >
           Portofolio
         </a>
 
-        <div className="flex items-center gap-7 text-[13px] font-medium text-[var(--ocean-muted)] sm:gap-10">
+        <div className="flex items-center gap-7 text-[13px] font-medium text-[var(--sea-muted)] sm:gap-10">
           <a
             href="#spreads"
-            className="whitespace-nowrap transition-colors hover:text-[var(--ocean-ink)]"
+            className="whitespace-nowrap transition-colors hover:text-[var(--sea-ink)]"
           >
             Spreads
           </a>
           <a
             href="#edition"
-            className="whitespace-nowrap transition-colors hover:text-[var(--ocean-ink)]"
+            className="whitespace-nowrap transition-colors hover:text-[var(--sea-ink)]"
           >
-            Folio 3D
+            Edition
           </a>
           <a
             href="#index"
-            className="whitespace-nowrap transition-colors hover:text-[var(--ocean-ink)]"
+            className="whitespace-nowrap transition-colors hover:text-[var(--sea-ink)]"
           >
             Archive
           </a>

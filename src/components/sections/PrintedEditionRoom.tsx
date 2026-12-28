@@ -1,26 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { BookOpen, Book, ArrowsClockwise } from "@phosphor-icons/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
-
-const ArtBook3D = dynamic(
-  () => import("@/components/three/ArtBook3D").then((mod) => mod.ArtBook3D),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[380px] w-full items-center justify-center sm:h-[440px]">
-        <span className="text-xs text-[var(--ocean-muted)]">
-          Loading 3D Folio...
-        </span>
-      </div>
-    ),
-  }
-);
+import { FlatLayBook } from "@/components/ui/FlatLayBook";
+import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
 
 interface PrintedEditionRoomProps {
   coverWork: Artwork;
@@ -49,35 +36,42 @@ export function PrintedEditionRoom({
   return (
     <section
       id="edition"
-      className="relative z-10 scroll-mt-20 border-t border-[var(--ocean-line)] py-20 sm:py-28"
+      className="relative z-10 scroll-mt-16 overflow-hidden bg-[var(--sea-jade-mist)] py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-[1380px] px-6 sm:px-10">
+      {/* Scroll-triggered translucent sea-green jellyfish & rising bubbles */}
+      <JellyfishDriftLayer />
+
+      <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-10">
         <motion.h2
           initial={reduce ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.65, ease: EASE_OCEAN }}
-          className="font-display text-4xl font-medium tracking-tight text-[var(--ocean-ink)] sm:text-5xl"
+          className="font-display text-4xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
         >
           Printed Folio and Bookmarks
         </motion.h2>
 
-        {/* Bottom-row reference layout: Floating 3D Book beside 4 Slender Vertical Bookmarks */}
+        {/* Bottom-row reference layout: Flat-Lay Editorial Book beside 4 Slender Vertical Bookmarks */}
         <div className="mt-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Interactive 3D Book floating cleanly in open ocean mist */}
+          {/* Interactive 2D Flat-Lay Hardcover & Open Spread Book */}
           <div className="lg:col-span-6">
-            <ArtBook3D
+            <FlatLayBook
               coverImage={coverWork.image}
+              coverTitle={coverWork.title}
               spreadImage={activeSpread.image}
+              spreadTitle={activeSpread.title}
+              spreadYear={activeSpread.year}
               isOpen={isOpen}
+              onToggleOpen={() => setIsOpen((v) => !v)}
             />
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ocean-line)] pt-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--sea-line)] pt-4">
               <div className="flex items-center gap-6">
                 <button
                   type="button"
                   onClick={() => setIsOpen((v) => !v)}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ocean-ink)] underline decoration-[var(--accent-sun)] decoration-2 underline-offset-4 transition-opacity hover:opacity-75"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-[var(--sea-ink)] underline decoration-[var(--accent-sun)] decoration-2 underline-offset-4 transition-opacity hover:opacity-75"
                 >
                   {isOpen ? (
                     <>
@@ -95,15 +89,15 @@ export function PrintedEditionRoom({
                 <button
                   type="button"
                   onClick={turnPage}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ocean-muted)] transition-colors hover:text-[var(--ocean-ink)]"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-[var(--sea-muted)] transition-colors hover:text-[var(--sea-ink)]"
                 >
                   <ArrowsClockwise size={14} weight="light" />
                   <span>Turn Page</span>
                 </button>
               </div>
 
-              <span className="text-xs text-[var(--ocean-muted)]">
-                {isOpen ? activeSpread.title : "Drag to rotate"}
+              <span className="text-xs text-[var(--sea-muted)]">
+                {isOpen ? activeSpread.title : "Select folio to open"}
               </span>
             </div>
           </div>
@@ -124,9 +118,9 @@ export function PrintedEditionRoom({
                     ...SPRING_TIDE,
                     delay: reduce ? 0 : idx * 0.05,
                   }}
-                  className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-teal)]"
+                  className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)]"
                 >
-                  <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[2px] bg-[var(--ocean-paper)] art-plate-soft">
+                  <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[2px] bg-[var(--sea-paper)] art-plate-soft">
                     <Image
                       src={mark.image}
                       alt={mark.title}
@@ -135,7 +129,7 @@ export function PrintedEditionRoom({
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
                   </div>
-                  <span className="mt-3 font-display text-lg font-medium leading-snug text-[var(--ocean-ink)] transition-colors group-hover:text-[var(--ocean-teal)]">
+                  <span className="mt-3 font-display text-lg font-medium leading-snug text-[var(--sea-ink)] transition-colors group-hover:text-[var(--sea-emerald)]">
                     {mark.title}
                   </span>
                 </motion.button>

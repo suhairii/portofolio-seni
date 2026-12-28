@@ -80,7 +80,7 @@ export function ArtworkLightbox({
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
           transition={{ duration: 0.25, ease: EASE_OCEAN }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#edf5f7]/96 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col bg-[#edf7f4]/96 backdrop-blur-md"
           onClick={onClose}
         >
           {/* Top toolbar */}
@@ -88,8 +88,8 @@ export function ArtworkLightbox({
             className="mx-auto flex w-full max-w-[1380px] items-center justify-between px-6 py-5 sm:px-10"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-xs font-medium text-[var(--ocean-muted)]">
-              <span className="text-[var(--ocean-ink)]">{artwork.series}</span>
+            <div className="text-xs font-medium text-[var(--sea-muted)]">
+              <span className="text-[var(--sea-ink)]">{artwork.series}</span>
               <span className="mx-2 opacity-50">/</span>
               <span>{artwork.year}</span>
             </div>
@@ -99,7 +99,7 @@ export function ArtworkLightbox({
                 type="button"
                 onClick={() => setZoomed((z) => !z)}
                 aria-label={zoomed ? "Zoom out artwork" : "Zoom in artwork"}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ocean-ink)] transition-opacity hover:opacity-70"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sea-ink)] transition-opacity hover:opacity-70"
               >
                 {zoomed ? (
                   <>
@@ -118,7 +118,7 @@ export function ArtworkLightbox({
                 type="button"
                 onClick={onClose}
                 aria-label="Close inspection view"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--ocean-line)] bg-[var(--ocean-paper)] text-[var(--ocean-ink)] transition-colors hover:border-[var(--ocean-teal)]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--sea-line)] bg-[var(--sea-paper)] text-[var(--sea-ink)] transition-colors hover:border-[var(--sea-emerald)]"
               >
                 <X size={17} weight="light" />
               </button>
@@ -155,36 +155,36 @@ export function ArtworkLightbox({
 
             <aside className="flex w-full max-w-md flex-col gap-5 lg:w-[310px] lg:shrink-0">
               <div>
-                <h2 className="font-display text-3xl font-medium leading-[1.1] text-[var(--ocean-ink)] sm:text-4xl">
+                <h2 className="font-display text-3xl font-medium leading-[1.1] text-[var(--sea-ink)] sm:text-4xl">
                   {artwork.title}
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--ocean-muted)]">
+                <p className="mt-3 text-sm leading-relaxed text-[var(--sea-muted)]">
                   {artwork.description}
                 </p>
               </div>
 
-              <dl className="grid grid-cols-2 gap-4 border-t border-[var(--ocean-line)] pt-4 text-xs">
+              <dl className="grid grid-cols-2 gap-4 border-t border-[var(--sea-line)] pt-4 text-xs">
                 <div>
-                  <dt className="text-[var(--ocean-muted)]">Medium</dt>
-                  <dd className="mt-1 font-medium text-[var(--ocean-ink)]">
+                  <dt className="text-[var(--sea-muted)]">Medium</dt>
+                  <dd className="mt-1 font-medium text-[var(--sea-ink)]">
                     {artwork.medium}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[var(--ocean-muted)]">Dimensions</dt>
-                  <dd className="mt-1 font-medium text-[var(--ocean-ink)]">
+                  <dt className="text-[var(--sea-muted)]">Dimensions</dt>
+                  <dd className="mt-1 font-medium text-[var(--sea-ink)]">
                     {artwork.dimensions}
                   </dd>
                 </div>
               </dl>
 
-              <div className="border-t border-[var(--ocean-line)] pt-4">
-                <p className="text-xs text-[var(--ocean-muted)]">Palette</p>
+              <div className="border-t border-[var(--sea-line)] pt-4">
+                <p className="text-xs text-[var(--sea-muted)]">Palette</p>
                 <div className="mt-2.5 flex items-center gap-2.5">
                   {artwork.palette.map((hex) => (
                     <div
                       key={hex}
-                      className="h-6 w-6 rounded-full border border-[var(--ocean-line)]"
+                      className="h-6 w-6 rounded-full border border-[var(--sea-line)]"
                       style={{ backgroundColor: hex }}
                       title={hex}
                     />
@@ -192,11 +192,11 @@ export function ArtworkLightbox({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[var(--ocean-line)] pt-4 text-xs font-medium">
+              <div className="flex items-center justify-between border-t border-[var(--sea-line)] pt-4 text-xs font-medium">
                 <button
                   type="button"
                   onClick={goPrev}
-                  className="inline-flex items-center gap-1.5 text-[var(--ocean-ink)] transition-opacity hover:opacity-70"
+                  className="inline-flex items-center gap-1.5 text-[var(--sea-ink)] transition-opacity hover:opacity-70"
                 >
                   <CaretLeft size={14} weight="light" />
                   <span>Previous</span>
@@ -204,7 +204,7 @@ export function ArtworkLightbox({
                 <button
                   type="button"
                   onClick={goNext}
-                  className="inline-flex items-center gap-1.5 text-[var(--ocean-ink)] transition-opacity hover:opacity-70"
+                  className="inline-flex items-center gap-1.5 text-[var(--sea-ink)] transition-opacity hover:opacity-70"
                 >
                   <span>Next</span>
                   <CaretRight size={14} weight="light" />

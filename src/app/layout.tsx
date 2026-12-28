@@ -18,19 +18,19 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Portofolio | Ocean Artworks & Printed Editions",
+  title: "Portofolio | Sea-Green Artworks & Printed Editions",
   description:
-    "Curated showcase of painterly ocean illustrations, panoramic spreads, and interactive 3D folio editions.",
+    "Curated showcase of painterly sea-green illustrations, panoramic spreads, and printed folio editions.",
   openGraph: {
-    title: "Portofolio | Ocean Artworks & Printed Editions",
+    title: "Portofolio | Sea-Green Artworks & Printed Editions",
     description:
-      "Curated showcase of painterly ocean illustrations, panoramic spreads, and interactive 3D folio editions.",
+      "Curated showcase of painterly sea-green illustrations, panoramic spreads, and printed folio editions.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#edf5f7",
+  themeColor: "#edf7f4",
 };
 
 export default function RootLayout({

@@ -16,7 +16,7 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
   return (
     <section
       id="spreads"
-      className="relative z-10 scroll-mt-20 border-t border-[var(--ocean-line)] py-20 sm:py-28"
+      className="relative z-10 scroll-mt-16 bg-[var(--sea-celadon)] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-[1380px] px-6 sm:px-10">
         <motion.h2
@@ -24,7 +24,7 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.65, ease: EASE_OCEAN }}
-          className="font-display text-4xl font-medium tracking-tight text-[var(--ocean-ink)] sm:text-5xl"
+          className="font-display text-4xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
         >
           Panoramic Spreads
         </motion.h2>
@@ -34,11 +34,11 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
           {spreads.map((spread, idx) => (
             <motion.article
               key={spread.id}
-              initial={reduce ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, amount: 0.22 }}
               transition={{
-                duration: 0.7,
+                duration: 0.72,
                 delay: reduce ? 0 : (idx % 2) * 0.08,
                 ease: EASE_OCEAN,
               }}
@@ -47,9 +47,9 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
               <button
                 type="button"
                 onClick={() => onInspect(spread)}
-                className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-teal)]"
+                className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)]"
               >
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[2px] bg-[var(--ocean-paper)] art-plate">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[2px] bg-[var(--sea-paper)] art-plate">
                   <Image
                     src={spread.image}
                     alt={spread.title}
@@ -59,10 +59,10 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
                   />
                 </div>
                 <div className="mt-3.5 flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-2xl font-medium text-[var(--ocean-ink)] transition-colors group-hover:text-[var(--ocean-teal)]">
+                  <h3 className="font-display text-2xl font-medium text-[var(--sea-ink)] transition-colors group-hover:text-[var(--sea-emerald)]">
                     {spread.title}
                   </h3>
-                  <span className="shrink-0 text-xs text-[var(--ocean-muted)]">
+                  <span className="shrink-0 text-xs text-[var(--sea-muted)]">
                     {spread.year}
                   </span>
                 </div>
