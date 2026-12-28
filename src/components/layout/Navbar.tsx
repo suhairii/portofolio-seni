@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -38,21 +39,24 @@ export function Navbar() {
         <div className="flex items-center gap-7 text-[13px] font-medium text-[var(--sea-muted)] sm:gap-10">
           <a
             href="#spreads"
-            className="whitespace-nowrap transition-colors hover:text-[var(--sea-ink)]"
+            className="group relative whitespace-nowrap py-1 transition-colors hover:text-[var(--sea-ink)]"
           >
             Spreads
+            <SumiBrushUnderline color="#177a6b" />
           </a>
           <a
             href="#edition"
-            className="whitespace-nowrap transition-colors hover:text-[var(--sea-ink)]"
+            className="group relative whitespace-nowrap py-1 transition-colors hover:text-[var(--sea-ink)]"
           >
             Edition
+            <SumiBrushUnderline color="#177a6b" />
           </a>
           <a
             href="#index"
-            className="whitespace-nowrap transition-colors hover:text-[var(--sea-ink)]"
+            className="group relative whitespace-nowrap py-1 transition-colors hover:text-[var(--sea-ink)]"
           >
             Archive
+            <SumiBrushUnderline color="#177a6b" />
           </a>
         </div>
       </nav>

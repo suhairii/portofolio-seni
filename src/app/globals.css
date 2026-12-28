@@ -107,11 +107,53 @@ body {
   animation: sunBreathe 9s ease-in-out infinite;
 }
 
+/* Guiding Wind (Kaze) ribbon streams - pure GPU stroke-dashoffset */
+@keyframes kazeStream {
+  0% {
+    stroke-dashoffset: 2100;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    stroke-dashoffset: -1600;
+    opacity: 0;
+  }
+}
+
+.kaze-wind-1 {
+  stroke-dasharray: 420 1800;
+  animation: kazeStream 11s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+.kaze-wind-2 {
+  stroke-dasharray: 290 1900;
+  animation: kazeStream 11s cubic-bezier(0.22, 0.61, 0.36, 1) 0.45s infinite;
+}
+
+.kaze-wind-3 {
+  stroke-dasharray: 380 1850;
+  animation: kazeStream 14s cubic-bezier(0.22, 0.61, 0.36, 1) 3.8s infinite;
+}
+
+.kaze-wind-4 {
+  stroke-dasharray: 320 1900;
+  animation: kazeStream 13s cubic-bezier(0.22, 0.61, 0.36, 1) 7.2s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-sun-breathe {
+  .animate-sun-breathe,
+  .kaze-wind-1,
+  .kaze-wind-2,
+  .kaze-wind-3,
+  .kaze-wind-4 {
     animation: none !important;
   }
 }

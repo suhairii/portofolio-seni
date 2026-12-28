@@ -9,6 +9,7 @@ import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
 import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
+import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
 interface PrintedEditionRoomProps {
   coverWork: Artwork;
@@ -74,7 +75,7 @@ export function PrintedEditionRoom({
                 <button
                   type="button"
                   onClick={() => setIsOpen((v) => !v)}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[var(--sea-ink)] underline decoration-[var(--accent-sun)] decoration-2 underline-offset-4 transition-opacity hover:opacity-75"
+                  className="group relative inline-flex items-center gap-2 py-1 text-xs font-medium text-[var(--sea-ink)] transition-opacity hover:opacity-80"
                 >
                   {isOpen ? (
                     <>
@@ -87,15 +88,17 @@ export function PrintedEditionRoom({
                       <span>Open Spread</span>
                     </>
                   )}
+                  <SumiBrushUnderline active color="#e48a3b" />
                 </button>
 
                 <button
                   type="button"
                   onClick={turnPage}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-[var(--sea-muted)] transition-colors hover:text-[var(--sea-ink)]"
+                  className="group relative inline-flex items-center gap-2 py-1 text-xs font-medium text-[var(--sea-muted)] transition-colors hover:text-[var(--sea-ink)]"
                 >
                   <ArrowsClockwise size={14} weight="light" />
                   <span>Turn Page</span>
+                  <SumiBrushUnderline color="#177a6b" />
                 </button>
               </div>
 

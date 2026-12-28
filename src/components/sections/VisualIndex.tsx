@@ -11,6 +11,7 @@ import {
 import { EASE_OCEAN } from "@/lib/motion";
 import { LagoonCurrentLayer } from "@/components/sea/LagoonCurrentLayer";
 import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
+import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
 interface VisualIndexProps {
   artworks: Artwork[];
@@ -59,13 +60,17 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveCategory(cat)}
-                  className={`pb-1 transition-colors ${
+                  className={`group relative py-1 transition-colors ${
                     selected
-                      ? "border-b-2 border-[var(--accent-sun)] text-[var(--sea-ink)]"
-                      : "border-b-2 border-transparent text-[var(--sea-muted)] hover:text-[var(--sea-ink)]"
+                      ? "text-[var(--sea-ink)]"
+                      : "text-[var(--sea-muted)] hover:text-[var(--sea-ink)]"
                   }`}
                 >
                   {cat}
+                  <SumiBrushUnderline
+                    active={selected}
+                    color={selected ? "#e48a3b" : "#177a6b"}
+                  />
                 </button>
               );
             })}

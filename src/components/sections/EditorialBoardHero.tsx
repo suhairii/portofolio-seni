@@ -68,8 +68,17 @@ export function EditorialBoardHero({
           </p>
         </motion.div>
 
-        {/* Reference-inspired Editorial Art-Board Triptych */}
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Reference-inspired Editorial Art-Board Triptych unveiled by opening Sumi-e sweep */}
+        <motion.div
+          initial={
+            reduce
+              ? false
+              : { opacity: 0, clipPath: "inset(0% 100% 0% 0%)" }
+          }
+          animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+          transition={{ duration: 0.95, delay: 0.14, ease: EASE_OCEAN }}
+          className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
+        >
           {/* Tall Cover Plate */}
           <motion.div
             style={reduce ? undefined : { y: leftY }}
@@ -161,7 +170,7 @@ export function EditorialBoardHero({
               </div>
             </button>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
