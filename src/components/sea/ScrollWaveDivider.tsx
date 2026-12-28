@@ -50,7 +50,7 @@ export function ScrollWaveDivider({
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none relative z-10 h-28 w-full overflow-hidden sm:h-36"
+      className="pointer-events-none relative z-20 -my-12 h-28 w-full overflow-hidden sm:-my-14 sm:h-36"
     >
       {/* Back wide ink-wash swell ribbon */}
       <motion.div

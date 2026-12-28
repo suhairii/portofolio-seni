@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
-import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
+import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 
 interface EditorialBoardHeroProps {
   poster: Artwork;
@@ -42,8 +42,8 @@ export function EditorialBoardHero({
       ref={sectionRef}
       className="relative z-10 min-h-[100dvh] overflow-hidden bg-transparent pt-24 pb-16 sm:pt-28 sm:pb-24"
     >
-      {/* Opening Chinese Ink-Wash Bloom & Shanshui Coastal Brushstroke */}
-      <ChineseInkLayer variant="hero" />
+      {/* Sumi-e brush-mask paints the coastal Shanshui sea landscape onto bare washi paper */}
+      <BrushPaintedBackground variant="hero" direction="ltr" />
 
       <div id="nav-sentinel" className="h-1 w-full" aria-hidden="true" />
 
@@ -68,15 +68,11 @@ export function EditorialBoardHero({
           </p>
         </motion.div>
 
-        {/* Reference-inspired Editorial Art-Board Triptych unveiled by opening Sumi-e sweep */}
+        {/* Reference-inspired Editorial Art-Board Triptych */}
         <motion.div
-          initial={
-            reduce
-              ? false
-              : { opacity: 0, clipPath: "inset(0% 100% 0% 0%)" }
-          }
-          animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
-          transition={{ duration: 0.95, delay: 0.14, ease: EASE_OCEAN }}
+          initial={reduce ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.16, ease: EASE_OCEAN }}
           className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
         >
           {/* Tall Cover Plate */}

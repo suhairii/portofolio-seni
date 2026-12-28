@@ -5,7 +5,7 @@ import type { Artwork } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
 import { OceanBackdrop } from "@/components/ui/OceanBackdrop";
 import { SeaMapContours } from "@/components/sea/SeaMapContours";
-import { TsushimaBrushCanvas } from "@/components/sea/TsushimaBrushCanvas";
+import { TapBrushCanvas } from "@/components/sea/TapBrushCanvas";
 import { GuidingWindLayer } from "@/components/sea/GuidingWindLayer";
 import { ScrollWaveDivider } from "@/components/sea/ScrollWaveDivider";
 import { EditorialBoardHero } from "@/components/sections/EditorialBoardHero";
@@ -33,7 +33,7 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
   return (
     <>
       <SeaMapContours />
-      <TsushimaBrushCanvas />
+      <TapBrushCanvas />
       <GuidingWindLayer />
       <OceanBackdrop />
       <Navbar />

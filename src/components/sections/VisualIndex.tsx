@@ -10,7 +10,7 @@ import {
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 import { LagoonCurrentLayer } from "@/components/sea/LagoonCurrentLayer";
-import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
+import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
 interface VisualIndexProps {
@@ -34,8 +34,8 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
       id="index"
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
     >
-      {/* Flowing Chinese ink-wash blooms & calligraphic water strokes */}
-      <ChineseInkLayer variant="archive" />
+      {/* Scroll-driven Sumi-e brush mask paints the deep lagoon landscape */}
+      <BrushPaintedBackground variant="archive" direction="ltr" />
       {/* Scroll-triggered gliding fish shoal, swaying kelp & rising bubbles */}
       <LagoonCurrentLayer />
 

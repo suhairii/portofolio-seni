@@ -4,7 +4,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
-import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
+import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 
 interface SpreadGalleryProps {
   spreads: Artwork[];
@@ -19,8 +19,8 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
       id="spreads"
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
     >
-      {/* Scroll-triggered ink blooms & sweeping calligraphy brush strokes */}
-      <ChineseInkLayer variant="spreads" />
+      {/* Scroll-driven Sumi-e brush mask paints the sea-green spreads landscape */}
+      <BrushPaintedBackground variant="spreads" direction="ltr" />
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-10">
         <motion.h2

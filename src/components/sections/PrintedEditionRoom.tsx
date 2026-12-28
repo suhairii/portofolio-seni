@@ -8,7 +8,7 @@ import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
-import { ChineseInkLayer } from "@/components/sea/ChineseInkLayer";
+import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
 interface PrintedEditionRoomProps {
@@ -40,8 +40,8 @@ export function PrintedEditionRoom({
       id="edition"
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
     >
-      {/* Underwater ink-in-water diffusion bloom + calligraphy stroke */}
-      <ChineseInkLayer variant="edition" />
+      {/* Scroll-driven Sumi-e brush mask paints the underwater jade light shafts */}
+      <BrushPaintedBackground variant="edition" direction="rtl" />
       {/* Scroll-triggered translucent sea-green jellyfish & rising bubbles */}
       <JellyfishDriftLayer />
 

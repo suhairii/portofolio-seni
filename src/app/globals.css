@@ -37,14 +37,9 @@ html {
 }
 
 body {
-  background: linear-gradient(
-    180deg,
-    #edf7f4 0%,
-    #dbf1ea 28%,
-    #c6e8de 58%,
-    #b1dcd0 84%,
-    #9fd2c5 100%
-  );
+  /* Bare bright sea-washi paper; each section's BrushPaintedBackground paints
+     the sea-green illustrated landscape onto this paper as you scroll. */
+  background-color: #f2faf7;
   color: var(--sea-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
