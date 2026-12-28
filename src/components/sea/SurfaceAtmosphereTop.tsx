@@ -10,12 +10,64 @@ import {
 } from "motion/react";
 
 /**
- * Sky-to-Sea Surface Atmosphere at the very top of the page:
- * 1. Warm Amber Sun partially veiled by softly drifting coastal clouds.
- * 2. Subtle crepuscular glow breaking through cloud gaps.
- * 3. 3-layer calm rolling surface ocean waves along the upper shoreline.
- * 4. Volumetric underwater sunbeams (god rays) refracting down into the sea.
- * Pure GPU transform/opacity, zero WebGL, 60fps mobile-ready.
+ * Reusable velvety soft-feathered watercolor cloud cluster (ZERO harsh edges).
+ * Built from overlapping radial-gradient ellipses with optional sunlit warm rim.
+ */
+function SoftCloud({
+  idPrefix,
+  backlit = false,
+  className = "",
+}: {
+  idPrefix: string;
+  backlit?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="0 0 420 170" fill="none" className={className}>
+      <defs>
+        {/* Warm sunlit backlit cloud crown (silver/gold lining where sun sits behind) */}
+        <radialGradient id={`${idPrefix}-crown`} cx="52%" cy="28%" r="60%">
+          <stop offset="0%" stopColor={backlit ? "#fffaf0" : "#ffffff"} stopOpacity="0.96" />
+          <stop offset="48%" stopColor={backlit ? "#fff1d2" : "#f5fbf8"} stopOpacity="0.82" />
+          <stop offset="78%" stopColor="#e5f4ee" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#ddf0ea" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Soft misty cloud belly */}
+        <radialGradient id={`${idPrefix}-belly`} cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stopColor={backlit ? "#f6fbf8" : "#f8fcfa"} stopOpacity="0.92" />
+          <stop offset="56%" stopColor="#e4f3ee" stopOpacity="0.68" />
+          <stop offset="84%" stopColor="#d4ece5" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#ddf0ea" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Delicate golden translucent edge glow */}
+        {backlit && (
+          <radialGradient id={`${idPrefix}-rim`} cx="54%" cy="32%" r="50%">
+            <stop offset="0%" stopColor="#ffe5ad" stopOpacity="0.72" />
+            <stop offset="52%" stopColor="#f9cf86" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#f9cf86" stopOpacity="0" />
+          </radialGradient>
+        )}
+      </defs>
+
+      {backlit && <ellipse cx="222" cy="70" rx="132" ry="56" fill={`url(#${idPrefix}-rim)`} />}
+      <ellipse cx="136" cy="96" rx="108" ry="44" fill={`url(#${idPrefix}-belly)`} />
+      <ellipse cx="294" cy="98" rx="106" ry="42" fill={`url(#${idPrefix}-belly)`} />
+      <ellipse cx="212" cy="74" rx="124" ry="56" fill={`url(#${idPrefix}-crown)`} />
+      <ellipse cx="174" cy="86" rx="92" ry="44" fill={`url(#${idPrefix}-crown)`} />
+      <ellipse cx="256" cy="88" rx="96" ry="44" fill={`url(#${idPrefix}-belly)`} />
+      <ellipse cx="210" cy="112" rx="166" ry="38" fill={`url(#${idPrefix}-belly)`} />
+    </svg>
+  );
+}
+
+/**
+ * Sky-to-Sea Surface Atmosphere at the very top of the page (V10.1 Sun & Cloud Polish):
+ * - Luminous golden sun genuinely nestled behind velvety feathered clouds with backlit gold rim.
+ * - Ultra-smooth side-feathered crepuscular sky rays & underwater god rays (zero hard polygon edges).
+ * - Calm 3-layer rolling surface waves with warm golden sun shimmer reflection.
+ * Pure GPU CSS/SVG, zero heavy blur filters, 60fps mobile & desktop.
  */
 export function SurfaceAtmosphereTop() {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,131 +84,149 @@ export function SurfaceAtmosphereTop() {
     mass: 0.55,
   });
 
-  const skyY = useTransform(smooth, [0, 1], [0, 56]);
-  const waveY = useTransform(smooth, [0, 1], [0, 32]);
-  const raysOpacity = useTransform(smooth, [0, 0.85], [1, 0.18]);
+  const skyY = useTransform(smooth, [0, 1], [0, 48]);
+  const waveY = useTransform(smooth, [0, 1], [0, 26]);
+  const raysOpacity = useTransform(smooth, [0, 0.85], [1, 0.16]);
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[760px] overflow-hidden sm:h-[860px]"
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[780px] overflow-hidden sm:h-[880px]"
     >
-      {/* 1. SKY BAND: Warm Sun + Cloud-Filtered Glow + Soft Drifting Clouds */}
+      {/* 1. FEATHERED ATMOSPHERIC SUNLIGHT CORONA & CREPUSCULAR RAYS (Zero hard polygon edges!) */}
       <motion.div
-        style={reduce ? undefined : { y: skyY }}
-        className="absolute inset-x-0 top-0 h-56 will-change-transform sm:h-64"
+        style={reduce ? undefined : { y: skyY, opacity: raysOpacity }}
+        className="absolute inset-x-0 top-0 h-[760px] will-change-transform"
       >
-        {/* Warm Horizon Sun with soft golden atmospheric halo */}
+        {/* Wide warm atmospheric sky bloom centered behind the veiled sun */}
         <div
-          className="animate-sun-breathe absolute top-11 right-[9%] h-20 w-20 rounded-full sm:top-12 sm:right-[13%] sm:h-28 sm:w-28"
+          className="animate-sun-breathe absolute -top-24 right-[-6%] h-[420px] w-[520px] rounded-full sm:-top-20 sm:right-[1%] sm:h-[520px] sm:w-[680px]"
           style={{
             background:
-              "radial-gradient(circle at 42% 38%, #fde3a8 0%, #f0a452 46%, #e48a3b 76%, rgba(228, 138, 59, 0) 100%)",
-            boxShadow:
-              "0 0 90px 30px rgba(242, 178, 102, 0.28), 0 0 180px 70px rgba(247, 224, 172, 0.24)",
+              "radial-gradient(ellipse at 54% 46%, rgba(255, 244, 212, 0.72) 0%, rgba(248, 206, 134, 0.34) 26%, rgba(235, 178, 110, 0.12) 52%, rgba(221, 240, 234, 0) 76%)",
           }}
         />
 
-        {/* Subtle sunlit crepuscular haze radiating through cloud break */}
-        <svg
-          viewBox="0 0 1440 300"
-          preserveAspectRatio="xMidYMin slice"
-          fill="none"
-          className="absolute inset-0 h-full w-full"
+        {/* Soft-feathered diagonal sunbeams radiating cleanly from behind the clouds into the sea */}
+        <div
+          className="absolute inset-0 overflow-hidden"
+          style={{
+            maskImage:
+              "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.95) 22%, rgba(0,0,0,0.55) 62%, transparent 96%)",
+            WebkitMaskImage:
+              "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.95) 22%, rgba(0,0,0,0.55) 62%, transparent 96%)",
+          }}
         >
-          <defs>
-            <linearGradient id="cloudGapGlow" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="#fff4d6" stopOpacity="0.46" />
-              <stop offset="65%" stopColor="#eef9f4" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#ddf0ea" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="cloudFillSoft" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
-              <stop offset="70%" stopColor="#eef8f5" stopOpacity="0.62" />
-              <stop offset="100%" stopColor="#d7ede6" stopOpacity="0.12" />
-            </linearGradient>
-          </defs>
+          {/* Main warm volumetric sunbeam piercing down-left from behind the cloud gap */}
+          <div
+            className="animate-sunbeam-a absolute top-14 right-[10%] h-[700px] w-[220px] origin-top rotate-[24deg] sm:right-[14%] sm:w-[300px]"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(255, 247, 222, 0.14) 24%, rgba(255, 251, 236, 0.42) 50%, rgba(255, 247, 222, 0.14) 76%, transparent 100%)",
+            }}
+          />
 
-          {/* Soft light fans escaping from behind the drifting cloud */}
-          <polygon points="1160,64 1260,64 1020,290 790,290" fill="url(#cloudGapGlow)" />
-          <polygon points="1220,76 1310,76 1410,290 1180,290" fill="url(#cloudGapGlow)" opacity="0.72" />
+          {/* Secondary warm-gold beam escaping right side of the cloud */}
+          <div
+            className="animate-sunbeam-b absolute top-16 right-[2%] h-[640px] w-[170px] origin-top rotate-[8deg] sm:right-[6%] sm:w-[230px]"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(255, 244, 210, 0.12) 25%, rgba(255, 249, 230, 0.34) 50%, rgba(255, 244, 210, 0.12) 75%, transparent 100%)",
+            }}
+          />
 
-          {/* Cloud 1: Gently passing right across lower edge of the Sun (veiling sunlight) */}
-          <g className="animate-cloud-a">
-            <path
-              d="M990 128 C1006 102, 1044 96, 1076 106 C1098 84, 1148 80, 1182 98 C1214 88, 1258 96, 1278 118 C1304 114, 1332 126, 1344 142 C1232 152, 1086 150, 990 128 Z"
-              fill="url(#cloudFillSoft)"
-            />
-          </g>
+          {/* Wide soft aqua-white underwater refracted shaft */}
+          <div
+            className="animate-sunbeam-b absolute top-24 right-[20%] h-[620px] w-[200px] origin-top rotate-[33deg] sm:right-[24%] sm:w-[260px]"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(242, 252, 248, 0.1) 25%, rgba(255, 253, 245, 0.28) 50%, rgba(242, 252, 248, 0.1) 75%, transparent 100%)",
+            }}
+          />
 
-          {/* Cloud 2: Quiet distant cloud drifting across upper-left sky */}
-          <g className="animate-cloud-b" opacity="0.78">
-            <path
-              d="M78 114 C96 92, 134 86, 166 96 C192 74, 244 74, 276 92 C308 86, 344 98, 362 116 C272 126, 164 126, 78 114 Z"
-              fill="url(#cloudFillSoft)"
-            />
-          </g>
-
-          {/* Cloud 3: High thin mist cloud mid-center */}
-          <g className="animate-cloud-a" style={{ animationDuration: "34s", animationDelay: "3s" }} opacity="0.58">
-            <path
-              d="M520 86 C542 68, 584 66, 616 76 C644 60, 694 62, 722 80 C658 92, 578 92, 520 86 Z"
-              fill="url(#cloudFillSoft)"
-            />
-          </g>
-        </svg>
+          {/* Delicate far-left sea-mist light shaft */}
+          <div
+            className="animate-sunbeam-a absolute top-28 right-[36%] hidden h-[540px] w-[190px] origin-top rotate-[38deg] sm:block"
+            style={{
+              animationDelay: "2.2s",
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(240, 252, 248, 0.08) 28%, rgba(255, 252, 242, 0.22) 50%, rgba(240, 252, 248, 0.08) 72%, transparent 100%)",
+            }}
+          />
+        </div>
       </motion.div>
 
-      {/* 2. UNDERWATER SUNBEAMS (GOD RAYS) refracting from surface waves down into the sea */}
+      {/* 2. THE SUN NESTLED BEHIND VELVETY LAYERED CLOUDS */}
       <motion.div
-        style={reduce ? undefined : { opacity: raysOpacity }}
-        className="absolute inset-x-0 top-24 bottom-0 will-change-transform sm:top-28"
+        style={reduce ? undefined : { y: skyY }}
+        className="absolute inset-x-0 top-0 h-60 will-change-transform sm:h-68"
       >
-        <svg
-          viewBox="0 0 1440 720"
-          preserveAspectRatio="none"
-          fill="none"
-          className="h-full w-full"
+        {/* Distant soft cloud behind the left sky */}
+        <div className="animate-cloud-b absolute top-8 -left-10 w-[260px] opacity-80 sm:left-[2%] sm:w-[340px]">
+          <SoftCloud idPrefix="cl-left" className="h-auto w-full" />
+        </div>
+
+        {/* High whisper cloud mid-sky */}
+        <div
+          className="animate-cloud-a absolute top-4 left-[30%] hidden w-[260px] opacity-60 md:block"
+          style={{ animationDuration: "36s", animationDelay: "4s" }}
         >
-          <defs>
-            <linearGradient id="godRayWarm" x1="50%" y1="0%" x2="45%" y2="100%">
-              <stop offset="0%" stopColor="#fff8e3" stopOpacity="0.46" />
-              <stop offset="32%" stopColor="#eefaf5" stopOpacity="0.22" />
-              <stop offset="72%" stopColor="#c5e6dc" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#c4e4db" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="godRayCool" x1="50%" y1="0%" x2="48%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
-              <stop offset="45%" stopColor="#def4ec" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#c4e4db" stopOpacity="0" />
-            </linearGradient>
-          </defs>
+          <SoftCloud idPrefix="cl-mid" className="h-auto w-full" />
+        </div>
 
-          <g className="animate-sunbeam-a">
-            <polygon points="1040,0 1170,0 820,700 590,700" fill="url(#godRayWarm)" />
-            <polygon points="1220,0 1330,0 1160,680 980,680" fill="url(#godRayWarm)" opacity="0.78" />
-          </g>
+        {/* Back haze cloud right behind the Sun for atmospheric depth */}
+        <div
+          className="animate-cloud-b absolute top-6 right-[3%] w-[280px] opacity-75 sm:right-[7%] sm:w-[360px]"
+          style={{ animationDuration: "38s" }}
+        >
+          <SoftCloud idPrefix="cl-sun-back" backlit className="h-auto w-full" />
+        </div>
 
-          <g className="animate-sunbeam-b">
-            <polygon points="780,0 890,0 560,640 390,640" fill="url(#godRayCool)" />
-            <polygon points="440,0 530,0 260,560 130,560" fill="url(#godRayCool)" opacity="0.65" />
-          </g>
-        </svg>
+        {/* Luminous Soft-Edged Golden Sun Orb peeking softly from behind the clouds */}
+        <div
+          className="animate-sun-breathe absolute top-11 right-[11%] h-24 w-24 rounded-full sm:top-12 sm:right-[14.5%] sm:h-32 sm:w-32"
+          style={{
+            background:
+              "radial-gradient(circle at 46% 44%, #fffcf2 0%, #fce0a4 34%, #f1aa59 64%, rgba(232, 144, 62, 0.35) 82%, rgba(232, 144, 62, 0) 100%)",
+          }}
+        />
+
+        {/* MAIN VEILING CLOUD passing directly IN FRONT OF & COVERING the lower-center of the Sun */}
+        <div className="animate-cloud-a absolute top-12 right-[1%] w-[310px] sm:top-14 sm:right-[4.5%] sm:w-[420px]">
+          <SoftCloud idPrefix="cl-sun-veil" backlit className="h-auto w-full" />
+        </div>
+
+        {/* Fine translucent foreground wisp gently brushing across the glowing upper sun rim */}
+        <div
+          className="animate-cloud-b absolute top-10 right-[6%] w-[220px] opacity-68 sm:top-11 sm:right-[10%] sm:w-[300px]"
+          style={{ animationDuration: "30s", animationDelay: "1.8s" }}
+        >
+          <SoftCloud idPrefix="cl-sun-wisp" backlit className="h-auto w-full" />
+        </div>
       </motion.div>
 
-      {/* 3. CALM 3-LAYER SURFACE OCEAN WAVES along the very top horizon */}
+      {/* 3. CALM 3-LAYER SURFACE OCEAN WAVES WITH WARM GOLDEN SUN SHIMMER */}
       <motion.div
         style={reduce ? undefined : { y: waveY }}
-        className="absolute inset-x-0 top-14 h-24 overflow-hidden will-change-transform sm:top-16 sm:h-28"
+        className="absolute inset-x-0 top-24 h-24 overflow-hidden will-change-transform sm:top-28 sm:h-28"
       >
-        {/* Back gentle sea swell */}
+        {/* Soft golden sunlight reflection dancing on the surface water directly beneath the sun */}
+        <div
+          className="animate-sun-breathe absolute top-3 right-[6%] h-14 w-56 rounded-full sm:right-[10%] sm:w-80"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 45%, rgba(255, 246, 214, 0.65) 0%, rgba(246, 204, 134, 0.28) 45%, rgba(221, 240, 234, 0) 78%)",
+          }}
+        />
+
+        {/* Back calm sea swell */}
         <div className="animate-surface-wave-a absolute inset-x-[-10%] inset-y-0">
           <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full">
             <path
               d="M0,52 C220,24 440,78 720,46 C1000,16 1220,74 1440,44 C1260,88 1010,36 730,66 C450,96 210,44 0,72 Z"
               fill="#97cfc2"
-              fillOpacity="0.32"
+              fillOpacity="0.3"
             />
           </svg>
         </div>
@@ -167,7 +237,7 @@ export function SurfaceAtmosphereTop() {
             <path
               d="M0,64 C260,92 500,34 780,62 C1040,88 1240,38 1440,60 C1230,56 1020,100 760,76 C480,50 250,102 0,78 Z"
               fill="#72b9ab"
-              fillOpacity="0.28"
+              fillOpacity="0.26"
             />
           </svg>
         </div>
@@ -178,18 +248,25 @@ export function SurfaceAtmosphereTop() {
           style={{ animationDuration: "15s", animationDelay: "1.6s" }}
         >
           <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full">
+            <defs>
+              <linearGradient id="sunlitWaveCrest" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+                <stop offset="68%" stopColor="#fff7df" stopOpacity="0.82" />
+                <stop offset="86%" stopColor="#fde4a8" stopOpacity="0.88" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.5" />
+              </linearGradient>
+            </defs>
             <path
               d="M0,68 C260,42 520,88 800,60 C1060,36 1260,78 1440,56"
-              stroke="#ffffff"
-              strokeOpacity="0.68"
-              strokeWidth="1.8"
+              stroke="url(#sunlitWaveCrest)"
+              strokeWidth="1.9"
               fill="none"
               strokeLinecap="round"
             />
             <path
               d="M0,76 C280,52 540,94 820,68 C1080,46 1270,84 1440,64"
               stroke="#1a7d6d"
-              strokeOpacity="0.2"
+              strokeOpacity="0.18"
               strokeWidth="1.2"
               fill="none"
               strokeLinecap="round"
