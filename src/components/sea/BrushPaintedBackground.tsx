@@ -251,34 +251,28 @@ export function BrushPaintedBackground({
 
         {variant === "archive" && (
           <>
-            {/* Serene lagoon depth wash */}
-            <motion.g style={reduce ? undefined : { opacity: mistOpacity, y: mistY }}>
-              <path
-                d="M0 732 C280 682, 580 762, 900 702 C1160 652, 1330 726, 1440 698 L1440 900 L0 900 Z"
-                fill={`url(#shanshui-${safeId})`}
-              />
-            </motion.g>
-
-            {/* Slender lagoon brush strokes drawn smoothly on scroll */}
+            {/* Luminous deep-sea brush washes glowing softly against deeper emerald water */}
             <motion.path
               d="M-30 230 C270 172, 560 278, 890 206 C1140 152, 1300 220, 1470 182"
-              stroke={`url(#washA-${safeId})`}
-              strokeWidth="34"
+              stroke="#9ee2d4"
+              strokeOpacity="0.12"
+              strokeWidth="32"
               strokeLinecap="round"
               style={reduce ? undefined : { pathLength: strokeA }}
             />
             <motion.path
               d="M-20 224 C274 166, 564 272, 894 200 C1142 146, 1302 214, 1460 176"
-              stroke="#0f5d52"
-              strokeOpacity="0.2"
-              strokeWidth="1.8"
+              stroke="#daf5ee"
+              strokeOpacity="0.24"
+              strokeWidth="1.6"
               strokeLinecap="round"
               style={reduce ? undefined : { pathLength: strokeA }}
             />
             <motion.path
               d="M1470 676 C1180 620, 890 718, 580 654 C310 598, 140 672, -30 634"
-              stroke={`url(#washB-${safeId})`}
-              strokeWidth="30"
+              stroke="#f2b670"
+              strokeOpacity="0.16"
+              strokeWidth="1.6"
               strokeLinecap="round"
               style={reduce ? undefined : { pathLength: strokeB }}
             />

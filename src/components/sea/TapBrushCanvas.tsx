@@ -22,10 +22,14 @@ interface LiquidStroke {
   seed: number;
 }
 
-const LIQUID_SWATCHES = [
-  { ink: "15, 92, 81", wash: "78, 174, 158" },
-  { ink: "23, 122, 107", wash: "106, 194, 178" },
-  { ink: "18, 104, 92", wash: "92, 184, 168" },
+const LIGHT_SWATCHES = [
+  { ink: "12, 82, 72", wash: "64, 158, 144" },
+  { ink: "19, 108, 95", wash: "92, 182, 168" },
+];
+
+const DEEP_SWATCHES = [
+  { ink: "212, 245, 236", wash: "136, 212, 198" },
+  { ink: "242, 184, 118", wash: "178, 228, 216" },
 ];
 
 function cubicPoint(t: number, p0: Point, p1: Point, p2: Point, p3: Point): Point {
@@ -246,7 +250,10 @@ export function TapBrushCanvas() {
 
       const sx = e.clientX - dir * 16;
       const sy = e.clientY + 6;
-      const swatch = LIQUID_SWATCHES[counter % LIQUID_SWATCHES.length];
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const isDeepZone = window.scrollY / maxScroll > 0.62;
+      const palette = isDeepZone ? DEEP_SWATCHES : LIGHT_SWATCHES;
+      const swatch = palette[counter % palette.length];
 
       if (strokes.length >= 6) strokes.shift();
 

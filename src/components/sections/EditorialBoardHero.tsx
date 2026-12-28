@@ -9,9 +9,9 @@ import {
 } from "motion/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
+import { SurfaceAtmosphereTop } from "@/components/sea/SurfaceAtmosphereTop";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
-import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
-import { SeaFloraLayer } from "@/components/sea/SeaFloraLayer";
+import { MarineLifeLayer } from "@/components/sea/MarineLifeLayer";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface EditorialBoardHeroProps {
@@ -35,7 +35,6 @@ export function EditorialBoardHero({
     offset: ["start start", "end start"],
   });
 
-  // Gentle editorial vertical counter-drift on desktop scroll
   const leftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
   const rightY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
@@ -43,11 +42,12 @@ export function EditorialBoardHero({
     <section
       id="top"
       ref={sectionRef}
-      className="relative z-10 min-h-[100dvh] overflow-hidden bg-transparent pt-20 pb-14 sm:pt-24 sm:pb-24"
+      className="relative z-10 min-h-[100dvh] overflow-hidden bg-transparent pt-28 pb-14 sm:pt-32 sm:pb-24"
     >
+      {/* Sky clouds, sun filtered by clouds, calm top surface waves & underwater god rays */}
+      <SurfaceAtmosphereTop />
       <BrushPaintedBackground variant="hero" direction="ltr" />
-      <JellyfishDriftLayer zone="hero" />
-      <SeaFloraLayer zone="hero" />
+      <MarineLifeLayer zone="hero" />
 
       <div id="nav-sentinel" className="h-1 w-full" aria-hidden="true" />
 
@@ -82,7 +82,6 @@ export function EditorialBoardHero({
             </div>
           </div>
 
-          {/* Architectural hairline drawing left to right */}
           <motion.div
             aria-hidden="true"
             initial={reduce ? false : { scaleX: 0 }}
@@ -94,7 +93,6 @@ export function EditorialBoardHero({
 
         {/* Reference-inspired Editorial Art-Board Triptych */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Tall Cover Plate */}
           <motion.div
             style={reduce ? undefined : { y: leftY }}
             className="lg:col-span-5"
@@ -113,7 +111,6 @@ export function EditorialBoardHero({
             />
           </motion.div>
 
-          {/* Study Sheet + Featured Wide Spread */}
           <motion.div
             style={reduce ? undefined : { y: rightY }}
             className="flex flex-col gap-8 lg:col-span-7 lg:gap-10"

@@ -8,9 +8,7 @@ import {
   type ArtworkCategory,
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
-import { LagoonCurrentLayer } from "@/components/sea/LagoonCurrentLayer";
-import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
-import { SeaFloraLayer } from "@/components/sea/SeaFloraLayer";
+import { MarineLifeLayer } from "@/components/sea/MarineLifeLayer";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
@@ -34,12 +32,10 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
   return (
     <section
       id="index"
-      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
+      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent pt-16 pb-28 sm:pt-24 sm:pb-36"
     >
       <BrushPaintedBackground variant="archive" direction="ltr" />
-      <JellyfishDriftLayer zone="archive" />
-      <LagoonCurrentLayer />
-      <SeaFloraLayer zone="archive" />
+      <MarineLifeLayer zone="archive" />
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -49,7 +45,7 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
               whileInView={{ y: "0%", opacity: 1 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ duration: 0.8, ease: EASE_OCEAN }}
-              className="font-display text-3xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
+              className="font-display text-3xl font-medium tracking-tight text-[#eff8f5] sm:text-5xl"
             >
               Archive
             </motion.h2>
@@ -71,14 +67,14 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
                   onClick={() => setActiveCategory(cat)}
                   className={`group relative py-1 transition-colors ${
                     selected
-                      ? "text-[var(--sea-ink)]"
-                      : "text-[var(--sea-muted)] hover:text-[var(--sea-ink)]"
+                      ? "text-[#ffffff]"
+                      : "text-[#c4e4db] hover:text-[#ffffff]"
                   }`}
                 >
                   {cat}
                   <SumiBrushUnderline
                     active={selected}
-                    color={selected ? "#e48a3b" : "#177a6b"}
+                    color={selected ? "#f2aa5c" : "#a8e6d8"}
                   />
                 </button>
               );
@@ -86,7 +82,7 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
           </div>
         </div>
 
-        {/* Curated Archive grid */}
+        {/* Curated Archive grid with luminous deep-water typography contrast */}
         <div className="mt-8 grid grid-cols-1 gap-x-7 gap-y-10 sm:mt-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
           {filtered.map((art, idx) => {
             const colSpan =
@@ -108,6 +104,7 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
                   delay={Math.min(idx * 0.04, 0.22)}
                   titleClassName="text-lg sm:text-xl"
                   softShadow
+                  tone="deep"
                   onClick={() => onInspect(art)}
                 />
               </article>

@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  /* Luminous Bright Sea-Green (Hijau Laut) Editorial Palette */
-  --sea-surface: #eff8f5;
-  --sea-celadon: #dcf1ea;
-  --sea-jade-mist: #c7e7dd;
-  --sea-lagoon: #b2dcd0;
+  /* V10 Vertical Ocean Descent (1 notch deeper & progressively darker with depth) */
+  --sea-surface: #ddf0ea;
+  --sea-celadon: #b4ddd2;
+  --sea-mid: #78b8ac;
+  --sea-deep: #397f76;
+  --sea-abyss: #17443f;
   --sea-paper: #f8fcfa;
-  --sea-emerald: #177a6b;
-  --sea-emerald-soft: #4fa698;
-  --sea-ink: #0b3832;
-  --sea-muted: #3e6e66;
-  --sea-line: rgba(11, 56, 50, 0.12);
-  --sea-shadow: rgba(13, 74, 65, 0.13);
+  --sea-emerald: #136d5f;
+  --sea-ink: #082e29;
+  --sea-muted: #245750;
+  --sea-light-ink: #eff8f5;
+  --sea-light-muted: #c2e3da;
+  --sea-line: rgba(8, 46, 41, 0.14);
+  --sea-line-deep: rgba(239, 248, 245, 0.18);
   --accent-sun: #e48a3b;
+  --accent-glow: #f2aa5c;
 }
 
 @theme inline {
   --color-sea-surface: var(--sea-surface);
-  --color-sea-celadon: var(--sea-celadon);
-  --color-sea-jade-mist: var(--sea-jade-mist);
-  --color-sea-lagoon: var(--sea-lagoon);
   --color-sea-paper: var(--sea-paper);
   --color-sea-emerald: var(--sea-emerald);
   --color-sea-ink: var(--sea-ink);
@@ -31,7 +31,7 @@
 }
 
 html {
-  background-color: #eff8f5;
+  background-color: #ddf0ea;
   color: var(--sea-ink);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -39,14 +39,16 @@ html {
 }
 
 body {
-  /* Continuous seamless bright sea-green washi scroll canvas (zero section gaps) */
+  /* Vertical Ocean Bathymetry: Sunlit Surface -> Pelagic -> Mesopelagic -> Deep Reef Floor */
   background: linear-gradient(
     180deg,
-    #f1f9f6 0%,
-    #e2f3ec 26%,
-    #d0ebe2 56%,
-    #bde2d6 82%,
-    #acd8ca 100%
+    #ddf0ea 0%,
+    #c4e4db 17%,
+    #a0d0c4 35%,
+    #70b0a4 53%,
+    #35746c 70%,
+    #215a53 86%,
+    #133a35 100%
   );
   color: var(--sea-ink);
   font-family: var(--font-sans);
@@ -55,51 +57,117 @@ body {
 }
 
 ::selection {
-  background-color: #177a6b;
+  background-color: #136d5f;
   color: #f8fcfa;
 }
 
-/* Refined museum print elevation tinted softly to sea-green */
+/* Museum archival print elevation */
 .art-plate {
   box-shadow:
-    0 22px 44px -22px rgba(12, 68, 60, 0.18),
-    0 6px 14px -8px rgba(12, 68, 60, 0.1);
+    0 24px 48px -20px rgba(6, 36, 32, 0.28),
+    0 6px 16px -8px rgba(6, 36, 32, 0.16);
 }
 
 .art-plate-soft {
   box-shadow:
-    0 14px 28px -16px rgba(12, 68, 60, 0.16),
-    0 4px 10px -6px rgba(12, 68, 60, 0.08);
+    0 16px 32px -16px rgba(6, 36, 32, 0.24),
+    0 4px 12px -6px rgba(6, 36, 32, 0.13);
 }
 
 /* Flat-lay editorial book shadow & spine realism (100% pure CSS 2D) */
 .book-cover-shadow {
   box-shadow:
-    -10px 18px 34px -12px rgba(11, 56, 50, 0.25),
-    -3px 4px 10px -3px rgba(11, 56, 50, 0.12),
+    -12px 20px 38px -12px rgba(6, 36, 32, 0.34),
+    -3px 5px 12px -3px rgba(6, 36, 32, 0.18),
     inset 12px 0 18px -12px rgba(255, 255, 255, 0.35);
 }
 
 .book-spread-shadow {
   box-shadow:
-    0 24px 46px -20px rgba(11, 56, 50, 0.24),
-    0 8px 16px -8px rgba(11, 56, 50, 0.12);
+    0 26px 50px -18px rgba(6, 36, 32, 0.34),
+    0 8px 18px -8px rgba(6, 36, 32, 0.18);
 }
 
 /* =========================================================================
-   PURE-GPU IDLE OCEAN AMBIENCE KEYFRAMES (0% JS CPU, 60fps Mobile-Safe)
-   Strictly transform (translate3d/rotate/scale) & opacity only.
+   PURE-GPU IDLE OCEAN & SKY AMBIENCE KEYFRAMES (0% JS CPU, 60fps Mobile)
    ========================================================================= */
 
 @keyframes sunBreathe {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.88;
+    opacity: 0.9;
   }
   50% {
-    transform: translate3d(0, -4px, 0) scale(1.025);
-    opacity: 0.96;
+    transform: translate3d(0, -3px, 0) scale(1.03);
+    opacity: 0.98;
+  }
+}
+
+/* Slow drifting coastal clouds veiling the sun */
+@keyframes cloudDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(26px, -4px, 0);
+  }
+}
+
+@keyframes cloudDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-22px, 5px, 0);
+  }
+}
+
+/* Underwater sunbeams (god rays) refracting gently from surface waves */
+@keyframes sunbeamSway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(-2deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(14px, 0, 0) skewX(2.5deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes sunbeamSwayAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(2deg);
+    opacity: 0.56;
+  }
+  50% {
+    transform: translate3d(-12px, 0, 0) skewX(-2deg);
+    opacity: 0.85;
+  }
+}
+
+/* Calm surface waves at very top */
+@keyframes surfaceWaveA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-3%, 4px, 0);
+  }
+}
+
+@keyframes surfaceWaveB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(3%, -3px, 0);
   }
 }
 
@@ -110,10 +178,10 @@ body {
     opacity: 0;
   }
   18% {
-    opacity: 0.72;
+    opacity: 0.65;
   }
   75% {
-    opacity: 0.5;
+    opacity: 0.45;
   }
   100% {
     stroke-dashoffset: -1600;
@@ -121,7 +189,7 @@ body {
   }
 }
 
-/* Jellyfish organic propulsion bob & rhythmic bell pulse */
+/* Jellyfish propulsion & tentacles */
 @keyframes jellyFloat {
   0%,
   100% {
@@ -165,7 +233,71 @@ body {
   }
 }
 
-/* Underwater flora (kelp, sea fan, coral, anemone) currents */
+/* Sea Turtle idle glide & flipper stroke */
+@keyframes turtleGlide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(18px, -10px, 0) rotate(2deg);
+  }
+}
+
+@keyframes turtleFlipper {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+/* Manta Ray silent gliding wing undulation */
+@keyframes mantaGlide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(1.5deg);
+  }
+  50% {
+    transform: translate3d(-22px, -9px, 0) rotate(-2deg);
+  }
+}
+
+@keyframes mantaWing {
+  0%,
+  100% {
+    transform: scaleY(1) skewY(-2deg);
+  }
+  50% {
+    transform: scaleY(0.86) skewY(3.5deg);
+  }
+}
+
+/* Distant Deep Whale slow majestic drift */
+@keyframes whaleDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(28px, -8px, 0);
+  }
+}
+
+/* Fish shoal subtle idle swimming glide */
+@keyframes fishIdleGlide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(16px, -6px, 0) rotate(1.2deg);
+  }
+}
+
+/* Seabed coral reef flora currents */
 @keyframes floraSwayGentle {
   0%,
   100% {
@@ -206,7 +338,7 @@ body {
   }
 }
 
-/* Wave ribbon continuous idle tide sway */
+/* Wave divider continuous idle tide sway */
 @keyframes waveIdleA {
   0%,
   100% {
@@ -227,18 +359,7 @@ body {
   }
 }
 
-/* Fish shoal subtle idle swimming glide */
-@keyframes fishIdleGlide {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-1.5deg);
-  }
-  50% {
-    transform: translate3d(16px, -6px, 0) rotate(1.2deg);
-  }
-}
-
-/* Rising translucent sea bubbles & plankton motes */
+/* Rising translucent sea bubbles */
 @keyframes bubbleIdleDrift {
   0% {
     transform: translate3d(0, 12px, 0) scale(0.85);
@@ -259,75 +380,99 @@ body {
 .animate-sun-breathe {
   animation: sunBreathe 9s ease-in-out infinite;
 }
-
+.animate-cloud-a {
+  animation: cloudDriftA 28s ease-in-out infinite;
+}
+.animate-cloud-b {
+  animation: cloudDriftB 36s ease-in-out infinite;
+}
+.animate-sunbeam-a {
+  transform-origin: top center;
+  animation: sunbeamSway 10.5s ease-in-out infinite;
+}
+.animate-sunbeam-b {
+  transform-origin: top center;
+  animation: sunbeamSwayAlt 13.5s ease-in-out infinite;
+}
+.animate-surface-wave-a {
+  animation: surfaceWaveA 13s ease-in-out infinite;
+}
+.animate-surface-wave-b {
+  animation: surfaceWaveB 17s ease-in-out infinite;
+}
 .kaze-wind-1 {
   stroke-dasharray: 360 1850;
   animation: kazeStream 12s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
 }
-
 .kaze-wind-2 {
   stroke-dasharray: 240 1950;
   animation: kazeStream 12s cubic-bezier(0.22, 0.61, 0.36, 1) 0.5s infinite;
 }
-
 .kaze-wind-3 {
   stroke-dasharray: 320 1900;
   animation: kazeStream 15s cubic-bezier(0.22, 0.61, 0.36, 1) 4.4s infinite;
 }
-
 .animate-jelly-float {
   animation: jellyFloat 7.2s ease-in-out infinite;
 }
-
 .animate-jelly-float-alt {
   animation: jellyFloatAlt 8.6s ease-in-out infinite;
 }
-
 .animate-jelly-bell {
   transform-box: fill-box;
   transform-origin: center 70%;
   animation: jellyBellPulse 5.4s ease-in-out infinite;
 }
-
 .animate-jelly-tentacles {
   transform-box: fill-box;
   transform-origin: center top;
   animation: jellyTentacleSway 5.4s ease-in-out 0.45s infinite;
 }
-
+.animate-turtle-glide {
+  animation: turtleGlide 8.8s ease-in-out infinite;
+}
+.animate-turtle-flipper {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turtleFlipper 5.6s ease-in-out infinite;
+}
+.animate-manta-glide {
+  animation: mantaGlide 10.5s ease-in-out infinite;
+}
+.animate-manta-wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mantaWing 6.8s ease-in-out infinite;
+}
+.animate-whale-drift {
+  animation: whaleDrift 18s ease-in-out infinite;
+}
+.animate-fish-idle {
+  animation: fishIdleGlide 7.6s ease-in-out infinite;
+}
 .animate-flora-gentle {
   transform-origin: bottom center;
   animation: floraSwayGentle 7.8s ease-in-out infinite;
 }
-
 .animate-flora-deep {
   transform-origin: bottom center;
   animation: floraSwayDeep 9.4s ease-in-out infinite;
 }
-
 .animate-coral-breathe {
   transform-origin: bottom center;
   animation: coralBreathe 8.5s ease-in-out infinite;
 }
-
 .animate-anemone-crown {
   transform-box: fill-box;
   transform-origin: bottom center;
   animation: anemoneCrown 6.2s ease-in-out infinite;
 }
-
 .animate-wave-idle-a {
   animation: waveIdleA 11s ease-in-out infinite;
 }
-
 .animate-wave-idle-b {
   animation: waveIdleB 14s ease-in-out infinite;
 }
-
-.animate-fish-idle {
-  animation: fishIdleGlide 7.6s ease-in-out infinite;
-}
-
 .animate-bubble-idle {
   animation: bubbleIdleDrift 7.5s ease-in-out infinite;
 }
@@ -337,6 +482,12 @@ body {
     scroll-behavior: auto;
   }
   .animate-sun-breathe,
+  .animate-cloud-a,
+  .animate-cloud-b,
+  .animate-sunbeam-a,
+  .animate-sunbeam-b,
+  .animate-surface-wave-a,
+  .animate-surface-wave-b,
   .kaze-wind-1,
   .kaze-wind-2,
   .kaze-wind-3,
@@ -344,13 +495,18 @@ body {
   .animate-jelly-float-alt,
   .animate-jelly-bell,
   .animate-jelly-tentacles,
+  .animate-turtle-glide,
+  .animate-turtle-flipper,
+  .animate-manta-glide,
+  .animate-manta-wing,
+  .animate-whale-drift,
+  .animate-fish-idle,
   .animate-flora-gentle,
   .animate-flora-deep,
   .animate-coral-breathe,
   .animate-anemone-crown,
   .animate-wave-idle-a,
   .animate-wave-idle-b,
-  .animate-fish-idle,
   .animate-bubble-idle {
     animation: none !important;
   }

@@ -15,14 +15,13 @@ interface ArtPlateRevealProps {
   delay?: number;
   titleClassName?: string;
   softShadow?: boolean;
+  tone?: "light" | "deep";
   onClick: () => void;
 }
 
 /**
- * Awwwards-grade museum artwork entrance component.
- * Combines a silky curtain unveil (clipPath), inner image counter-zoom
- * (1.09 -> 1.0), subtle hover sheen, and masked typography slide-up.
- * Uses viewport amount "some" so tall plates never stall on mobile screens.
+ * Awwwards-grade museum artwork entrance component with adaptive depth contrast.
+ * Supports tone="light" for upper sunlit waters and tone="deep" for deep ocean zones.
  */
 export function ArtPlateReveal({
   src,
@@ -35,15 +34,17 @@ export function ArtPlateReveal({
   delay = 0,
   titleClassName = "text-xl sm:text-2xl",
   softShadow = false,
+  tone = "light",
   onClick,
 }: ArtPlateRevealProps) {
   const reduce = useReducedMotion();
+  const isDeep = tone === "deep";
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)]"
+      className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sun)]"
     >
       {/* Curtain-unveiled archival frame */}
       <motion.div
@@ -100,7 +101,7 @@ export function ArtPlateReveal({
         />
       </motion.div>
 
-      {/* Masked typography slide-up */}
+      {/* Masked typography slide-up with adaptive ocean-depth contrast */}
       <div className="mt-3 flex items-baseline justify-between gap-3 overflow-hidden">
         <motion.span
           initial={reduce ? false : { y: "100%", opacity: 0 }}
@@ -111,7 +112,11 @@ export function ArtPlateReveal({
             delay: reduce ? 0 : delay + 0.12,
             ease: EASE_OCEAN,
           }}
-          className={`inline-block font-display font-medium leading-snug text-[var(--sea-ink)] transition-transform duration-300 ease-out group-hover:translate-x-1 group-hover:text-[var(--sea-emerald)] ${titleClassName}`}
+          className={`inline-block font-display font-medium leading-snug transition-transform duration-300 ease-out group-hover:translate-x-1 ${
+            isDeep
+              ? "text-[#eff8f5] group-hover:text-[#f5be79]"
+              : "text-[var(--sea-ink)] group-hover:text-[var(--sea-emerald)]"
+          } ${titleClassName}`}
         >
           {title}
         </motion.span>
@@ -126,7 +131,9 @@ export function ArtPlateReveal({
               delay: reduce ? 0 : delay + 0.16,
               ease: EASE_OCEAN,
             }}
-            className="shrink-0 text-xs text-[var(--sea-muted)]"
+            className={`shrink-0 text-xs ${
+              isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]"
+            }`}
           >
             {meta}
           </motion.span>

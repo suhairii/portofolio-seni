@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { Artwork } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
-import { OceanBackdrop } from "@/components/ui/OceanBackdrop";
 import { SeaMapContours } from "@/components/sea/SeaMapContours";
 import { TapBrushCanvas } from "@/components/sea/TapBrushCanvas";
 import { GuidingWindLayer } from "@/components/sea/GuidingWindLayer";
@@ -35,7 +34,6 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
     <>
       <ScrollProgressBar />
       <SeaMapContours />
-      <OceanBackdrop />
       <GuidingWindLayer />
       <TapBrushCanvas />
       <Navbar />
@@ -47,10 +45,11 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
+        {/* Progressively deeper ocean current dividers */}
         <ScrollWaveDivider
-          backColor="#9cd7c8"
-          midColor="#74c0b0"
-          frontColor="#177a6b"
+          backColor="#89c8bc"
+          midColor="#65b3a5"
+          frontColor="#157062"
         />
 
         <SpreadGallery
@@ -59,9 +58,9 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
         />
 
         <ScrollWaveDivider
-          backColor="#88ccb9"
-          midColor="#5eb1a1"
-          frontColor="#146b5e"
+          backColor="#60a89c"
+          midColor="#459286"
+          frontColor="#0f5c51"
           flip
         />
 
@@ -73,21 +72,14 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
         />
 
         <ScrollWaveDivider
-          backColor="#7bc2b2"
-          midColor="#52a495"
-          frontColor="#126155"
+          backColor="#357d74"
+          midColor="#25675f"
+          frontColor="#9be2d3"
         />
 
         <VisualIndex
           artworks={artworks}
           onInspect={setSelectedArtwork}
-        />
-
-        <ScrollWaveDivider
-          backColor="#72b9a9"
-          midColor="#4c9d8e"
-          frontColor="#0f574c"
-          flip
         />
       </main>
       <ArtworkLightbox
