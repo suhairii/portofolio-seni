@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Artwork } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { OceanBackdrop } from "@/components/ui/OceanBackdrop";
 import { SeaMapContours } from "@/components/sea/SeaMapContours";
 import { TapBrushCanvas } from "@/components/sea/TapBrushCanvas";
@@ -32,10 +33,11 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
 
   return (
     <>
+      <ScrollProgressBar />
       <SeaMapContours />
-      <TapBrushCanvas />
-      <GuidingWindLayer />
       <OceanBackdrop />
+      <GuidingWindLayer />
+      <TapBrushCanvas />
       <Navbar />
       <main className="relative z-10">
         <EditorialBoardHero
@@ -45,7 +47,6 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
-        {/* Scroll-triggered translucent sea-green wave ribbons */}
         <ScrollWaveDivider
           backColor="#9cd7c8"
           midColor="#74c0b0"

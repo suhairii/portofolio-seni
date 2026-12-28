@@ -21,22 +21,22 @@ export function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         scrolled
-          ? "border-b border-[var(--sea-line)] bg-[#edf7f4]/88 backdrop-blur-md"
+          ? "border-b border-[var(--sea-line)] bg-[#f1f9f6]/90 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-6 sm:px-10"
+        className="mx-auto flex h-14 max-w-[1380px] items-center justify-between px-5 sm:h-16 sm:px-10"
       >
         <a
           href="#top"
-          className="font-display text-2xl font-medium tracking-tight text-[var(--sea-ink)] transition-opacity hover:opacity-75"
+          className="font-display text-xl font-medium tracking-tight text-[var(--sea-ink)] transition-opacity hover:opacity-75 sm:text-2xl"
         >
           Portofolio
         </a>
 
-        <div className="flex items-center gap-7 text-[13px] font-medium text-[var(--sea-muted)] sm:gap-10">
+        <div className="flex items-center gap-5 text-[12px] font-medium text-[var(--sea-muted)] sm:gap-10 sm:text-[13px]">
           <a
             href="#spreads"
             className="group relative whitespace-nowrap py-1 transition-colors hover:text-[var(--sea-ink)]"

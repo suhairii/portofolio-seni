@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ARTWORK_CATEGORIES,
@@ -12,6 +11,7 @@ import { EASE_OCEAN } from "@/lib/motion";
 import { LagoonCurrentLayer } from "@/components/sea/LagoonCurrentLayer";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
+import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface VisualIndexProps {
   artworks: Artwork[];
@@ -32,24 +32,29 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
   return (
     <section
       id="index"
-      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
+      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
     >
-      {/* Scroll-driven Sumi-e brush mask paints the deep lagoon landscape */}
       <BrushPaintedBackground variant="archive" direction="ltr" />
-      {/* Scroll-triggered gliding fish shoal, swaying kelp & rising bubbles */}
       <LagoonCurrentLayer />
 
-      <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-10">
-        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
-          <h2 className="font-display text-4xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl">
-            Archive
-          </h2>
+      <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
+        <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
+          <div className="overflow-hidden">
+            <motion.h2
+              initial={reduce ? false : { y: "100%", opacity: 0 }}
+              whileInView={{ y: "0%", opacity: 1 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.8, ease: EASE_OCEAN }}
+              className="font-display text-3xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
+            >
+              Archive
+            </motion.h2>
+          </div>
 
-          {/* Minimal architectural text filter bar */}
           <div
             role="tablist"
             aria-label="Filter artworks by format"
-            className="flex flex-wrap items-center gap-6 text-[13px] font-medium"
+            className="flex flex-wrap items-center gap-5 text-[12px] font-medium sm:gap-6 sm:text-[13px]"
           >
             {ARTWORK_CATEGORIES.map((cat) => {
               const selected = activeCategory === cat;
@@ -77,8 +82,8 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
           </div>
         </div>
 
-        {/* Crisp gallery index grid */}
-        <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
+        {/* Curated Archive grid */}
+        <div className="mt-8 grid grid-cols-1 gap-x-7 gap-y-10 sm:mt-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
           {filtered.map((art, idx) => {
             const colSpan =
               art.format === "spread" || art.format === "study"
@@ -88,43 +93,20 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
                 : "lg:col-span-3";
 
             return (
-              <motion.article
-                key={art.id}
-                initial={reduce ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.45,
-                  delay: reduce ? 0 : Math.min(idx * 0.03, 0.18),
-                  ease: EASE_OCEAN,
-                }}
-                className={colSpan}
-              >
-                <button
-                  type="button"
+              <article key={`${activeCategory}-${art.id}`} className={colSpan}>
+                <ArtPlateReveal
+                  src={art.image}
+                  alt={art.title}
+                  title={art.title}
+                  meta={art.year}
+                  aspectClass={art.aspectClass}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 33vw"
+                  delay={Math.min(idx * 0.04, 0.22)}
+                  titleClassName="text-lg sm:text-xl"
+                  softShadow
                   onClick={() => onInspect(art)}
-                  className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)]"
-                >
-                  <div
-                    className={`relative w-full overflow-hidden rounded-[2px] bg-[var(--sea-paper)] art-plate-soft ${art.aspectClass}`}
-                  >
-                    <Image
-                      src={art.image}
-                      alt={art.title}
-                      fill
-                      sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 33vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="mt-3 flex items-baseline justify-between gap-3">
-                    <h3 className="font-display text-xl font-medium text-[var(--sea-ink)] transition-colors group-hover:text-[var(--sea-emerald)]">
-                      {art.title}
-                    </h3>
-                    <span className="shrink-0 text-xs text-[var(--sea-muted)]">
-                      {art.year}
-                    </span>
-                  </div>
-                </button>
-              </motion.article>
+                />
+              </article>
             );
           })}
         </div>

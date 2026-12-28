@@ -17,9 +17,8 @@ interface ScrollWaveDividerProps {
 }
 
 /**
- * Translucent scroll-triggered layered sea-green wave ribbons.
- * Floats seamlessly over the continuous Chinese ink-wash scroll canvas
- * with zero hard section borders or opacity seams.
+ * Slim, silky translucent sea-green wave ribbons scrubbed gently on scroll.
+ * Zero hard white gaps or clunky vertical seams on desktop or mobile.
  */
 export function ScrollWaveDivider({
   backColor,
@@ -36,81 +35,68 @@ export function ScrollWaveDivider({
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 85,
-    damping: 25,
-    mass: 0.55,
+    stiffness: 90,
+    damping: 28,
+    mass: 0.5,
   });
 
-  const backX = useTransform(smooth, [0, 1], flip ? ["-9%", "7%"] : ["7%", "-9%"]);
-  const midX = useTransform(smooth, [0, 1], flip ? ["8%", "-8%"] : ["-8%", "8%"]);
-  const frontX = useTransform(smooth, [0, 1], flip ? ["-6%", "6%"] : ["6%", "-6%"]);
-  const crestY = useTransform(smooth, [0, 0.5, 1], [16, -6, 10]);
+  const backX = useTransform(smooth, [0, 1], flip ? ["-6%", "5%"] : ["5%", "-6%"]);
+  const midX = useTransform(smooth, [0, 1], flip ? ["5%", "-5%"] : ["-5%", "5%"]);
+  const frontX = useTransform(smooth, [0, 1], flip ? ["-4%", "4%"] : ["4%", "-4%"]);
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none relative z-20 -my-12 h-28 w-full overflow-hidden sm:-my-14 sm:h-36"
+      className="pointer-events-none relative z-10 -my-6 h-16 w-full overflow-hidden sm:-my-8 sm:h-20"
     >
-      {/* Back wide ink-wash swell ribbon */}
+      {/* Soft back swell */}
       <motion.div
-        style={reduce ? undefined : { x: backX, y: crestY }}
-        className="absolute inset-x-[-14%] inset-y-0 will-change-transform"
+        style={reduce ? undefined : { x: backX }}
+        className="absolute inset-x-[-10%] inset-y-0 will-change-transform"
       >
-        <svg
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full">
           <path
-            d="M0,78 C240,18 460,126 760,64 C1040,6 1240,114 1440,56 C1260,132 1020,54 740,104 C440,156 220,62 0,114 Z"
+            d="M0,58 C240,20 480,92 760,52 C1040,12 1240,84 1440,48 C1250,96 1020,40 740,76 C450,112 220,46 0,82 Z"
             fill={backColor}
-            fillOpacity="0.46"
+            fillOpacity="0.34"
           />
         </svg>
       </motion.div>
 
-      {/* Mid sea-green silk wave ribbon */}
+      {/* Mid translucent celadon ribbon */}
       <motion.div
         style={reduce ? undefined : { x: midX }}
-        className="absolute inset-x-[-14%] inset-y-0 will-change-transform"
+        className="absolute inset-x-[-10%] inset-y-0 will-change-transform"
       >
-        <svg
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full">
           <path
-            d="M0,96 C260,144 480,32 760,84 C1040,136 1240,42 1440,86 C1220,76 1010,156 750,112 C470,66 250,158 0,122 Z"
+            d="M0,70 C260,104 490,26 760,64 C1040,102 1240,34 1440,66 C1220,60 1010,112 750,82 C470,48 250,112 0,86 Z"
             fill={midColor}
-            fillOpacity="0.56"
+            fillOpacity="0.4"
           />
         </svg>
       </motion.div>
 
-      {/* Front fine ink-crest brushstroke line */}
+      {/* Delicate ink & white foam crest lines */}
       <motion.div
         style={reduce ? undefined : { x: frontX }}
-        className="absolute inset-x-[-14%] inset-y-0 will-change-transform"
+        className="absolute inset-x-[-10%] inset-y-0 will-change-transform"
       >
-        <svg
-          viewBox="0 0 1440 160"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full">
           <path
-            d="M0,106 C280,52 540,138 840,90 C1100,48 1280,118 1440,88"
+            d="M0,74 C280,38 540,98 840,66 C1100,36 1280,86 1440,64"
             stroke={frontColor}
-            strokeOpacity="0.38"
-            strokeWidth="3"
+            strokeOpacity="0.28"
+            strokeWidth="1.8"
             fill="none"
             strokeLinecap="round"
           />
           <path
-            d="M0,116 C300,66 560,146 860,102 C1110,64 1290,126 1440,100"
-            stroke="#f7fcfa"
-            strokeOpacity="0.55"
-            strokeWidth="2"
+            d="M0,82 C300,48 560,104 860,74 C1110,46 1290,92 1440,72"
+            stroke="#f8fcfa"
+            strokeOpacity="0.52"
+            strokeWidth="1.4"
             fill="none"
             strokeLinecap="round"
           />

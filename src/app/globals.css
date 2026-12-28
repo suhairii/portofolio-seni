@@ -2,17 +2,17 @@
 
 :root {
   /* Luminous Bright Sea-Green (Hijau Laut) Editorial Palette */
-  --sea-surface: #edf7f4;
-  --sea-celadon: #d7efe7;
-  --sea-jade-mist: #c1e5db;
-  --sea-lagoon: #add9ce;
-  --sea-paper: #f7fcfa;
+  --sea-surface: #eff8f5;
+  --sea-celadon: #dcf1ea;
+  --sea-jade-mist: #c7e7dd;
+  --sea-lagoon: #b2dcd0;
+  --sea-paper: #f8fcfa;
   --sea-emerald: #177a6b;
   --sea-emerald-soft: #4fa698;
   --sea-ink: #0b3832;
-  --sea-muted: #3d6d65;
-  --sea-line: rgba(11, 56, 50, 0.13);
-  --sea-shadow: rgba(13, 74, 65, 0.14);
+  --sea-muted: #3e6e66;
+  --sea-line: rgba(11, 56, 50, 0.12);
+  --sea-shadow: rgba(13, 74, 65, 0.13);
   --accent-sun: #e48a3b;
 }
 
@@ -31,15 +31,23 @@
 }
 
 html {
-  background-color: var(--sea-surface);
+  background-color: #eff8f5;
   color: var(--sea-ink);
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  /* Bare bright sea-washi paper; each section's BrushPaintedBackground paints
-     the sea-green illustrated landscape onto this paper as you scroll. */
-  background-color: #f2faf7;
+  /* Continuous seamless bright sea-green washi scroll canvas (zero section gaps) */
+  background: linear-gradient(
+    180deg,
+    #f1f9f6 0%,
+    #e2f3ec 26%,
+    #d0ebe2 56%,
+    #bde2d6 82%,
+    #acd8ca 100%
+  );
   color: var(--sea-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
@@ -48,53 +56,45 @@ body {
 
 ::selection {
   background-color: #177a6b;
-  color: #f7fcfa;
+  color: #f8fcfa;
 }
 
-/* Crisp gallery print elevation tinted to sea-green */
+/* Refined museum print elevation tinted softly to sea-green */
 .art-plate {
   box-shadow:
-    0 24px 48px -22px rgba(12, 68, 60, 0.2),
-    0 6px 16px -8px rgba(12, 68, 60, 0.11);
+    0 22px 44px -22px rgba(12, 68, 60, 0.18),
+    0 6px 14px -8px rgba(12, 68, 60, 0.1);
 }
 
 .art-plate-soft {
   box-shadow:
-    0 14px 30px -16px rgba(12, 68, 60, 0.17),
-    0 4px 10px -6px rgba(12, 68, 60, 0.09);
+    0 14px 28px -16px rgba(12, 68, 60, 0.16),
+    0 4px 10px -6px rgba(12, 68, 60, 0.08);
 }
 
-/* Flat-lay editorial book shadow & spine realism (100% pure CSS 2D, zero WebGL) */
+/* Flat-lay editorial book shadow & spine realism (100% pure CSS 2D) */
 .book-cover-shadow {
   box-shadow:
-    -10px 18px 34px -10px rgba(11, 56, 50, 0.28),
-    -3px 4px 10px -2px rgba(11, 56, 50, 0.14),
+    -10px 18px 34px -12px rgba(11, 56, 50, 0.25),
+    -3px 4px 10px -3px rgba(11, 56, 50, 0.12),
     inset 12px 0 18px -12px rgba(255, 255, 255, 0.35);
 }
 
 .book-spread-shadow {
   box-shadow:
-    0 26px 50px -20px rgba(11, 56, 50, 0.28),
-    0 8px 18px -8px rgba(11, 56, 50, 0.14);
-}
-
-/* Watercolor motif multiply blend (pure #FFFFFF disappears seamlessly) */
-.watercolor-motif {
-  mix-blend-mode: multiply;
-  filter: contrast(1.04) saturate(1.05);
-  user-select: none;
-  pointer-events: none;
+    0 24px 46px -20px rgba(11, 56, 50, 0.24),
+    0 8px 16px -8px rgba(11, 56, 50, 0.12);
 }
 
 @keyframes sunBreathe {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.92;
+    opacity: 0.88;
   }
   50% {
-    transform: translate3d(0, -5px, 0) scale(1.03);
-    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.025);
+    opacity: 0.96;
   }
 }
 
@@ -102,17 +102,17 @@ body {
   animation: sunBreathe 9s ease-in-out infinite;
 }
 
-/* Guiding Wind (Kaze) ribbon streams - pure GPU stroke-dashoffset */
+/* Guiding Wind (Kaze) subtle silky streams - pure GPU stroke-dashoffset */
 @keyframes kazeStream {
   0% {
     stroke-dashoffset: 2100;
     opacity: 0;
   }
-  15% {
-    opacity: 0.9;
+  18% {
+    opacity: 0.72;
   }
   75% {
-    opacity: 0.65;
+    opacity: 0.5;
   }
   100% {
     stroke-dashoffset: -1600;
@@ -121,23 +121,18 @@ body {
 }
 
 .kaze-wind-1 {
-  stroke-dasharray: 420 1800;
-  animation: kazeStream 11s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  stroke-dasharray: 360 1850;
+  animation: kazeStream 12s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
 }
 
 .kaze-wind-2 {
-  stroke-dasharray: 290 1900;
-  animation: kazeStream 11s cubic-bezier(0.22, 0.61, 0.36, 1) 0.45s infinite;
+  stroke-dasharray: 240 1950;
+  animation: kazeStream 12s cubic-bezier(0.22, 0.61, 0.36, 1) 0.5s infinite;
 }
 
 .kaze-wind-3 {
-  stroke-dasharray: 380 1850;
-  animation: kazeStream 14s cubic-bezier(0.22, 0.61, 0.36, 1) 3.8s infinite;
-}
-
-.kaze-wind-4 {
   stroke-dasharray: 320 1900;
-  animation: kazeStream 13s cubic-bezier(0.22, 0.61, 0.36, 1) 7.2s infinite;
+  animation: kazeStream 15s cubic-bezier(0.22, 0.61, 0.36, 1) 4.4s infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -147,8 +142,7 @@ body {
   .animate-sun-breathe,
   .kaze-wind-1,
   .kaze-wind-2,
-  .kaze-wind-3,
-  .kaze-wind-4 {
+  .kaze-wind-3 {
     animation: none !important;
   }
 }

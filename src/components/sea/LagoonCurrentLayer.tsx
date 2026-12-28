@@ -10,23 +10,20 @@ import {
 } from "motion/react";
 
 const LAGOON_BUBBLES = [
-  { left: "7%", top: "28%", size: 10 },
-  { left: "13%", top: "70%", size: 14 },
-  { left: "91%", top: "38%", size: 11 },
-  { left: "85%", top: "78%", size: 7 },
-  { left: "50%", top: "22%", size: 8 },
-  { left: "66%", top: "64%", size: 6 },
+  { left: "7%", top: "30%", size: 7 },
+  { left: "12%", top: "70%", size: 9 },
+  { left: "91%", top: "40%", size: 7 },
+  { left: "86%", top: "76%", size: 5 },
 ];
 
 const FISH_OFFSETS = [
-  { x: 24, y: 42, scale: 1.0, opacity: 0.42 },
-  { x: 64, y: 26, scale: 0.85, opacity: 0.34 },
-  { x: 96, y: 52, scale: 1.12, opacity: 0.48 },
-  { x: 138, y: 34, scale: 0.9, opacity: 0.38 },
-  { x: 174, y: 58, scale: 0.78, opacity: 0.3 },
-  { x: 212, y: 40, scale: 1.04, opacity: 0.44 },
-  { x: 256, y: 22, scale: 0.72, opacity: 0.28 },
-  { x: 292, y: 48, scale: 0.88, opacity: 0.36 },
+  { x: 24, y: 42, scale: 0.85, opacity: 0.34 },
+  { x: 64, y: 26, scale: 0.72, opacity: 0.28 },
+  { x: 98, y: 50, scale: 0.94, opacity: 0.38 },
+  { x: 140, y: 34, scale: 0.76, opacity: 0.3 },
+  { x: 178, y: 54, scale: 0.66, opacity: 0.24 },
+  { x: 216, y: 38, scale: 0.88, opacity: 0.34 },
+  { x: 258, y: 24, scale: 0.62, opacity: 0.22 },
 ];
 
 function KelpFronds({ className = "" }: { className?: string }) {
@@ -38,19 +35,14 @@ function KelpFronds({ className = "" }: { className?: string }) {
       className={className}
     >
       <path
-        d="M68 258 C54 206, 84 156, 62 104 C48 70, 62 34, 76 12 C74 44, 66 72, 78 106 C96 158, 70 208, 80 258 Z"
+        d="M68 258 C56 208, 82 158, 64 106 C52 72, 64 36, 76 16 C74 46, 68 74, 78 108 C94 158, 70 208, 78 258 Z"
         fill="#177a6b"
-        fillOpacity="0.22"
+        fillOpacity="0.16"
       />
       <path
-        d="M108 258 C122 210, 96 162, 118 114 C132 82, 120 48, 108 26 C112 58, 118 82, 104 116 C86 160, 108 212, 96 258 Z"
+        d="M106 258 C118 212, 96 164, 114 118 C126 86, 116 54, 106 34 C110 64, 114 86, 102 120 C86 162, 106 212, 96 258 Z"
         fill="#2b9181"
-        fillOpacity="0.18"
-      />
-      <path
-        d="M42 258 C34 218, 52 184, 34 146 C26 128, 32 106, 40 90 C40 112, 38 128, 48 148 C62 182, 46 220, 52 258 Z"
-        fill="#177a6b"
-        fillOpacity="0.15"
+        fillOpacity="0.13"
       />
     </svg>
   );
@@ -66,21 +58,18 @@ export function LagoonCurrentLayer() {
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 70,
-    damping: 25,
-    mass: 0.65,
+    stiffness: 72,
+    damping: 26,
+    mass: 0.6,
   });
 
-  // Poetic shoal of sea-green fish gliding diagonally on scroll
-  const shoalX = useTransform(smooth, [0, 1], ["-22%", "28%"]);
-  const shoalY = useTransform(smooth, [0, 1], [60, -70]);
-  const shoalOpacity = useTransform(smooth, [0, 0.18, 0.85, 1], [0.05, 0.9, 0.85, 0.1]);
+  const shoalX = useTransform(smooth, [0, 1], ["-16%", "22%"]);
+  const shoalY = useTransform(smooth, [0, 1], [38, -44]);
+  const shoalOpacity = useTransform(smooth, [0, 0.2, 0.84, 1], [0.05, 0.85, 0.78, 0.1]);
 
-  // Swaying coastal kelp fronds driven by scroll
-  const kelpLeftRotate = useTransform(smooth, [0, 0.5, 1], [-6, 5, -4]);
-  const kelpRightRotate = useTransform(smooth, [0, 0.5, 1], [6, -5, 4]);
-  const kelpY = useTransform(smooth, [0, 1], [40, -16]);
-  const bubbleY = useTransform(smooth, [0, 1], [90, -135]);
+  const kelpLeftRotate = useTransform(smooth, [0, 0.5, 1], [-4, 3, -3]);
+  const kelpRightRotate = useTransform(smooth, [0, 0.5, 1], [4, -3, 3]);
+  const bubbleY = useTransform(smooth, [0, 1], [60, -90]);
 
   return (
     <div
@@ -88,72 +77,53 @@ export function LagoonCurrentLayer() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Gliding shoal of minimalist ink-wash fish */}
+      {/* Delicate gliding ink-wash fish shoal */}
       <motion.div
         style={
           reduce
-            ? { opacity: 0.4 }
+            ? { opacity: 0.35 }
             : { x: shoalX, y: shoalY, opacity: shoalOpacity }
         }
-        className="absolute right-[6%] top-12 w-72 will-change-transform sm:w-96"
+        className="absolute right-[5%] top-8 w-44 will-change-transform sm:w-64"
       >
-        <svg viewBox="0 0 340 88" fill="none" className="h-auto w-full">
+        <svg viewBox="0 0 310 82" fill="none" className="h-auto w-full">
           {FISH_OFFSETS.map((fish, idx) => (
             <g
               key={idx}
               transform={`translate(${fish.x} ${fish.y}) scale(${fish.scale})`}
               opacity={fish.opacity}
             >
-              <path
-                d="M0 6 C8 0, 20 0, 30 6 C20 12, 8 12, 0 6 Z"
-                fill="#177a6b"
-              />
-              <path d="M0 6 L-9 1 L-7 6 L-9 11 Z" fill="#177a6b" />
+              <path d="M0 5 C8 0, 20 0, 28 5 C20 10, 8 10, 0 5 Z" fill="#177a6b" />
+              <path d="M0 5 L-8 1 L-6 5 L-8 9 Z" fill="#177a6b" />
             </g>
           ))}
         </svg>
       </motion.div>
 
-      {/* Swaying coastal kelp (bottom-left) */}
+      {/* Subtle coastal kelp tucked cleanly in lower corners */}
       <motion.div
-        style={
-          reduce
-            ? { opacity: 0.65 }
-            : { rotate: kelpLeftRotate, y: kelpY }
-        }
-        className="absolute -bottom-6 -left-6 w-40 origin-bottom will-change-transform sm:w-56"
+        style={reduce ? { opacity: 0.5 } : { rotate: kelpLeftRotate }}
+        className="absolute -bottom-6 -left-4 w-24 origin-bottom will-change-transform sm:w-36"
       >
         <KelpFronds className="h-auto w-full" />
       </motion.div>
 
-      {/* Swaying coastal kelp (bottom-right mirrored) */}
       <motion.div
-        style={
-          reduce
-            ? { opacity: 0.55 }
-            : { rotate: kelpRightRotate, y: kelpY }
-        }
-        className="absolute -bottom-8 -right-4 w-36 origin-bottom -scale-x-100 will-change-transform sm:w-48"
+        style={reduce ? { opacity: 0.4 } : { rotate: kelpRightRotate }}
+        className="absolute -bottom-8 -right-4 w-24 origin-bottom -scale-x-100 will-change-transform sm:w-32"
       >
         <KelpFronds className="h-auto w-full" />
       </motion.div>
 
-      {/* Rising bubbles */}
       {LAGOON_BUBBLES.map((b, i) => (
         <motion.span
           key={i}
           style={
             reduce
               ? { left: b.left, top: b.top, width: b.size, height: b.size }
-              : {
-                  left: b.left,
-                  top: b.top,
-                  width: b.size,
-                  height: b.size,
-                  y: bubbleY,
-                }
+              : { left: b.left, top: b.top, width: b.size, height: b.size, y: bubbleY }
           }
-          className="absolute rounded-full border border-[#0b3832]/20 bg-[#f7fcfa]/55 will-change-transform"
+          className="absolute rounded-full border border-[#0b3832]/16 bg-[#f8fcfa]/50 will-change-transform"
         />
       ))}
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { BookOpen, Book, ArrowsClockwise } from "@phosphor-icons/react";
 import type { Artwork } from "@/data/artworks";
@@ -10,6 +9,7 @@ import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import { JellyfishDriftLayer } from "@/components/sea/JellyfishDriftLayer";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
+import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface PrintedEditionRoomProps {
   coverWork: Artwork;
@@ -38,26 +38,25 @@ export function PrintedEditionRoom({
   return (
     <section
       id="edition"
-      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-20 sm:py-28"
+      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
     >
-      {/* Scroll-driven Sumi-e brush mask paints the underwater jade light shafts */}
       <BrushPaintedBackground variant="edition" direction="rtl" />
-      {/* Scroll-triggered translucent sea-green jellyfish & rising bubbles */}
       <JellyfishDriftLayer />
 
-      <div className="relative z-10 mx-auto max-w-[1380px] px-6 sm:px-10">
-        <motion.h2
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.65, ease: EASE_OCEAN }}
-          className="font-display text-4xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
-        >
-          Printed Folio and Bookmarks
-        </motion.h2>
+      <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
+        <div className="overflow-hidden">
+          <motion.h2
+            initial={reduce ? false : { y: "100%", opacity: 0 }}
+            whileInView={{ y: "0%", opacity: 1 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.8, ease: EASE_OCEAN }}
+            className="font-display text-3xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
+          >
+            Printed Folio and Bookmarks
+          </motion.h2>
+        </div>
 
-        {/* Bottom-row reference layout: Flat-Lay Editorial Book beside 4 Slender Vertical Bookmarks */}
-        <div className="mt-10 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-8 grid grid-cols-1 items-center gap-10 sm:mt-10 lg:grid-cols-12 lg:gap-10">
           {/* Interactive 2D Flat-Lay Hardcover & Open Spread Book */}
           <div className="lg:col-span-6">
             <FlatLayBook
@@ -108,37 +107,27 @@ export function PrintedEditionRoom({
             </div>
           </div>
 
-          {/* 4 Vertical Bookmark Strips */}
+          {/* 4 Vertical Bookmark Strips with spring lift & Awwwards plate reveal */}
           <div className="lg:col-span-6">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
               {bookmarks.map((mark, idx) => (
-                <motion.button
+                <motion.div
                   key={mark.id}
-                  type="button"
-                  onClick={() => onInspect(mark)}
-                  initial={reduce ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={reduce ? undefined : { y: -12 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{
-                    ...SPRING_TIDE,
-                    delay: reduce ? 0 : idx * 0.05,
-                  }}
-                  className="group flex flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)]"
+                  whileHover={reduce ? undefined : { y: -10 }}
+                  transition={SPRING_TIDE}
                 >
-                  <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[2px] bg-[var(--sea-paper)] art-plate-soft">
-                    <Image
-                      src={mark.image}
-                      alt={mark.title}
-                      fill
-                      sizes="(max-width: 640px) 44vw, 15vw"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <span className="mt-3 font-display text-lg font-medium leading-snug text-[var(--sea-ink)] transition-colors group-hover:text-[var(--sea-emerald)]">
-                    {mark.title}
-                  </span>
-                </motion.button>
+                  <ArtPlateReveal
+                    src={mark.image}
+                    alt={mark.title}
+                    title={mark.title}
+                    aspectClass="aspect-[9/16]"
+                    sizes="(max-width: 640px) 44vw, 15vw"
+                    delay={idx * 0.07}
+                    titleClassName="text-base sm:text-lg"
+                    softShadow
+                    onClick={() => onInspect(mark)}
+                  />
+                </motion.div>
               ))}
             </div>
           </div>

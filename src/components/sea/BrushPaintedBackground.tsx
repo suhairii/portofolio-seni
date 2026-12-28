@@ -18,44 +18,39 @@ interface BrushPaintedBackgroundProps {
 }
 
 /**
- * Scroll-driven Ghost of Tsushima Brush-Mask Background Painter.
- * Instead of scribbling over the screen, 3 broad staggered jagged feibai
- * Sumi-e brush bands act as an SVG <mask> that literally PAINTS and REVEALS
- * each section's sea-green illustrated landscape onto bare pale washi paper
- * as the user scrolls into the section (or on opening load for Hero).
+ * Refined, slender, 60fps-mobile Scroll-Painted Watercolor Background.
+ * Zero giant jagged masks and zero heavy SVG <mask> repaints on scroll.
+ * Instead, graceful small-to-medium calligraphic watercolor strokes (14-42px)
+ * and soft Shanshui coastal horizons paint themselves smoothly via GPU
+ * pathLength + opacity/transform as you scroll into each section.
  */
 export function BrushPaintedBackground({
   variant,
   direction = "ltr",
 }: BrushPaintedBackgroundProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const rawId = useId();
-  const safeId = rawId.replace(/:/g, "");
-  const maskId = `brush-mask-${variant}-${safeId}`;
+  const safeId = useId().replace(/:/g, "");
   const reduce = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 92%", "center 42%"],
+    offset: ["start 92%", "end 30%"],
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 62,
-    damping: 22,
-    mass: 0.7,
+    stiffness: 72,
+    damping: 26,
+    mass: 0.6,
   });
 
-  // 3 staggered broad brush bands sweep horizontally across the mask canvas (1600px wide)
-  const isRtl = direction === "rtl";
-  const band1X = useTransform(smooth, [0, 0.72], isRtl ? [1680, 0] : [-1680, 0]);
-  const band2X = useTransform(smooth, [0.1, 0.88], isRtl ? [1680, 0] : [-1680, 0]);
-  const band3X = useTransform(smooth, [0.22, 1.0], isRtl ? [1680, 0] : [-1680, 0]);
-
-  // Wet Sumi-e leading bristle edge appears ONLY while actively painting, then disappears cleanly
-  const wetEdgeOpacity = useTransform(smooth, [0.02, 0.25, 0.82, 0.98], [0, 0.55, 0.45, 0]);
-  const wetEdgeX = useTransform(smooth, [0, 0.92], isRtl ? ["105%", "-10%"] : ["-10%", "105%"]);
+  // Slender calligraphic strokes draw gracefully as you scroll
+  const strokeA = useTransform(smooth, [0.02, 0.54], [0, 1]);
+  const strokeB = useTransform(smooth, [0.16, 0.74], [0, 1]);
+  const mistOpacity = useTransform(smooth, [0.05, 0.45], [0, 1]);
+  const mistY = useTransform(smooth, [0, 1], [18, -14]);
 
   const isHero = variant === "hero";
+  const isRtl = direction === "rtl";
 
   return (
     <div
@@ -70,319 +65,226 @@ export function BrushPaintedBackground({
         className="h-full w-full"
       >
         <defs>
-          {/* Jagged feibai Sumi-e brush-stroke reveal mask (white = painted bg revealed, black = bare paper) */}
-          <mask id={maskId}>
-            <rect x="0" y="0" width="1440" height="900" fill="black" />
-
-            {reduce ? (
-              <rect x="0" y="0" width="1440" height="900" fill="white" />
-            ) : isHero ? (
-              <>
-                {/* Hero paints itself immediately on load with 3 dramatic overlapping Tsushima brush wipes */}
-                <motion.g
-                  initial={{ x: -1680 }}
-                  animate={{ x: 0 }}
-                  transition={{ duration: 1.25, ease: EASE_OCEAN }}
-                >
-                  <path
-                    d="M-120 -40 L1520 -40 C1472 28, 1546 82, 1484 148 C1532 206, 1456 266, 1510 330 L-120 355 Z"
-                    fill="white"
-                  />
-                  {/* Feibai bristle teeth at leading edge */}
-                  <path
-                    d="M1450 20 L1610 12 L1470 58 L1635 72 L1462 126 L1600 158 L1448 214 L1620 250 L1460 315 Z"
-                    fill="white"
-                    fillOpacity="0.88"
-                  />
-                </motion.g>
-
-                <motion.g
-                  initial={{ x: 1680 }}
-                  animate={{ x: 0 }}
-                  transition={{ duration: 1.35, delay: 0.16, ease: EASE_OCEAN }}
-                >
-                  <path
-                    d="M-120 270 L1560 250 L1560 650 L-120 675 C-70 600, -145 520, -82 440 C-135 375, -62 325, -120 270 Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M-40 310 L-185 332 L-55 395 L-210 436 L-48 498 L-175 545 L-52 612 Z"
-                    fill="white"
-                    fillOpacity="0.86"
-                  />
-                </motion.g>
-
-                <motion.g
-                  initial={{ x: -1680 }}
-                  animate={{ x: 0 }}
-                  transition={{ duration: 1.4, delay: 0.28, ease: EASE_OCEAN }}
-                >
-                  <path
-                    d="M-120 570 L1530 550 C1475 622, 1548 692, 1490 765 C1540 822, 1480 875, 1530 940 L-120 940 Z"
-                    fill="white"
-                  />
-                  <path
-                    d="M1455 605 L1625 595 L1478 672 L1640 712 L1465 785 L1612 838 L1470 905 Z"
-                    fill="white"
-                    fillOpacity="0.88"
-                  />
-                </motion.g>
-              </>
-            ) : (
-              <>
-                {/* Scroll-scrubbed 3-band jagged Sumi-e brush mask that PAINTS the background as you scroll */}
-                <motion.g style={{ x: band1X }}>
-                  <path
-                    d="M-140 -40 L1560 -40 C1505 32, 1575 94, 1510 162 C1565 224, 1488 286, 1544 352 L-140 375 Z"
-                    fill="white"
-                  />
-                  <path
-                    d={
-                      isRtl
-                        ? "M-60 22 L-220 14 L-82 78 L-240 120 L-72 184 L-208 232 L-64 316 Z"
-                        : "M1470 22 L1640 14 L1495 78 L1660 120 L1484 184 L1628 232 L1476 316 Z"
-                    }
-                    fill="white"
-                    fillOpacity="0.88"
-                  />
-                </motion.g>
-
-                <motion.g style={{ x: band2X }}>
-                  <path
-                    d="M-140 278 L1560 258 C1508 334, 1582 406, 1514 480 C1570 550, 1492 612, 1548 678 L-140 695 Z"
-                    fill="white"
-                  />
-                  <path
-                    d={
-                      isRtl
-                        ? "M-55 316 L-230 330 L-75 408 L-245 456 L-68 530 L-210 582 L-62 648 Z"
-                        : "M1465 316 L1650 330 L1490 408 L1665 456 L1482 530 L1630 582 L1475 648 Z"
-                    }
-                    fill="white"
-                    fillOpacity="0.88"
-                  />
-                </motion.g>
-
-                <motion.g style={{ x: band3X }}>
-                  <path
-                    d="M-140 584 L1560 564 C1506 640, 1578 712, 1512 786 C1566 846, 1496 894, 1554 950 L-140 950 Z"
-                    fill="white"
-                  />
-                  <path
-                    d={
-                      isRtl
-                        ? "M-58 618 L-225 636 L-78 712 L-238 764 L-70 832 L-205 884 L-60 932 Z"
-                        : "M1468 618 L1645 636 L1492 712 L1658 764 L1484 832 L1625 884 L1472 932 Z"
-                    }
-                    fill="white"
-                    fillOpacity="0.88"
-                  />
-                </motion.g>
-              </>
-            )}
-          </mask>
-
-          {/* Scene gradients tailored per sea-green map region */}
-          <linearGradient id={`bgWash-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            {variant === "hero" && (
-              <>
-                <stop offset="0%" stopColor="#e2f3ee" />
-                <stop offset="52%" stopColor="#cceae1" />
-                <stop offset="100%" stopColor="#b5e0d4" />
-              </>
-            )}
-            {variant === "spreads" && (
-              <>
-                <stop offset="0%" stopColor="#d7efe7" />
-                <stop offset="55%" stopColor="#bce3d8" />
-                <stop offset="100%" stopColor="#a7d7ca" />
-              </>
-            )}
-            {variant === "edition" && (
-              <>
-                <stop offset="0%" stopColor="#c5e7dd" />
-                <stop offset="55%" stopColor="#a9dacd" />
-                <stop offset="100%" stopColor="#92cebf" />
-              </>
-            )}
-            {variant === "archive" && (
-              <>
-                <stop offset="0%" stopColor="#b4dfd3" />
-                <stop offset="55%" stopColor="#9ad1c3" />
-                <stop offset="100%" stopColor="#85c4b5" />
-              </>
-            )}
+          {/* Feathered slender brush-wash gradients */}
+          <linearGradient
+            id={`washA-${safeId}`}
+            x1={isRtl ? "100%" : "0%"}
+            y1="0%"
+            x2={isRtl ? "0%" : "100%"}
+            y2="0%"
+          >
+            <stop offset="0%" stopColor="#167c6c" stopOpacity="0" />
+            <stop offset="22%" stopColor="#167c6c" stopOpacity="0.14" />
+            <stop offset="72%" stopColor="#58b2a2" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#9ad8ca" stopOpacity="0" />
           </linearGradient>
 
-          <linearGradient id={`mtnFar-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1d7d6e" stopOpacity="0.28" />
-            <stop offset="65%" stopColor="#69beb0" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#b5e0d4" stopOpacity="0" />
+          <linearGradient
+            id={`washB-${safeId}`}
+            x1={isRtl ? "0%" : "100%"}
+            y1="0%"
+            x2={isRtl ? "100%" : "0%"}
+            y2="0%"
+          >
+            <stop offset="0%" stopColor="#126a5d" stopOpacity="0" />
+            <stop offset="25%" stopColor="#126a5d" stopOpacity="0.12" />
+            <stop offset="75%" stopColor="#6bc0b1" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#bce3d8" stopOpacity="0" />
           </linearGradient>
 
-          <linearGradient id={`mtnNear-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0f5d52" stopOpacity="0.26" />
-            <stop offset="70%" stopColor="#4da899" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#9ad1c3" stopOpacity="0" />
+          <linearGradient id={`shanshui-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1c7c6d" stopOpacity="0.14" />
+            <stop offset="68%" stopColor="#72c1b3" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#e2f3ec" stopOpacity="0" />
           </linearGradient>
 
-          <linearGradient id={`lightShaft-${safeId}`} x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="#f7fcfa" stopOpacity="0.52" />
-            <stop offset="65%" stopColor="#dff4ed" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#92cebf" stopOpacity="0" />
+          <linearGradient id={`shaft-${safeId}`} x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+            <stop offset="65%" stopColor="#e4f5ef" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#cde9e0" stopOpacity="0" />
           </linearGradient>
-
-          <radialGradient id={`sunHalo-${safeId}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#e48a3b" stopOpacity="0.34" />
-            <stop offset="55%" stopColor="#f3be7a" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#e2f3ee" stopOpacity="0" />
-          </radialGradient>
         </defs>
 
-        {/* THE PAINTED SEA-GREEN LANDSCAPE - revealed strictly by the jagged Sumi-e brush mask */}
-        <g mask={`url(#${maskId})`}>
-          {/* Base sea-green watercolor pigment wash */}
-          <rect x="0" y="0" width="1440" height="900" fill={`url(#bgWash-${safeId})`} />
-
-          {/* Subtle horizontal watercolor paper wash bands (real wet-on-wet pigment variation) */}
-          <path
-            d="M0 190 C340 130, 680 250, 1060 175 C1240 140, 1360 175, 1440 165 L1440 380 C1120 430, 740 310, 380 390 C190 432, 70 390, 0 375 Z"
-            fill="#ffffff"
-            fillOpacity="0.22"
-          />
-
-          {variant === "hero" && (
-            <>
-              {/* Sunlit horizon glow */}
-              <circle cx="1220" cy="175" r="240" fill={`url(#sunHalo-${safeId})`} />
-
-              {/* Layered Chinese Shanshui coastal islands & mountain peaks */}
+        {isHero && (
+          <>
+            {/* Delicate Shanshui misty coastal mountains unveiling smoothly on load */}
+            <motion.g
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.3, delay: 0.15, ease: EASE_OCEAN }}
+            >
               <path
-                d="M0 540 C150 435, 245 345, 378 395 C490 438, 590 312, 738 362 C868 406, 982 496, 1138 418 C1262 356, 1348 310, 1440 368 L1440 900 L0 900 Z"
-                fill={`url(#mtnFar-${safeId})`}
+                d="M0 588 C160 492, 265 418, 398 462 C510 500, 610 388, 762 436 C894 478, 1002 548, 1154 478 C1272 424, 1356 392, 1440 442 L1440 900 L0 900 Z"
+                fill={`url(#shanshui-${safeId})`}
               />
               <path
-                d="M0 645 C210 568, 365 512, 548 564 C718 612, 868 492, 1054 548 C1222 598, 1332 528, 1440 572 L1440 900 L0 900 Z"
-                fill={`url(#mtnNear-${safeId})`}
+                d="M0 706 C220 638, 386 592, 576 638 C744 678, 892 586, 1082 634 C1242 674, 1344 618, 1440 652 L1440 900 L0 900 Z"
+                fill={`url(#shanshui-${safeId})`}
+                opacity="0.85"
               />
-
-              {/* Delicate painterly sea swells at hero shore */}
-              <path
-                d="M-40 778 C210 726, 460 822, 740 762 C1020 702, 1230 792, 1480 738 L1480 900 L-40 900 Z"
-                fill="#197b6c"
-                fillOpacity="0.14"
-              />
-
-              {/* Tiny distant ink-brush soaring sea cranes */}
-              <g stroke="#0e5a4f" strokeWidth="1.8" strokeLinecap="round" opacity="0.42">
-                <path d="M982 232 Q992 222 1002 232 Q1012 222 1022 232" />
-                <path d="M1038 206 Q1046 198 1054 206 Q1062 198 1070 206" />
-                <path d="M944 256 Q951 249 958 256 Q965 249 972 256" />
+              {/* Tiny distant ink-brush cranes */}
+              <g stroke="#0e5b50" strokeWidth="1.4" strokeLinecap="round" opacity="0.34">
+                <path d="M984 222 Q992 214 1000 222 Q1008 214 1016 222" />
+                <path d="M1032 200 Q1038 194 1044 200 Q1050 194 1056 200" />
+                <path d="M950 242 Q956 236 962 242 Q968 236 974 242" />
               </g>
-            </>
-          )}
+            </motion.g>
 
-          {variant === "spreads" && (
-            <>
-              {/* Sweeping painterly ocean-current mist ridges */}
-              <path
-                d="M0 240 C260 150, 520 320, 840 218 C1110 132, 1290 250, 1440 198 L1440 520 C1180 578, 860 442, 540 518 C280 580, 120 492, 0 512 Z"
-                fill={`url(#mtnFar-${safeId})`}
-              />
-              <path
-                d="M0 648 C290 562, 590 718, 920 624 C1180 550, 1320 646, 1440 604 L1440 900 L0 900 Z"
-                fill={`url(#mtnNear-${safeId})`}
-              />
-              {/* Crisp white foam-crest contour echoing East-Asian wave prints */}
-              <path
-                d="M-20 426 C240 364, 510 472, 810 402 C1080 338, 1280 434, 1460 384"
-                stroke="#f7fcfa"
-                strokeOpacity="0.62"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              {/* Faint crane silhouettes gliding across spreads sky */}
-              <g stroke="#0f5f53" strokeWidth="1.7" strokeLinecap="round" opacity="0.34">
-                <path d="M210 156 Q220 146 230 156 Q240 146 250 156" />
-                <path d="M266 132 Q274 124 282 132 Q290 124 298 132" />
-              </g>
-            </>
-          )}
-
-          {variant === "edition" && (
-            <>
-              {/* Sunlit underwater shafts descending into jade-sea depths */}
-              <polygon
-                points="210,0 440,0 640,900 320,900"
-                fill={`url(#lightShaft-${safeId})`}
-              />
-              <polygon
-                points="680,0 880,0 1090,900 790,900"
-                fill={`url(#lightShaft-${safeId})`}
-                opacity="0.82"
-              />
-              <polygon
-                points="1060,0 1240,0 1390,900 1140,900"
-                fill={`url(#lightShaft-${safeId})`}
-                opacity="0.65"
-              />
-              {/* Soft submerged reef & tidal floor washes */}
-              <path
-                d="M0 680 C240 612, 480 738, 780 658 C1060 582, 1280 688, 1440 638 L1440 900 L0 900 Z"
-                fill={`url(#mtnNear-${safeId})`}
-              />
-            </>
-          )}
-
-          {variant === "archive" && (
-            <>
-              {/* Tranquil sea-lagoon depth bands & underwater light glow */}
-              <polygon
-                points="320,0 620,0 820,900 420,900"
-                fill={`url(#lightShaft-${safeId})`}
-                opacity="0.7"
-              />
-              <path
-                d="M0 280 C320 200, 620 350, 960 256 C1190 192, 1340 272, 1440 242 L1440 580 C1140 634, 820 510, 480 578 C240 626, 90 562, 0 580 Z"
-                fill={`url(#mtnFar-${safeId})`}
-              />
-              <path
-                d="M0 712 C260 650, 560 760, 880 686 C1140 626, 1320 716, 1440 680 L1440 900 L0 900 Z"
-                fill={`url(#mtnNear-${safeId})`}
-              />
-            </>
-          )}
-        </g>
-      </svg>
-
-      {/* Subtle wet Sumi-e brush leading edge visible ONLY while actively painting on scroll */}
-      {!reduce && !isHero && (
-        <motion.div
-          style={{ x: wetEdgeX, opacity: wetEdgeOpacity }}
-          className="pointer-events-none absolute inset-y-0 left-0 w-36 will-change-transform"
-        >
-          <svg
-            viewBox="0 0 120 900"
-            preserveAspectRatio="none"
-            fill="none"
-            className="h-full w-full"
-          >
-            <defs>
-              <linearGradient id={`wetEdge-${safeId}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#0f5c51" stopOpacity="0" />
-                <stop offset="50%" stopColor="#0f5c51" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#0f5c51" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M42 0 C74 110, 22 230, 68 350 C106 460, 28 580, 74 710 C96 790, 46 850, 60 900"
-              stroke={`url(#wetEdge-${safeId})`}
-              strokeWidth="44"
+            {/* Slender silky calligraphic brush strokes painting the Hero horizon */}
+            <motion.path
+              d="M-30 236 C250 182, 540 272, 870 202 C1120 148, 1290 212, 1470 176"
+              stroke={`url(#washA-${safeId})`}
+              strokeWidth="34"
               strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.5, ease: EASE_OCEAN }}
             />
-          </svg>
-        </motion.div>
-      )}
+            <motion.path
+              d="M-20 228 C258 176, 546 264, 876 196 C1124 144, 1294 206, 1460 172"
+              stroke="#177a6b"
+              strokeOpacity="0.22"
+              strokeWidth="2"
+              strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.65, delay: 0.08, ease: EASE_OCEAN }}
+            />
+            <motion.path
+              d="M1470 726 C1190 676, 910 758, 620 704 C340 652, 150 724, -30 688"
+              stroke={`url(#washB-${safeId})`}
+              strokeWidth="28"
+              strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.6, delay: 0.22, ease: EASE_OCEAN }}
+            />
+          </>
+        )}
+
+        {variant === "spreads" && (
+          <>
+            {/* Soft misty sea horizon painted as section enters */}
+            <motion.g style={reduce ? undefined : { opacity: mistOpacity, y: mistY }}>
+              <path
+                d="M0 648 C280 578, 590 698, 920 622 C1170 564, 1320 640, 1440 606 L1440 900 L0 900 Z"
+                fill={`url(#shanshui-${safeId})`}
+              />
+              <g stroke="#0f5f53" strokeWidth="1.4" strokeLinecap="round" opacity="0.28">
+                <path d="M210 156 Q218 148 226 156 Q234 148 242 156" />
+                <path d="M254 138 Q260 132 266 138 Q272 132 278 138" />
+              </g>
+            </motion.g>
+
+            {/* Slender graceful watercolor strokes drawn smoothly on scroll */}
+            <motion.path
+              d="M-30 248 C250 184, 540 296, 860 222 C1120 162, 1295 236, 1470 192"
+              stroke={`url(#washA-${safeId})`}
+              strokeWidth="36"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeA }}
+            />
+            <motion.path
+              d="M-20 240 C256 178, 546 288, 864 216 C1122 158, 1298 228, 1460 186"
+              stroke="#177a6b"
+              strokeOpacity="0.22"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeA }}
+            />
+            <motion.path
+              d="M1470 662 C1180 604, 895 708, 600 644 C330 586, 140 664, -30 620"
+              stroke={`url(#washB-${safeId})`}
+              strokeWidth="30"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeB }}
+            />
+            <motion.path
+              d="M1460 656 C1176 600, 892 702, 598 638 C328 580, 142 658, -20 614"
+              stroke="#f8fcfa"
+              strokeOpacity="0.58"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeB }}
+            />
+          </>
+        )}
+
+        {variant === "edition" && (
+          <>
+            {/* Delicate sunlit underwater shafts unveiling softly on scroll */}
+            <motion.g style={reduce ? undefined : { opacity: mistOpacity }}>
+              <polygon points="240,0 410,0 560,900 320,900" fill={`url(#shaft-${safeId})`} />
+              <polygon points="710,0 860,0 1020,900 790,900" fill={`url(#shaft-${safeId})`} opacity="0.75" />
+              <path
+                d="M0 726 C260 676, 520 756, 820 704 C1080 658, 1290 724, 1440 692 L1440 900 L0 900 Z"
+                fill={`url(#shanshui-${safeId})`}
+              />
+            </motion.g>
+
+            {/* Slender underwater jade & amber calligraphy strokes drawn on scroll */}
+            <motion.path
+              d="M1470 286 C1190 228, 920 338, 620 274 C340 214, 150 296, -30 258"
+              stroke={`url(#washA-${safeId})`}
+              strokeWidth="32"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeA }}
+            />
+            <motion.path
+              d="M1460 280 C1186 222, 916 332, 616 268 C338 208, 152 290, -20 252"
+              stroke="#146c5f"
+              strokeOpacity="0.2"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeA }}
+            />
+            <motion.path
+              d="M-20 678 C290 618, 590 692, 900 622 C1140 568, 1310 622, 1460 584"
+              stroke="#e48a3b"
+              strokeOpacity="0.2"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeB }}
+            />
+          </>
+        )}
+
+        {variant === "archive" && (
+          <>
+            {/* Serene lagoon depth wash */}
+            <motion.g style={reduce ? undefined : { opacity: mistOpacity, y: mistY }}>
+              <path
+                d="M0 732 C280 682, 580 762, 900 702 C1160 652, 1330 726, 1440 698 L1440 900 L0 900 Z"
+                fill={`url(#shanshui-${safeId})`}
+              />
+            </motion.g>
+
+            {/* Slender lagoon brush strokes drawn smoothly on scroll */}
+            <motion.path
+              d="M-30 230 C270 172, 560 278, 890 206 C1140 152, 1300 220, 1470 182"
+              stroke={`url(#washA-${safeId})`}
+              strokeWidth="34"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeA }}
+            />
+            <motion.path
+              d="M-20 224 C274 166, 564 272, 894 200 C1142 146, 1302 214, 1460 176"
+              stroke="#0f5d52"
+              strokeOpacity="0.2"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeA }}
+            />
+            <motion.path
+              d="M1470 676 C1180 620, 890 718, 580 654 C310 598, 140 672, -30 634"
+              stroke={`url(#washB-${safeId})`}
+              strokeWidth="30"
+              strokeLinecap="round"
+              style={reduce ? undefined : { pathLength: strokeB }}
+            />
+          </>
+        )}
+      </svg>
     </div>
   );
 }
