@@ -6,7 +6,7 @@ import {
   Layout,
   Slideshow,
   UploadSimple,
-  Eye,
+  BookOpen,
   SlidersHorizontal,
   ArrowLeft,
   ArrowRight,
@@ -18,122 +18,108 @@ interface StudioWalkthroughProps {
   open: boolean;
   onClose: () => void;
   onStartSections?: () => void;
+  onStartHero?: () => void;
   onStartAddArtwork?: () => void;
 }
 
 const STEPS = [
   {
-    id: "sections",
+    id: "hero",
     eyebrow: "Step 1 of 5",
-    title: "Build Unlimited Sections & Sub-Groups",
+    title: "Customize Your Hero Showcase (6 Modes)",
     summary:
-      "Your homepage structure is completely dynamic. Open the Sections & Layout tab to create, rename, reorder, hide, or delete exhibition rooms anytime.",
-    icon: Layout,
+      "Open Hero & Site to transform the very top of your portfolio whenever you like, from a 3-plate triptych to an Interactive Art Book or Side-Sliding Carousel.",
+    icon: BookOpen,
     highlights: [
       {
-        label: "Major Exhibition Sections",
+        label: "6 Hero Showcase Modes",
         detail:
-          "Group your work into Traditional Arts, Digital Arts, Archive, or any new custom room you imagine. Top Navbar links update automatically.",
+          "Switch freely between Editorial Triptych, Interactive Art Book, Horizontal Slide Carousel, Asymmetric Spotlight, 4-Plate Strip, or Minimal Sky Masthead.",
       },
       {
-        label: "Custom Sub-Groups Inside Each Section",
+        label: "Masthead Alignment & Ambience",
         detail:
-          "Add sub-groups like Colored Pencil, Black and White Pencil, and Watercolor inside Traditional Arts, or Shirts Design, Infographic, and Buildings & Goods inside Digital Arts.",
-      },
-      {
-        label: "Zero-Risk Editing",
-        detail:
-          "Deleting or hiding a section never deletes your uploaded artworks. Every piece stays safe in your library so you can reassign it anytime.",
+          "Choose Split, Left, or Centered typography, curate featured Hero artworks, and toggle sky clouds, marine life, tap calligraphy brush, or seabed coral.",
       },
     ],
   },
   {
-    id: "layouts",
+    id: "sections",
     eyebrow: "Step 2 of 5",
-    title: "Slide Sub-Groups Sideways & Choose Layouts",
+    title: "Build Unlimited Sections & Sub-Groups",
     summary:
-      "Every section has its own selectable layout engine, card ratio, column density, and automatic ocean-depth contrast.",
+      "Open Sections & Layout to create, rename, reorder, hide, or delete exhibition rooms and sub-groups with live homepage blueprint preview.",
+    icon: Layout,
+    highlights: [
+      {
+        label: "8 Exhibition Layout Engines",
+        detail:
+          "Assign any section to Horizontal Sub-Group Deck, Horizontal Rails, Cinematic Center Carousel, Open Exhibition Book, Hardcover Folio & Strips, Spotlight + Filmstrip, Staggered Spreads, or Curated Grid.",
+      },
+      {
+        label: "Custom Sub-Groups & Slide Order",
+        detail:
+          "Group pieces into Colored Pencil, Black and White Pencil, Watercolor, Shirts Design, Infographic, Buildings & Goods, or any custom series you add.",
+      },
+    ],
+  },
+  {
+    id: "animations",
+    eyebrow: "Step 3 of 5",
+    title: "Choose Side-Slide & Scroll Animations",
+    summary:
+      "Every sliding section and Hero carousel lets you pick and live-test your favorite motion style right inside Studio.",
     icon: Slideshow,
     highlights: [
       {
-        label: "Horizontal Sub-Group Deck (Default)",
+        label: "6 Horizontal Slide Transitions",
         detail:
-          "Visitors click sub-group tabs, press left/right arrows, or swipe sideways to glide smoothly between Colored Pencil, Black and White Pencil, and Watercolor.",
+          "Test Ocean Glide, Depth Cards, Folio Page Turn, Archival Curtain Wipe, Soft Mist Drift, and Tactile Spring directly with the Test Slide button.",
       },
       {
-        label: "Horizontal Rails per Group",
+        label: "5 Scroll Reveal Presets & Optional Auto-Slide",
         detail:
-          "Prefer showing every sub-group heading stacked at once? Switch to Horizontal Rails so each sub-group has its own side-scrolling artwork track.",
-      },
-      {
-        label: "Staggered Spreads, Printed Folio & Curated Grid",
-        detail:
-          "Mix layout families across sections and watch the Live Homepage Blueprint update instantly on the right before you hit Publish Layout.",
+          "Pair each section with Archival Curtain, Tide Rise, Current Drift, Depth Focus, or Instant Calm, plus an optional 5s / 8s / 12s auto-slide timer.",
       },
     ],
   },
   {
     id: "upload",
-    eyebrow: "Step 3 of 5",
-    title: "Upload Artworks & Auto-Detect Pigment Palette",
+    eyebrow: "Step 4 of 5",
+    title: "Upload Artworks & Auto-Detect 4 Pigments",
     summary:
-      "Drag and drop JPG, PNG, WebP, or AVIF files from desktop or mobile. Studio optimizes size and extracts colors automatically.",
+      "Drop JPG, PNG, WebP, or AVIF artworks in the Artworks tab. Studio optimizes resolution and extracts colors automatically.",
     icon: UploadSimple,
     highlights: [
       {
-        label: "Automatic 4-Pigment Detection",
+        label: "Automatic 4-Pigment Palette",
         detail:
-          "Highlight, Midtone, Deep Ink, and Accent colors are sampled automatically on upload (or via Auto-Detect from Image for pasted URLs) and displayed in the Lightbox.",
+          "Highlight, Midtone, Deep Ink, and Accent pigments are extracted automatically on upload (or via Auto-Detect from Image on URLs) for the Lightbox.",
       },
       {
-        label: "Assign Section & Create Sub-Groups Inline",
+        label: "Inline Sub-Groups & Live Preview",
         detail:
-          "Pick the artwork's major section and sub-group right in the modal, or click + New Sub-Group without leaving your upload flow.",
-      },
-      {
-        label: "Independent Hero Spotlight",
-        detail:
-          "Pin any work to the top Hero Board (Primary Poster, Top-Right, or Bottom-Right) while keeping it cleanly organized in its section and sub-group.",
-      },
-    ],
-  },
-  {
-    id: "preview",
-    eyebrow: "Step 4 of 5",
-    title: "Inspect with Real-Time Live Gallery Preview",
-    summary:
-      "Never guess how an artwork or layout change will look. Both the Artwork Modal and Sections & Layout Builder include real-time ocean previews.",
-    icon: Eye,
-    highlights: [
-      {
-        label: "Section, Hero & Lightbox Preview Tabs",
-        detail:
-          "Switch preview tabs inside the artwork editor to inspect how your piece sits inside its sub-group, Hero Triptych, and deep-water Lightbox card.",
-      },
-      {
-        label: "Interactive Mini Ocean Blueprint",
-        detail:
-          "In Sections & Layout, click sub-group pills right inside the blueprint preview to verify navigation labels, slide order, and ink contrast.",
+          "Assign Section & Sub-Group (or create a new sub-group inline) while inspecting the real-time Section, Hero, and Lightbox preview side by side.",
       },
     ],
   },
   {
     id: "publish",
     eyebrow: "Step 5 of 5",
-    title: "Customize Site Copy, Backup & Instant Publish",
+    title: "Instant Live Publishing & JSON Backup",
     summary:
-      "Use the Site & Hero tab to tune your brand name, Hero composition (3-Plate Triptych, Single Spotlight, or Minimal), and footer tagline.",
+      "Every save updates portofolio-seni.vercel.app instantly through Vercel Blob without waiting for a code redeploy.",
     icon: SlidersHorizontal,
     highlights: [
       {
-        label: "Instant Live Sync via Vercel Blob",
+        label: "Safe Non-Destructive Editing",
         detail:
-          "Every publish saves straight to Vercel Blob and updates portofolio-seni.vercel.app immediately without any code deploy.",
+          "Hiding or removing a section keeps your uploaded images intact in your library, and Export JSON Backup lets you save a local copy anytime.",
       },
       {
-        label: "One-Click JSON Backup",
+        label: "Optional Footer Contact Links",
         detail:
-          "Download a complete backup snapshot of your sections, settings, and artwork catalog anytime from Site & Hero.",
+          "Add your Instagram URL or Email in Hero & Site whenever you want subtle exhibition links to appear in the footer.",
       },
     ],
   },
@@ -143,6 +129,7 @@ export function StudioWalkthrough({
   open,
   onClose,
   onStartSections,
+  onStartHero,
   onStartAddArtwork,
 }: StudioWalkthroughProps) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -171,7 +158,6 @@ export function StudioWalkthrough({
         className="relative flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#082e29]/15 bg-[#f7fcfa] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div
           className="relative border-b border-[#082e29]/12 px-6 py-5 sm:px-7"
           style={{
@@ -226,7 +212,6 @@ export function StudioWalkthrough({
           </div>
         </div>
 
-        {/* Step Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-7">
           <p className="text-sm leading-relaxed text-[#2b5b53]">
             {step.summary}
@@ -254,7 +239,6 @@ export function StudioWalkthrough({
           </div>
         </div>
 
-        {/* Footer Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#082e29]/12 bg-[#f3faf7] px-6 py-4 sm:px-7">
           <button
             type="button"
@@ -289,6 +273,18 @@ export function StudioWalkthrough({
               </button>
             ) : (
               <>
+                {onStartHero && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleClose();
+                      onStartHero();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#136d5f]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#136d5f] transition-colors hover:bg-[#edf7f4]"
+                  >
+                    <span>Hero Studio</span>
+                  </button>
+                )}
                 {onStartSections && (
                   <button
                     type="button"
@@ -296,9 +292,9 @@ export function StudioWalkthrough({
                       handleClose();
                       onStartSections();
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#136d5f]/30 bg-white px-4 py-2 text-xs font-semibold text-[#136d5f] transition-colors hover:bg-[#edf7f4]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#136d5f]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#136d5f] transition-colors hover:bg-[#edf7f4]"
                   >
-                    <span>Open Sections Builder</span>
+                    <span>Sections &amp; Motion</span>
                   </button>
                 )}
                 {onStartAddArtwork && (

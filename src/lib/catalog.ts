@@ -9,15 +9,18 @@ import {
   type ArtworkCategory,
   type ArtworkFormat,
   type CardAspectMode,
+  type HeroAlignment,
   type HeroLayoutMode,
   type HeroSlot,
   type PortfolioCatalog,
   type PortfolioSection,
+  type RevealAnimation,
   type SectionDepthTone,
   type SectionGroup,
   type SectionLayout,
   type SectionSourceMode,
   type SiteSettings,
+  type SlideAnimation,
 } from "@/data/artworks";
 
 const CATALOG_PATHNAME = "catalog/portfolio-data.json";
@@ -37,8 +40,11 @@ const VALID_FORMATS: ArtworkFormat[] = [
 const VALID_LAYOUTS: SectionLayout[] = [
   "subgroup-slider",
   "horizontal-shelves",
-  "staggered-spreads",
+  "continuous-carousel",
   "printed-folio",
+  "book-spreads",
+  "staggered-spreads",
+  "spotlight-feature",
   "curated-grid",
 ];
 const VALID_ASPECTS: CardAspectMode[] = [
@@ -50,8 +56,31 @@ const VALID_ASPECTS: CardAspectMode[] = [
 ];
 const VALID_TONES: SectionDepthTone[] = ["auto", "light", "deep"];
 const VALID_SOURCES: SectionSourceMode[] = ["section", "all"];
-const VALID_HERO_LAYOUTS: HeroLayoutMode[] = ["triptych", "single", "minimal"];
+const VALID_HERO_LAYOUTS: HeroLayoutMode[] = [
+  "triptych",
+  "book-showcase",
+  "horizontal-carousel",
+  "split-spotlight",
+  "gallery-strip",
+  "minimal",
+];
+const VALID_HERO_ALIGNMENTS: HeroAlignment[] = ["split", "left", "center"];
 const VALID_HERO_SLOTS: HeroSlot[] = ["poster", "study", "spread"];
+const VALID_SLIDE_ANIMS: SlideAnimation[] = [
+  "glide",
+  "cards-depth",
+  "book-turn",
+  "curtain-wipe",
+  "fade-drift",
+  "spring-snap",
+];
+const VALID_REVEAL_ANIMS: RevealAnimation[] = [
+  "curtain",
+  "slide-up",
+  "slide-side",
+  "zoom-soft",
+  "none",
+];
 
 function isSafeImageUrl(url: string): boolean {
   const trimmed = url.trim();
@@ -62,6 +91,24 @@ function isSafeImageUrl(url: string): boolean {
     return parsed.protocol === "https:" || parsed.protocol === "http:";
   } catch {
     return false;
+  }
+}
+
+function sanitizeSafeExternalUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim().slice(0, 200);
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(
+      trimmed.startsWith("http://") || trimmed.startsWith("https://")
+        ? trimmed
+        : `https://${trimmed}`
+    );
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? parsed.toString()
+      : "";
+  } catch {
+    return "";
   }
 }
 
@@ -84,16 +131,50 @@ function sanitizeOptionalText(value: unknown, maxLen = 220): string | undefined 
   return cleaned || undefined;
 }
 
+function sanitizeAutoPlay(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.max(3, Math.min(20, Math.round(n)));
+}
+
 export function normalizeSiteSettings(raw: unknown): SiteSettings {
   const obj = (raw && typeof raw === "object" ? raw : {}) as Record<
     string,
     unknown
   >;
+
+  // Map legacy "single" heroLayout gracefully to "split-spotlight"
+  const rawHeroLayout =
+    obj.heroLayout === "single" ? "split-spotlight" : obj.heroLayout;
   const heroLayout: HeroLayoutMode = VALID_HERO_LAYOUTS.includes(
-    obj.heroLayout as HeroLayoutMode
+    rawHeroLayout as HeroLayoutMode
   )
-    ? (obj.heroLayout as HeroLayoutMode)
+    ? (rawHeroLayout as HeroLayoutMode)
     : DEFAULT_SITE_SETTINGS.heroLayout;
+
+  const heroAlignment: HeroAlignment = VALID_HERO_ALIGNMENTS.includes(
+    obj.heroAlignment as HeroAlignment
+  )
+    ? (obj.heroAlignment as HeroAlignment)
+    : DEFAULT_SITE_SETTINGS.heroAlignment;
+
+  const heroAnimation: SlideAnimation = VALID_SLIDE_ANIMS.includes(
+    obj.heroAnimation as SlideAnimation
+  )
+    ? (obj.heroAnimation as SlideAnimation)
+    : DEFAULT_SITE_SETTINGS.heroAnimation;
+
+  const heroReveal: RevealAnimation = VALID_REVEAL_ANIMS.includes(
+    obj.heroReveal as RevealAnimation
+  )
+    ? (obj.heroReveal as RevealAnimation)
+    : DEFAULT_SITE_SETTINGS.heroReveal;
+
+  const rawHeroIds = Array.isArray(obj.heroArtworkIds)
+    ? obj.heroArtworkIds
+        .filter((id): id is string => typeof id === "string" && Boolean(id.trim()))
+        .slice(0, 8)
+    : [];
 
   return {
     brandName: sanitizeText(obj.brandName, DEFAULT_SITE_SETTINGS.brandName, 48),
@@ -106,6 +187,17 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
       110
     ),
     heroLayout,
+    heroAlignment,
+    heroAnimation,
+    heroReveal,
+    heroAutoPlaySeconds: sanitizeAutoPlay(obj.heroAutoPlaySeconds),
+    heroArtworkIds: rawHeroIds,
+    showAtmosphere: obj.showAtmosphere !== false,
+    showMarineLife: obj.showMarineLife !== false,
+    showTapBrush: obj.showTapBrush !== false,
+    showSeabedReef: obj.showSeabedReef !== false,
+    instagramUrl: sanitizeSafeExternalUrl(obj.instagramUrl),
+    contactEmail: sanitizeOptionalText(obj.contactEmail, 120) || "",
     spreadsHeading: sanitizeText(
       obj.spreadsHeading,
       DEFAULT_SITE_SETTINGS.spreadsHeading,
@@ -192,6 +284,16 @@ export function normalizeSection(
   )
     ? (obj.source as SectionSourceMode)
     : "section";
+  const slideAnimation: SlideAnimation = VALID_SLIDE_ANIMS.includes(
+    obj.slideAnimation as SlideAnimation
+  )
+    ? (obj.slideAnimation as SlideAnimation)
+    : "glide";
+  const revealAnimation: RevealAnimation = VALID_REVEAL_ANIMS.includes(
+    obj.revealAnimation as RevealAnimation
+  )
+    ? (obj.revealAnimation as RevealAnimation)
+    : "curtain";
 
   const rawCols = Number(obj.columns);
   const columns: 2 | 3 | 4 =
@@ -216,6 +318,10 @@ export function normalizeSection(
     cardAspect,
     columns,
     tone,
+    slideAnimation,
+    revealAnimation,
+    autoPlaySeconds: sanitizeAutoPlay(obj.autoPlaySeconds),
+    showBookStrips: obj.showBookStrips !== false,
     groups,
   };
 }
@@ -298,16 +404,16 @@ export function normalizeArtwork(raw: unknown, index: number): Artwork | null {
 }
 
 /**
- * Smart zero-data-loss auto-mapper for V1 artworks into the V2
+ * Smart zero-data-loss auto-mapper for V1 artworks into the V2/V3
  * Traditional Arts / Digital Arts sub-group structure.
  */
 export function inferDefaultPlacement(art: Artwork): {
   sectionId: string;
   groupId: string;
 } {
-  const haystack = `${art.title} ${art.series} ${art.medium} ${art.description}`.toLowerCase();
+  const haystack =
+    `${art.title} ${art.series} ${art.medium} ${art.description}`.toLowerCase();
 
-  // Traditional Arts detection
   if (
     haystack.includes("colored pencil") ||
     haystack.includes("colour pencil") ||
@@ -322,7 +428,10 @@ export function inferDefaultPlacement(art: Artwork): {
     haystack.includes("charcoal") ||
     haystack.includes("sketchbook pencil")
   ) {
-    return { sectionId: "traditional-arts", groupId: "black-and-white-pencil" };
+    return {
+      sectionId: "traditional-arts",
+      groupId: "black-and-white-pencil",
+    };
   }
   if (
     haystack.includes("watercolor") ||
@@ -333,7 +442,6 @@ export function inferDefaultPlacement(art: Artwork): {
     return { sectionId: "traditional-arts", groupId: "watercolor" };
   }
 
-  // Digital Arts detection
   if (
     haystack.includes("apparel") ||
     haystack.includes("shirt") ||
@@ -367,7 +475,6 @@ export function inferDefaultPlacement(art: Artwork): {
     return { sectionId: "digital-arts", groupId: "buildings-and-goods" };
   }
 
-  // Fallback by V1 category/format
   if (art.category === "Bookmarks" || art.category === "Posters") {
     return { sectionId: "traditional-arts", groupId: "colored-pencil" };
   }
@@ -403,9 +510,7 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
       .filter((s): s is PortfolioSection => s !== null)
       .slice(0, 12);
   } else {
-    // Seamless V1 -> V2 migration preserving every existing artwork
     sections = cloneDefaultSections();
-    // Respect custom archive heading from V1 site settings
     const archiveSec = sections.find((s) => s.source === "all");
     if (archiveSec && site.archiveHeading) {
       archiveSec.title = site.archiveHeading;
@@ -422,7 +527,6 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
     });
   }
 
-  // Ensure every artwork referencing a deleted section/group fails gracefully without crash
   const sectionMap = new Map(sections.map((s) => [s.id, s]));
   artworks = artworks.map((art) => {
     if (!art.sectionId) return art;
@@ -440,7 +544,6 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
     return art;
   });
 
-  // Preserve Hero slot consistency: keep at most one artwork per heroSlot
   const seenSlots = new Set<HeroSlot>();
   artworks = artworks.map((art) => {
     if (!art.heroSlot) return art;
@@ -458,8 +561,14 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
     };
   });
 
+  // Prune any stale heroArtworkIds
+  const validArtworkIds = new Set(artworks.map((a) => a.id));
+  site.heroArtworkIds = site.heroArtworkIds.filter((id) =>
+    validArtworkIds.has(id)
+  );
+
   return {
-    version: 2,
+    version: 3,
     updatedAt: new Date().toISOString(),
     site,
     sections,
@@ -471,10 +580,6 @@ export function isBlobStorageConfigured(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
 }
 
-/**
- * Fetches live dynamic catalog from Vercel Blob, gracefully falling back
- * to DEFAULT_CATALOG during build or prior to first Studio save.
- */
 export async function getPortfolioCatalog(): Promise<PortfolioCatalog> {
   if (!isBlobStorageConfigured()) {
     return DEFAULT_CATALOG;
@@ -514,9 +619,6 @@ export async function getPortfolioCatalog(): Promise<PortfolioCatalog> {
   }
 }
 
-/**
- * Persists catalog atomically to Vercel Blob and returns normalized snapshot.
- */
 export async function savePortfolioCatalog(
   input: unknown
 ): Promise<PortfolioCatalog> {
@@ -536,15 +638,12 @@ export async function savePortfolioCatalog(
   return normalized;
 }
 
-/**
- * Best-effort cleanup of a removed artwork's Blob image asset.
- */
 export async function deleteBlobAssetIfManaged(imageUrl: string): Promise<void> {
   if (!isBlobStorageConfigured()) return;
   if (!imageUrl.includes(".public.blob.vercel-storage.com")) return;
   try {
     await del(imageUrl);
   } catch {
-    // Non-fatal: catalog save already succeeded
+    // Non-fatal
   }
 }

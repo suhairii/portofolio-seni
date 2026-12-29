@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { BookOpen, Book, ArrowsClockwise } from "@phosphor-icons/react";
-import type { Artwork } from "@/data/artworks";
+import type { Artwork, RevealAnimation } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import {
@@ -28,6 +28,9 @@ interface PrintedEditionRoomProps {
   marineZone?: MarineZone;
   brushVariant?: PaintedRegionVariant;
   brushDirection?: "ltr" | "rtl";
+  showStrips?: boolean;
+  revealStyle?: RevealAnimation;
+  showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
 }
 
@@ -42,6 +45,9 @@ export function PrintedEditionRoom({
   marineZone = "edition",
   brushVariant = "edition",
   brushDirection = "rtl",
+  showStrips = true,
+  revealStyle = "curtain",
+  showMarineLife = true,
   onInspect,
 }: PrintedEditionRoomProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -74,7 +80,7 @@ export function PrintedEditionRoom({
         variant={brushVariant}
         direction={brushDirection}
       />
-      <MarineLifeLayer zone={marineZone} />
+      {showMarineLife && <MarineLifeLayer zone={marineZone} />}
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="overflow-hidden">
@@ -97,7 +103,7 @@ export function PrintedEditionRoom({
         <div className="mt-8 grid grid-cols-1 items-center gap-10 sm:mt-10 lg:grid-cols-12 lg:gap-10">
           <div
             className={
-              bookmarks.length > 0
+              showStrips && bookmarks.length > 0
                 ? "lg:col-span-6"
                 : "mx-auto w-full max-w-2xl lg:col-span-12"
             }
@@ -159,7 +165,7 @@ export function PrintedEditionRoom({
             </div>
           </div>
 
-          {bookmarks.length > 0 && (
+          {showStrips && bookmarks.length > 0 && (
             <div className="lg:col-span-6">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
                 {bookmarks.slice(0, 4).map((mark, idx) => (
@@ -178,6 +184,8 @@ export function PrintedEditionRoom({
                       titleClassName="text-base sm:text-lg"
                       softShadow
                       tone={tone}
+                      revealStyle={revealStyle}
+                      revealIndex={idx}
                       onClick={() => onInspect(mark)}
                     />
                   </motion.div>

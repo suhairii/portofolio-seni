@@ -2,8 +2,12 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
-import { isExternalUnoptimizedUrl } from "@/data/artworks";
+import {
+  isExternalUnoptimizedUrl,
+  type RevealAnimation,
+} from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
+import { getRevealMotionProps } from "@/lib/animations";
 
 interface ArtPlateRevealProps {
   src: string;
@@ -17,12 +21,14 @@ interface ArtPlateRevealProps {
   titleClassName?: string;
   softShadow?: boolean;
   tone?: "light" | "deep";
+  revealStyle?: RevealAnimation;
+  revealIndex?: number;
   onClick: () => void;
 }
 
 /**
- * Awwwards-grade museum artwork entrance component with adaptive depth contrast.
- * Supports tone="light" for upper sunlit waters and tone="deep" for deep ocean zones.
+ * Museum artwork entrance plate with adaptive ocean-depth contrast
+ * and user-selectable scroll-reveal choreography.
  */
 export function ArtPlateReveal({
   src,
@@ -36,10 +42,14 @@ export function ArtPlateReveal({
   titleClassName = "text-xl sm:text-2xl",
   softShadow = false,
   tone = "light",
+  revealStyle = "curtain",
+  revealIndex = 0,
   onClick,
 }: ArtPlateRevealProps) {
   const reduce = useReducedMotion();
   const isDeep = tone === "deep";
+  const reveal = getRevealMotionProps(revealStyle, revealIndex, Boolean(reduce));
+  const skipMotion = Boolean(reduce) || revealStyle === "none";
 
   return (
     <button
@@ -47,40 +57,28 @@ export function ArtPlateReveal({
       onClick={onClick}
       className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-sun)]"
     >
-      {/* Curtain-unveiled archival frame */}
       <motion.div
-        initial={
-          reduce
-            ? false
-            : {
-                opacity: 0,
-                y: 20,
-                clipPath: "inset(8% 0% 0% 0%)",
-              }
-        }
-        whileInView={{
-          opacity: 1,
-          y: 0,
-          clipPath: "inset(0% 0% 0% 0%)",
-        }}
+        initial={reveal.initial}
+        whileInView={reveal.whileInView}
         viewport={{ once: true, amount: "some" }}
         transition={{
-          duration: 0.9,
-          delay: reduce ? 0 : delay,
+          duration: reveal.duration,
+          delay: skipMotion ? 0 : delay,
           ease: EASE_OCEAN,
         }}
         className={`relative w-full overflow-hidden rounded-[2px] bg-[var(--sea-paper)] will-change-transform ${aspectClass} ${
           softShadow ? "art-plate-soft" : "art-plate"
         }`}
       >
-        {/* Inner image counter-zoom (1.09 -> 1.0) on reveal + silky hover scale */}
         <motion.div
-          initial={reduce ? false : { scale: 1.09 }}
+          initial={
+            skipMotion || !reveal.counterZoom ? false : { scale: 1.09 }
+          }
           whileInView={{ scale: 1 }}
           viewport={{ once: true, amount: "some" }}
           transition={{
             duration: 1.15,
-            delay: reduce ? 0 : delay,
+            delay: skipMotion ? 0 : delay,
             ease: EASE_OCEAN,
           }}
           className="relative h-full w-full will-change-transform"
@@ -96,22 +94,20 @@ export function ArtPlateReveal({
           />
         </motion.div>
 
-        {/* Whisper-thin sunlit sheen sweep on hover */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
         />
       </motion.div>
 
-      {/* Masked typography slide-up with adaptive ocean-depth contrast */}
       <div className="mt-3 flex items-baseline justify-between gap-3 overflow-hidden">
         <motion.span
-          initial={reduce ? false : { y: "100%", opacity: 0 }}
+          initial={skipMotion ? false : { y: "100%", opacity: 0 }}
           whileInView={{ y: "0%", opacity: 1 }}
           viewport={{ once: true, amount: "some" }}
           transition={{
             duration: 0.7,
-            delay: reduce ? 0 : delay + 0.12,
+            delay: skipMotion ? 0 : delay + 0.12,
             ease: EASE_OCEAN,
           }}
           className={`inline-block font-display font-medium leading-snug transition-transform duration-300 ease-out group-hover:translate-x-1 ${
@@ -125,12 +121,12 @@ export function ArtPlateReveal({
 
         {meta && (
           <motion.span
-            initial={reduce ? false : { y: "100%", opacity: 0 }}
+            initial={skipMotion ? false : { y: "100%", opacity: 0 }}
             whileInView={{ y: "0%", opacity: 1 }}
             viewport={{ once: true, amount: "some" }}
             transition={{
               duration: 0.7,
-              delay: reduce ? 0 : delay + 0.16,
+              delay: skipMotion ? 0 : delay + 0.16,
               ease: EASE_OCEAN,
             }}
             className={`shrink-0 text-xs ${

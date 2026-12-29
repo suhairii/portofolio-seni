@@ -26,6 +26,7 @@ interface HorizontalShelvesSectionProps {
   marineZone: MarineZone;
   brushVariant: PaintedRegionVariant;
   brushDirection: "ltr" | "rtl";
+  showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
 }
 
@@ -140,6 +141,8 @@ function ShelfRow({
                 titleClassName="text-lg sm:text-xl"
                 softShadow
                 tone={tone}
+                revealStyle={section.revealAnimation}
+                revealIndex={idx}
                 onClick={() => onInspect(art)}
               />
             </article>
@@ -157,6 +160,7 @@ export function HorizontalShelvesSection({
   marineZone,
   brushVariant,
   brushDirection,
+  showMarineLife = true,
   onInspect,
 }: HorizontalShelvesSectionProps) {
   const reduce = useReducedMotion();
@@ -207,7 +211,7 @@ export function HorizontalShelvesSection({
         variant={brushVariant}
         direction={brushDirection}
       />
-      <MarineLifeLayer zone={marineZone} />
+      {showMarineLife && <MarineLifeLayer zone={marineZone} />}
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="overflow-hidden">

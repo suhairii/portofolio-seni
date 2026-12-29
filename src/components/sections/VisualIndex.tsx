@@ -27,6 +27,7 @@ interface VisualIndexProps {
   marineZone: MarineZone;
   brushVariant: PaintedRegionVariant;
   brushDirection: "ltr" | "rtl";
+  showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
 }
 
@@ -44,6 +45,7 @@ export function VisualIndex({
   marineZone,
   brushVariant,
   brushDirection,
+  showMarineLife = true,
   onInspect,
 }: VisualIndexProps) {
   const [activeFilter, setActiveFilter] = useState<string>("all");
@@ -112,7 +114,7 @@ export function VisualIndex({
         variant={brushVariant}
         direction={brushDirection}
       />
-      <MarineLifeLayer zone={marineZone} />
+      {showMarineLife && <MarineLifeLayer zone={marineZone} />}
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
@@ -259,6 +261,8 @@ export function VisualIndex({
                     titleClassName="text-lg sm:text-xl"
                     softShadow
                     tone={tone}
+                    revealStyle={section.revealAnimation}
+                    revealIndex={idx}
                     onClick={() => onInspect(art)}
                   />
                 </article>

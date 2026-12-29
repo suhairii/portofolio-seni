@@ -6,6 +6,8 @@ import type { MarineZone } from "@/components/sea/MarineLifeLayer";
 import { ScrollWaveDivider } from "@/components/sea/ScrollWaveDivider";
 import { SubgroupSliderSection } from "@/components/sections/SubgroupSliderSection";
 import { HorizontalShelvesSection } from "@/components/sections/HorizontalShelvesSection";
+import { CarouselShowcaseSection } from "@/components/sections/CarouselShowcaseSection";
+import { BookSpreadsSection } from "@/components/sections/BookSpreadsSection";
 import { SpreadGallery } from "@/components/sections/SpreadGallery";
 import { PrintedEditionRoom } from "@/components/sections/PrintedEditionRoom";
 import { VisualIndex } from "@/components/sections/VisualIndex";
@@ -18,6 +20,7 @@ interface DynamicSectionRendererProps {
   heroCoverFallback?: Artwork;
   sectionIndex: number;
   totalSections: number;
+  showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
 }
 
@@ -48,14 +51,14 @@ export function DynamicSectionRenderer({
   heroCoverFallback,
   sectionIndex,
   totalSections,
+  showMarineLife = true,
   onInspect,
 }: DynamicSectionRendererProps) {
   const depthRatio =
     totalSections <= 1 ? 0.5 : (sectionIndex + 1) / (totalSections + 0.45);
   const tone = resolveSectionTone(section, sectionIndex, totalSections);
 
-  const waveIdx =
-    depthRatio < 0.42 ? 0 : depthRatio < 0.72 ? 1 : 2;
+  const waveIdx = depthRatio < 0.42 ? 0 : depthRatio < 0.72 ? 1 : 2;
   const wave = WAVE_PALETTES[waveIdx];
 
   const marineZone: MarineZone =
@@ -74,7 +77,6 @@ export function DynamicSectionRenderer({
 
   const brushDirection: "ltr" | "rtl" = sectionIndex % 2 === 0 ? "ltr" : "rtl";
 
-  // Pick works cleanly for Printed Folio layout
   const folioCover =
     sectionArtworks.find((a) => a.format === "poster") ??
     heroCoverFallback ??
@@ -102,6 +104,7 @@ export function DynamicSectionRenderer({
           marineZone={marineZone}
           brushVariant={brushVariant}
           brushDirection={brushDirection}
+          showMarineLife={showMarineLife}
           onInspect={onInspect}
         />
       )}
@@ -114,6 +117,48 @@ export function DynamicSectionRenderer({
           marineZone={marineZone}
           brushVariant={brushVariant}
           brushDirection={brushDirection}
+          showMarineLife={showMarineLife}
+          onInspect={onInspect}
+        />
+      )}
+
+      {section.layout === "continuous-carousel" && (
+        <CarouselShowcaseSection
+          section={section}
+          artworks={sectionArtworks}
+          variant="carousel"
+          tone={tone}
+          marineZone={marineZone}
+          brushVariant={brushVariant}
+          brushDirection={brushDirection}
+          showMarineLife={showMarineLife}
+          onInspect={onInspect}
+        />
+      )}
+
+      {section.layout === "spotlight-feature" && (
+        <CarouselShowcaseSection
+          section={section}
+          artworks={sectionArtworks}
+          variant="spotlight"
+          tone={tone}
+          marineZone={marineZone}
+          brushVariant={brushVariant}
+          brushDirection={brushDirection}
+          showMarineLife={showMarineLife}
+          onInspect={onInspect}
+        />
+      )}
+
+      {section.layout === "book-spreads" && (
+        <BookSpreadsSection
+          section={section}
+          artworks={sectionArtworks}
+          tone={tone}
+          marineZone={marineZone}
+          brushVariant={brushVariant}
+          brushDirection={brushDirection}
+          showMarineLife={showMarineLife}
           onInspect={onInspect}
         />
       )}
@@ -130,6 +175,8 @@ export function DynamicSectionRenderer({
           marineZone={marineZone}
           brushVariant={brushVariant}
           brushDirection={brushDirection}
+          revealStyle={section.revealAnimation}
+          showMarineLife={showMarineLife}
           onInspect={onInspect}
         />
       )}
@@ -152,10 +199,13 @@ export function DynamicSectionRenderer({
                   .filter((a) => a.id !== folioCover?.id)
                   .slice(0, 4)
           }
+          showStrips={section.showBookStrips !== false}
           tone={tone}
           marineZone={marineZone}
           brushVariant={brushVariant}
           brushDirection={brushDirection}
+          revealStyle={section.revealAnimation}
+          showMarineLife={showMarineLife}
           onInspect={onInspect}
         />
       )}
@@ -169,6 +219,7 @@ export function DynamicSectionRenderer({
           marineZone={marineZone}
           brushVariant={brushVariant}
           brushDirection={brushDirection}
+          showMarineLife={showMarineLife}
           onInspect={onInspect}
         />
       )}

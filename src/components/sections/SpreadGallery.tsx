@@ -6,6 +6,7 @@ import {
   resolveCardAspectClass,
   type Artwork,
   type CardAspectMode,
+  type RevealAnimation,
   type SectionGroup,
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
@@ -31,6 +32,8 @@ interface SpreadGalleryProps {
   marineZone?: MarineZone;
   brushVariant?: PaintedRegionVariant;
   brushDirection?: "ltr" | "rtl";
+  revealStyle?: RevealAnimation;
+  showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
 }
 
@@ -45,6 +48,8 @@ export function SpreadGallery({
   marineZone = "spreads",
   brushVariant = "spreads",
   brushDirection = "ltr",
+  revealStyle = "curtain",
+  showMarineLife = true,
   onInspect,
 }: SpreadGalleryProps) {
   const reduce = useReducedMotion();
@@ -71,7 +76,7 @@ export function SpreadGallery({
         variant={brushVariant}
         direction={brushDirection}
       />
-      <MarineLifeLayer zone={marineZone} />
+      {showMarineLife && <MarineLifeLayer zone={marineZone} />}
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -155,6 +160,8 @@ export function SpreadGallery({
                 sizes="(max-width: 768px) 92vw, 46vw"
                 delay={(idx % 2) * 0.1}
                 tone={tone}
+                revealStyle={revealStyle}
+                revealIndex={idx}
                 onClick={() => onInspect(spread)}
               />
             </article>

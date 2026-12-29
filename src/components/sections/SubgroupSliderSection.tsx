@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { CaretLeft, CaretRight, ArrowRight } from "@phosphor-icons/react";
 import {
@@ -9,6 +9,7 @@ import {
   type PortfolioSection,
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
+import { getSlideMotionConfig } from "@/lib/animations";
 import {
   BrushPaintedBackground,
   type PaintedRegionVariant,
@@ -27,6 +28,7 @@ interface SubgroupSliderSectionProps {
   marineZone: MarineZone;
   brushVariant: PaintedRegionVariant;
   brushDirection: "ltr" | "rtl";
+  showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
 }
 
@@ -44,6 +46,7 @@ export function SubgroupSliderSection({
   marineZone,
   brushVariant,
   brushDirection,
+  showMarineLife = true,
   onInspect,
 }: SubgroupSliderSectionProps) {
   const reduce = useReducedMotion();
@@ -51,7 +54,6 @@ export function SubgroupSliderSection({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
 
-  // Build ordered sub-group slide buckets (plus an "Other Works" bucket only if needed)
   const buckets = useMemo<SlideBucket[]>(() => {
     if (section.groups.length === 0) {
       return [
@@ -89,6 +91,7 @@ export function SubgroupSliderSection({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [paused, setPaused] = useState(false);
 
   const safeIndex = Math.min(activeIndex, Math.max(0, buckets.length - 1));
   const activeBucket = buckets[safeIndex];
@@ -96,6 +99,28 @@ export function SubgroupSliderSection({
   const nextBucket = hasMultipleGroups
     ? buckets[(safeIndex + 1) % buckets.length]
     : null;
+
+  useEffect(() => {
+    if (
+      !section.autoPlaySeconds ||
+      !hasMultipleGroups ||
+      paused ||
+      reduce
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % buckets.length);
+    }, section.autoPlaySeconds * 1000);
+    return () => window.clearInterval(timer);
+  }, [
+    section.autoPlaySeconds,
+    hasMultipleGroups,
+    paused,
+    reduce,
+    buckets.length,
+  ]);
 
   const goToIndex = (targetIdx: number) => {
     if (!hasMultipleGroups) return;
@@ -118,7 +143,6 @@ export function SubgroupSliderSection({
     const dy = t.clientY - touchStartRef.current.y;
     touchStartRef.current = null;
 
-    // Require intentional horizontal swipe so vertical scrolling is never hijacked
     if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.45) {
       goToIndex(dx < 0 ? safeIndex + 1 : safeIndex - 1);
     }
@@ -144,6 +168,13 @@ export function SubgroupSliderSection({
     });
   };
 
+  const slideMotion = getSlideMotionConfig(
+    section.slideAnimation ?? "glide",
+    direction,
+    Boolean(reduce)
+  );
+  const revealStyle = section.revealAnimation ?? "curtain";
+
   const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
   const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
   const borderColor = isDeep
@@ -153,8 +184,7 @@ export function SubgroupSliderSection({
   const hoverUnderline = isDeep ? "#a8e6d8" : "#136d5f";
 
   const activeItems = activeBucket?.items ?? [];
-  const useHorizontalRail =
-    activeItems.length > Math.max(3, section.columns);
+  const useHorizontalRail = activeItems.length > Math.max(3, section.columns);
 
   const desktopGridClass =
     section.columns === 2
@@ -173,13 +203,14 @@ export function SubgroupSliderSection({
         variant={brushVariant}
         direction={brushDirection}
       />
-      <MarineLifeLayer zone={marineZone} />
+      {showMarineLife && <MarineLifeLayer zone={marineZone} />}
 
       <div
         className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10"
         onKeyDown={handleKeyDown}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
       >
-        {/* Editorial Section Heading */}
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <div className="overflow-hidden">
@@ -200,7 +231,6 @@ export function SubgroupSliderSection({
             )}
           </div>
 
-          {/* Slide Arrows & Index Counter */}
           {hasMultipleGroups && (
             <div className="flex items-center gap-3 self-end sm:self-auto">
               <span
@@ -240,7 +270,6 @@ export function SubgroupSliderSection({
           )}
         </div>
 
-        {/* Sub-Group Horizontal Navigation Bar */}
         {hasMultipleGroups && (
           <div
             role="tablist"
@@ -288,29 +317,20 @@ export function SubgroupSliderSection({
           </div>
         )}
 
-        {/* Sliding Sub-Group Exhibition Stage */}
         <div
           className="mt-7 sm:mt-9"
+          style={{ perspective: 1100 }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeBucket?.id ?? "empty"}
-              initial={
-                reduce
-                  ? false
-                  : { opacity: 0, x: direction * 46 }
-              }
-              animate={{ opacity: 1, x: 0 }}
-              exit={
-                reduce
-                  ? undefined
-                  : { opacity: 0, x: direction * -46 }
-              }
-              transition={{ duration: 0.42, ease: EASE_OCEAN }}
+              initial={slideMotion.initial}
+              animate={slideMotion.animate}
+              exit={slideMotion.exit}
+              transition={slideMotion.transition}
             >
-              {/* Active Sub-Group Description & Lateral Next-Group Cue */}
               {hasMultipleGroups && activeBucket && (
                 <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
                   <div>
@@ -320,7 +340,9 @@ export function SubgroupSliderSection({
                       {activeBucket.title}
                     </h3>
                     {activeBucket.description && (
-                      <p className={`mt-1 max-w-[58ch] text-xs sm:text-sm ${mutedColor}`}>
+                      <p
+                        className={`mt-1 max-w-[58ch] text-xs sm:text-sm ${mutedColor}`}
+                      >
                         {activeBucket.description}
                       </p>
                     )}
@@ -347,7 +369,6 @@ export function SubgroupSliderSection({
                 </div>
               )}
 
-              {/* Adaptive Artwork Layout (zero empty grid cells) */}
               {activeItems.length === 0 ? (
                 <div
                   className={`rounded-sm border px-6 py-14 text-center ${
@@ -361,7 +382,6 @@ export function SubgroupSliderSection({
                   </p>
                 </div>
               ) : activeItems.length === 1 ? (
-                /* 1-Artwork Editorial Spotlight (no lonely card!) */
                 (() => {
                   const solo = activeItems[0];
                   return (
@@ -379,6 +399,8 @@ export function SubgroupSliderSection({
                           sizes="(max-width: 1024px) 92vw, 56vw"
                           titleClassName="text-xl sm:text-2xl"
                           tone={tone}
+                          revealStyle={revealStyle}
+                          revealIndex={0}
                           onClick={() => onInspect(solo)}
                         />
                       </div>
@@ -403,9 +425,12 @@ export function SubgroupSliderSection({
                           className={`border-t pt-4 text-xs ${borderColor} ${mutedColor}`}
                         >
                           <p>{solo.medium}</p>
-                          {solo.dimensions && solo.dimensions !== "Variable" && (
-                            <p className="mt-1 opacity-85">{solo.dimensions}</p>
-                          )}
+                          {solo.dimensions &&
+                            solo.dimensions !== "Variable" && (
+                              <p className="mt-1 opacity-85">
+                                {solo.dimensions}
+                              </p>
+                            )}
                         </div>
                         <div className="flex items-center justify-between pt-1">
                           <div className="flex items-center gap-2">
@@ -432,7 +457,6 @@ export function SubgroupSliderSection({
                   );
                 })()
               ) : activeItems.length === 2 ? (
-                /* 2-Artwork Balanced Spread Pair */
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
                   {activeItems.map((art, idx) => (
                     <article key={art.id}>
@@ -449,13 +473,14 @@ export function SubgroupSliderSection({
                         delay={idx * 0.08}
                         titleClassName="text-xl sm:text-2xl"
                         tone={tone}
+                        revealStyle={revealStyle}
+                        revealIndex={idx}
                         onClick={() => onInspect(art)}
                       />
                     </article>
                   ))}
                 </div>
               ) : useHorizontalRail ? (
-                /* 4+ Artworks -> Smooth Horizontal Scroll-Snap Rail with Prev/Next */
                 <div className="relative">
                   <div
                     ref={railRef}
@@ -480,6 +505,8 @@ export function SubgroupSliderSection({
                           titleClassName="text-lg sm:text-xl"
                           softShadow
                           tone={tone}
+                          revealStyle={revealStyle}
+                          revealIndex={idx}
                           onClick={() => onInspect(art)}
                         />
                       </article>
@@ -514,7 +541,6 @@ export function SubgroupSliderSection({
                   </div>
                 </div>
               ) : (
-                /* 3-4 Artworks -> Swipeable Mobile Strip + Clean Multi-Column Desktop Row */
                 <div
                   className={`no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 sm:grid sm:overflow-visible sm:pb-0 sm:gap-7 lg:gap-8 ${
                     activeItems.length === 4 && section.columns >= 3
@@ -541,6 +567,8 @@ export function SubgroupSliderSection({
                         titleClassName="text-lg sm:text-xl"
                         softShadow
                         tone={tone}
+                        revealStyle={revealStyle}
+                        revealIndex={idx}
                         onClick={() => onInspect(art)}
                       />
                     </article>
@@ -550,7 +578,6 @@ export function SubgroupSliderSection({
             </motion.div>
           </AnimatePresence>
 
-          {/* Subtle Bottom Slide Indicator Dots */}
           {hasMultipleGroups && (
             <div className="mt-8 flex items-center justify-center gap-2">
               {buckets.map((bucket, idx) => {

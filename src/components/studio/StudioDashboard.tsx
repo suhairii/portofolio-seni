@@ -22,10 +22,17 @@ import {
   Compass,
   Layout,
   DownloadSimple,
+  BookOpen,
+  Slideshow,
+  SquaresFour,
+  Columns,
+  Sparkle,
+  SunHorizon,
 } from "@phosphor-icons/react";
 import {
   slugifyId,
   type Artwork,
+  type HeroAlignment,
   type HeroLayoutMode,
   type HeroSlot,
   type PortfolioCatalog,
@@ -34,6 +41,7 @@ import {
 } from "@/data/artworks";
 import { ArtworkFormModal } from "@/components/studio/ArtworkFormModal";
 import { SectionsManager } from "@/components/studio/SectionsManager";
+import { AnimationPreviewPicker } from "@/components/studio/AnimationPreviewPicker";
 import { StudioWalkthrough } from "@/components/studio/StudioWalkthrough";
 
 interface StudioDashboardProps {
@@ -43,7 +51,51 @@ interface StudioDashboardProps {
   initialCatalog: PortfolioCatalog | null;
 }
 
-const WALKTHROUGH_STORAGE_KEY = "portofolio_studio_walkthrough_seen_v2";
+const WALKTHROUGH_STORAGE_KEY = "portofolio_studio_walkthrough_seen_v3";
+
+const HERO_LAYOUT_CARDS: Array<{
+  id: HeroLayoutMode;
+  label: string;
+  desc: string;
+  icon: typeof SquaresFour;
+}> = [
+  {
+    id: "triptych",
+    label: "Editorial Triptych",
+    desc: "Left 3:4 primary poster paired with 2 stacked right plates",
+    icon: SquaresFour,
+  },
+  {
+    id: "book-showcase",
+    label: "Interactive Art Book",
+    desc: "Hardcover exhibition folio visitors can open & turn pages right in the Hero",
+    icon: BookOpen,
+  },
+  {
+    id: "horizontal-carousel",
+    label: "Horizontal Slide Carousel",
+    desc: "Wide sideways sliding showcase with custom slide transitions & arrows",
+    icon: Slideshow,
+  },
+  {
+    id: "split-spotlight",
+    label: "Asymmetric Spotlight",
+    desc: "Single hero plate alongside curatorial story & pigment swatches",
+    icon: Sparkle,
+  },
+  {
+    id: "gallery-strip",
+    label: "4-Plate Gallery Strip",
+    desc: "Four vertical staggered artworks side-by-side across the top",
+    icon: Columns,
+  },
+  {
+    id: "minimal",
+    label: "Minimal Sky Masthead",
+    desc: "Pure sunlit sky, clouds & headline leading directly into Section 1",
+    icon: SunHorizon,
+  },
+];
 
 export function StudioDashboard({
   initialConfigured,
@@ -214,7 +266,6 @@ export function StudioDashboard({
       ? catalog.artworks.map((item) => (item.id === art.id ? art : item))
       : [art, ...catalog.artworks];
 
-    // Keep each heroSlot unique
     if (art.heroSlot) {
       updatedList = updatedList.map((item) => {
         if (item.id === art.id) return item;
@@ -278,7 +329,7 @@ export function StudioDashboard({
       nextSections,
       nextArtworks ?? catalog.artworks,
       [],
-      "Sections, sub-groups, and layout published live."
+      "Sections, layouts, and animations published live."
     );
   };
 
@@ -356,12 +407,22 @@ export function StudioDashboard({
       return item;
     });
     await persistCatalog(
-      catalog.site,
+      siteDraft ?? catalog.site,
       catalog.sections,
       nextArtworks,
       [],
-      "Hero Board spotlight updated."
+      "Hero spotlight updated."
     );
+  };
+
+  const toggleHeroCollectionArtwork = (artworkId: string) => {
+    if (!siteDraft) return;
+    const current = siteDraft.heroArtworkIds ?? [];
+    const exists = current.includes(artworkId);
+    const next = exists
+      ? current.filter((id) => id !== artworkId)
+      : [...current, artworkId].slice(0, 6);
+    setSiteDraft({ ...siteDraft, heroArtworkIds: next });
   };
 
   const handleSaveSiteSettings = async (e: React.FormEvent) => {
@@ -372,7 +433,7 @@ export function StudioDashboard({
       catalog.sections,
       catalog.artworks,
       [],
-      "Site copy and Hero settings saved live."
+      "Hero layout, animations, and site settings published live."
     );
   };
 
@@ -440,8 +501,7 @@ export function StudioDashboard({
           : sectionFilter === "unassigned"
           ? !item.sectionId
           : item.sectionId === sectionFilter;
-      const grpOk =
-        groupFilter === "all" || item.groupId === groupFilter;
+      const grpOk = groupFilter === "all" || item.groupId === groupFilter;
       const q = searchQuery.trim().toLowerCase();
       const queryOk =
         !q ||
@@ -534,7 +594,7 @@ export function StudioDashboard({
             Portofolio Studio
           </h1>
           <p className="mt-2 text-sm text-[#38665f]">
-            Enter your Studio passcode to manage sections, sub-groups, layouts, artworks, and gallery copy.
+            Enter your Studio passcode to customize Hero modes, dynamic sections, book &amp; slide layouts, animations, and artworks.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -606,11 +666,14 @@ export function StudioDashboard({
     catalog.artworks.find((a) => a.heroSlot === "study")?.id ?? "";
   const spreadArtworkId =
     catalog.artworks.find((a) => a.heroSlot === "spread")?.id ?? "";
+  const heroUsesMultiArt =
+    siteDraft.heroLayout === "book-showcase" ||
+    siteDraft.heroLayout === "horizontal-carousel" ||
+    siteDraft.heroLayout === "gallery-strip";
 
-  // 3. Authenticated Studio CMS Dashboard
   return (
     <div className="min-h-[100dvh] bg-[#e6f4ef] text-[#082e29]">
-      {/* Studio Top Bar */}
+      {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#082e29]/12 bg-[#f5fbf9]/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
           <div className="flex items-center gap-3">
@@ -654,7 +717,7 @@ export function StudioDashboard({
         </div>
       </header>
 
-      {/* Toast Banner */}
+      {/* Toast */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 max-w-sm">
           <div
@@ -675,18 +738,18 @@ export function StudioDashboard({
       )}
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-        {/* Sub-header & 3 Navigation Tabs */}
+        {/* Sub-header & 3 Tabs */}
         <div className="flex flex-col items-start justify-between gap-4 border-b border-[#082e29]/12 pb-6 md:flex-row md:items-end">
           <div>
             <h1 className="font-display text-3xl font-medium text-[#082e29] sm:text-4xl">
-              Curate Artworks, Sections &amp; Layout
+              Curate Artworks, Hero &amp; Motion
             </h1>
             <p className="mt-1 text-xs text-[#38665f]">
-              Every change saves to Vercel Blob and updates{" "}
+              Customize every Hero mode, section layout, book view, and slide animation live on{" "}
               <span className="font-medium text-[#082e29]">
                 portofolio-seni.vercel.app
-              </span>{" "}
-              immediately.
+              </span>
+              .
             </p>
           </div>
 
@@ -725,7 +788,7 @@ export function StudioDashboard({
               }`}
             >
               <SlidersHorizontal size={15} weight="light" />
-              <span>Site &amp; Hero</span>
+              <span>Hero &amp; Site</span>
             </button>
           </div>
         </div>
@@ -733,7 +796,6 @@ export function StudioDashboard({
         {/* TAB 1: ARTWORKS */}
         {activeTab === "artworks" && (
           <div className="mt-7 space-y-6">
-            {/* Dynamic Section Summary Cards */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <button
                 type="button"
@@ -797,7 +859,6 @@ export function StudioDashboard({
               })}
             </div>
 
-            {/* Toolbar: Search + Dynamic Sub-Group Pills + Add Button */}
             <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
               <div className="flex flex-wrap items-center gap-2.5">
                 <input
@@ -869,7 +930,6 @@ export function StudioDashboard({
               </button>
             </div>
 
-            {/* Artworks List */}
             {visibleArtworks.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#082e29]/20 bg-[#f8fcfa]/80 py-16 text-center">
                 <p className="font-display text-2xl text-[#082e29]">
@@ -951,7 +1011,6 @@ export function StudioDashboard({
                         </div>
                       </div>
 
-                      {/* Row Actions */}
                       <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center">
                         <button
                           type="button"
@@ -1016,7 +1075,7 @@ export function StudioDashboard({
           </div>
         )}
 
-        {/* TAB 2: SECTIONS & LAYOUT BUILDER */}
+        {/* TAB 2: SECTIONS, LAYOUTS & ANIMATIONS */}
         {activeTab === "sections" && (
           <SectionsManager
             site={catalog.site}
@@ -1027,279 +1086,690 @@ export function StudioDashboard({
           />
         )}
 
-        {/* TAB 3: SITE & HERO SETTINGS */}
+        {/* TAB 3: FULL HERO, ATMOSPHERE & SITE STUDIO */}
         {activeTab === "site" && (
           <form
             onSubmit={handleSaveSiteSettings}
-            className="mt-7 max-w-3xl space-y-6 rounded-2xl border border-[#082e29]/12 bg-[#f8fcfa] p-6 sm:p-8"
+            className="mt-7 grid grid-cols-1 items-start gap-7 lg:grid-cols-12"
           >
-            {/* Live Masthead Preview */}
-            <div
-              className="rounded-xl border border-[#082e29]/12 px-5 py-4"
-              style={{
-                background:
-                  "linear-gradient(180deg, #e7f4f0 0%, #d4ece4 100%)",
-              }}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#35635c]">
-                Live Hero Masthead Preview
-              </p>
-              <div className="mt-2 flex flex-col justify-between gap-2 border-b border-[#082e29]/14 pb-3 sm:flex-row sm:items-end">
-                <p className="font-display text-3xl font-medium leading-none text-[#082e29] sm:text-4xl">
-                  {siteDraft.heroPrefix || "Selected"}{" "}
-                  <span className="italic text-[#136d5f]">
-                    {siteDraft.heroAccent || "Art"}
-                  </span>{" "}
-                  {siteDraft.heroSuffix || "Works"}
-                </p>
-                <span className="text-xs text-[#35635c]">
-                  {siteDraft.heroSubtitle}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="site-brand"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Gallery Brand Name (Navbar &amp; Footer)
-                </label>
-                <input
-                  id="site-brand"
-                  type="text"
-                  value={siteDraft.brandName}
-                  onChange={(e) =>
-                    setSiteDraft({ ...siteDraft, brandName: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
+            <div className="space-y-6 rounded-2xl border border-[#082e29]/12 bg-[#f8fcfa] p-6 sm:p-7 lg:col-span-8">
+              {/* 6 Visual Hero Layout Modes */}
               <div>
-                <label
-                  htmlFor="site-hero-prefix"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Hero Headline (First Word)
-                </label>
-                <input
-                  id="site-hero-prefix"
-                  type="text"
-                  value={siteDraft.heroPrefix}
-                  onChange={(e) =>
-                    setSiteDraft({ ...siteDraft, heroPrefix: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="site-hero-accent"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Hero Headline (Italic Sea-Green Word)
-                </label>
-                <input
-                  id="site-hero-accent"
-                  type="text"
-                  value={siteDraft.heroAccent}
-                  onChange={(e) =>
-                    setSiteDraft({ ...siteDraft, heroAccent: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm italic text-[#136d5f] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="site-hero-suffix"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Hero Headline (Closing Word)
-                </label>
-                <input
-                  id="site-hero-suffix"
-                  type="text"
-                  value={siteDraft.heroSuffix}
-                  onChange={(e) =>
-                    setSiteDraft({ ...siteDraft, heroSuffix: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="site-hero-layout"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Hero Board Composition
-                </label>
-                <select
-                  id="site-hero-layout"
-                  value={siteDraft.heroLayout}
-                  onChange={(e) =>
-                    setSiteDraft({
-                      ...siteDraft,
-                      heroLayout: e.target.value as HeroLayoutMode,
-                    })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                >
-                  <option value="triptych">3-Plate Editorial Triptych</option>
-                  <option value="single">Single Centerpiece Spotlight</option>
-                  <option value="minimal">Minimal Sky &amp; Masthead Only</option>
-                </select>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="site-hero-sub"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Hero Subtitle / Collection Years
-                </label>
-                <input
-                  id="site-hero-sub"
-                  type="text"
-                  value={siteDraft.heroSubtitle}
-                  onChange={(e) =>
-                    setSiteDraft({ ...siteDraft, heroSubtitle: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="site-footer"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Footer Tagline
-                </label>
-                <input
-                  id="site-footer"
-                  type="text"
-                  value={siteDraft.footerTagline}
-                  onChange={(e) =>
-                    setSiteDraft({
-                      ...siteDraft,
-                      footerTagline: e.target.value,
-                    })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Quick Hero Slot Pickers */}
-            {siteDraft.heroLayout !== "minimal" && (
-              <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-3">
                 <p className="text-xs font-semibold text-[#082e29]">
-                  Hero Board Featured Artworks
+                  Hero Showcase Layout (6 Modes)
                 </p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#245750]">
-                      Primary Poster (Left)
-                    </label>
-                    <select
-                      value={posterArtworkId}
-                      disabled={saving}
-                      onChange={(e) =>
-                        void handleAssignHeroSlot("poster", e.target.value)
-                      }
-                      className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
-                    >
-                      <option value="">Auto-pick first poster</option>
-                      {catalog.artworks.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {siteDraft.heroLayout === "triptych" && (
-                    <>
-                      <div>
-                        <label className="block text-[11px] font-medium text-[#245750]">
-                          Top-Right Plate
-                        </label>
-                        <select
-                          value={studyArtworkId}
-                          disabled={saving}
-                          onChange={(e) =>
-                            void handleAssignHeroSlot("study", e.target.value)
-                          }
-                          className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
-                        >
-                          <option value="">Auto-pick</option>
-                          {catalog.artworks.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.title}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-medium text-[#245750]">
-                          Bottom-Right Plate
-                        </label>
-                        <select
-                          value={spreadArtworkId}
-                          disabled={saving}
-                          onChange={(e) =>
-                            void handleAssignHeroSlot("spread", e.target.value)
-                          }
-                          className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
-                        >
-                          <option value="">Auto-pick</option>
-                          {catalog.artworks.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.title}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </>
-                  )}
+                <p className="mt-0.5 text-[11px] text-[#38665f]">
+                  Transform the top of your portfolio into an Editorial Triptych, Interactive Art Book, Side-Sliding Carousel, Spotlight, 4-Plate Strip, or Minimal Sky Masthead.
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {HERO_LAYOUT_CARDS.map((card) => {
+                    const Icon = card.icon;
+                    const active = siteDraft.heroLayout === card.id;
+                    return (
+                      <button
+                        key={card.id}
+                        type="button"
+                        onClick={() =>
+                          setSiteDraft({ ...siteDraft, heroLayout: card.id })
+                        }
+                        className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors ${
+                          active
+                            ? "border-[#136d5f] bg-[#edf7f4] shadow-xs"
+                            : "border-[#082e29]/12 bg-white hover:border-[#136d5f]/45"
+                        }`}
+                      >
+                        <Icon
+                          size={18}
+                          weight={active ? "fill" : "light"}
+                          className={`mt-0.5 shrink-0 ${
+                            active ? "text-[#136d5f]" : "text-[#3b6a62]"
+                          }`}
+                        />
+                        <span>
+                          <span className="block text-xs font-semibold text-[#082e29]">
+                            {card.label}
+                          </span>
+                          <span className="mt-0.5 block text-[10px] leading-snug text-[#3b6a62]">
+                            {card.desc}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-            )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#082e29]/12 pt-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleExportBackup}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-[#136d5f] hover:text-[#082e29]"
-                >
-                  <DownloadSimple size={14} weight="light" />
-                  <span>Export JSON Backup</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => void handleResetDefaults()}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-red-300 hover:text-red-700"
-                >
-                  <ArrowCounterClockwise size={14} weight="light" />
-                  <span>Reset Starter Data</span>
-                </button>
+              {/* Hero Animation & Choreography Picker */}
+              <AnimationPreviewPicker
+                slideAnimation={siteDraft.heroAnimation}
+                revealAnimation={siteDraft.heroReveal}
+                sampleArtworks={catalog.artworks}
+                showSlidePicker={
+                  siteDraft.heroLayout === "horizontal-carousel" ||
+                  siteDraft.heroLayout === "book-showcase"
+                }
+                showRevealPicker={siteDraft.heroLayout !== "minimal"}
+                onChangeSlide={(next) =>
+                  setSiteDraft({ ...siteDraft, heroAnimation: next })
+                }
+                onChangeReveal={(next) =>
+                  setSiteDraft({ ...siteDraft, heroReveal: next })
+                }
+              />
+
+              {/* Hero Masthead Typography & Alignment */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="site-brand"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Gallery Brand Name (Navbar &amp; Footer)
+                  </label>
+                  <input
+                    id="site-brand"
+                    type="text"
+                    value={siteDraft.brandName}
+                    onChange={(e) =>
+                      setSiteDraft({ ...siteDraft, brandName: e.target.value })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-hero-align"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Masthead Alignment
+                  </label>
+                  <select
+                    id="site-hero-align"
+                    value={siteDraft.heroAlignment}
+                    onChange={(e) =>
+                      setSiteDraft({
+                        ...siteDraft,
+                        heroAlignment: e.target.value as HeroAlignment,
+                      })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  >
+                    <option value="split">Split Editorial (Left + Right)</option>
+                    <option value="left">Left Stacked</option>
+                    <option value="center">Centered Gallery</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-hero-prefix"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Hero Headline (First Word)
+                  </label>
+                  <input
+                    id="site-hero-prefix"
+                    type="text"
+                    value={siteDraft.heroPrefix}
+                    onChange={(e) =>
+                      setSiteDraft({ ...siteDraft, heroPrefix: e.target.value })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-hero-accent"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Hero Headline (Italic Sea-Green Word)
+                  </label>
+                  <input
+                    id="site-hero-accent"
+                    type="text"
+                    value={siteDraft.heroAccent}
+                    onChange={(e) =>
+                      setSiteDraft({ ...siteDraft, heroAccent: e.target.value })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm italic text-[#136d5f] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-hero-suffix"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Hero Headline (Closing Word)
+                  </label>
+                  <input
+                    id="site-hero-suffix"
+                    type="text"
+                    value={siteDraft.heroSuffix}
+                    onChange={(e) =>
+                      setSiteDraft({ ...siteDraft, heroSuffix: e.target.value })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                {siteDraft.heroLayout === "horizontal-carousel" && (
+                  <div>
+                    <label
+                      htmlFor="site-hero-autoplay"
+                      className="block text-xs font-semibold text-[#082e29]"
+                    >
+                      Hero Carousel Auto-Slide
+                    </label>
+                    <select
+                      id="site-hero-autoplay"
+                      value={siteDraft.heroAutoPlaySeconds}
+                      onChange={(e) =>
+                        setSiteDraft({
+                          ...siteDraft,
+                          heroAutoPlaySeconds: Number(e.target.value),
+                        })
+                      }
+                      className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                    >
+                      <option value={0}>Manual (Off)</option>
+                      <option value={5}>Every 5 seconds</option>
+                      <option value={8}>Every 8 seconds</option>
+                      <option value={12}>Every 12 seconds</option>
+                    </select>
+                  </div>
+                )}
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="site-hero-sub"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Hero Subtitle / Collection Years
+                  </label>
+                  <input
+                    id="site-hero-sub"
+                    type="text"
+                    value={siteDraft.heroSubtitle}
+                    onChange={(e) =>
+                      setSiteDraft({
+                        ...siteDraft,
+                        heroSubtitle: e.target.value,
+                      })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-full bg-[#136d5f] px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0e574c] disabled:opacity-60"
-              >
-                {saving ? "Saving..." : "Save Site & Hero"}
-              </button>
+              {/* Hero Artworks Curator */}
+              {siteDraft.heroLayout !== "minimal" && (
+                <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-3">
+                  <p className="text-xs font-semibold text-[#082e29]">
+                    Featured Hero Artworks
+                  </p>
+
+                  {!heroUsesMultiArt ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="block text-[11px] font-medium text-[#245750]">
+                          Primary Poster (Left)
+                        </label>
+                        <select
+                          value={posterArtworkId}
+                          disabled={saving}
+                          onChange={(e) =>
+                            void handleAssignHeroSlot("poster", e.target.value)
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                        >
+                          <option value="">Auto-pick first poster</option>
+                          {catalog.artworks.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {siteDraft.heroLayout === "triptych" && (
+                        <>
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#245750]">
+                              Top-Right Plate
+                            </label>
+                            <select
+                              value={studyArtworkId}
+                              disabled={saving}
+                              onChange={(e) =>
+                                void handleAssignHeroSlot(
+                                  "study",
+                                  e.target.value
+                                )
+                              }
+                              className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                            >
+                              <option value="">Auto-pick</option>
+                              {catalog.artworks.map((a) => (
+                                <option key={a.id} value={a.id}>
+                                  {a.title}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-medium text-[#245750]">
+                              Bottom-Right Plate
+                            </label>
+                            <select
+                              value={spreadArtworkId}
+                              disabled={saving}
+                              onChange={(e) =>
+                                void handleAssignHeroSlot(
+                                  "spread",
+                                  e.target.value
+                                )
+                              }
+                              className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                            >
+                              <option value="">Auto-pick</option>
+                              {catalog.artworks.map((a) => (
+                                <option key={a.id} value={a.id}>
+                                  {a.title}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-[11px] text-[#38665f]">
+                        Select up to 6 artworks to feature in your Hero{" "}
+                        {siteDraft.heroLayout === "book-showcase"
+                          ? "Art Book"
+                          : siteDraft.heroLayout === "gallery-strip"
+                          ? "4-Plate Strip"
+                          : "Carousel"}{" "}
+                        (leave empty to auto-curate from your library).
+                      </p>
+                      <div className="mt-2.5 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                        {catalog.artworks.map((art) => {
+                          const selectedIdx = (
+                            siteDraft.heroArtworkIds ?? []
+                          ).indexOf(art.id);
+                          const checked = selectedIdx >= 0;
+                          return (
+                            <button
+                              key={art.id}
+                              type="button"
+                              onClick={() =>
+                                toggleHeroCollectionArtwork(art.id)
+                              }
+                              className={`flex items-center gap-2 rounded-lg border p-1.5 text-left transition-colors ${
+                                checked
+                                  ? "border-[#136d5f] bg-white shadow-xs"
+                                  : "border-[#082e29]/10 bg-white/60 hover:border-[#136d5f]/40"
+                              }`}
+                            >
+                              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded bg-[#d5ebe4]">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={art.image}
+                                  alt={art.title}
+                                  className="h-full w-full object-cover"
+                                />
+                                {checked && (
+                                  <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e48a3b] font-mono text-[9px] font-bold text-white">
+                                    {selectedIdx + 1}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="truncate text-[11px] font-medium text-[#082e29]">
+                                {art.title}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Ocean Atmosphere & Ambience Controls */}
+              <div className="rounded-xl border border-[#082e29]/12 bg-white p-4">
+                <p className="text-xs font-semibold text-[#082e29]">
+                  Ocean Atmosphere &amp; Interactive Ambience
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {(
+                    [
+                      {
+                        key: "showAtmosphere" as const,
+                        label: "Sky Clouds, Veiled Sun & Surface Waves",
+                      },
+                      {
+                        key: "showMarineLife" as const,
+                        label: "3-Depth Parallax Marine Life",
+                      },
+                      {
+                        key: "showTapBrush" as const,
+                        label: "Interactive Tap Calligraphy Brush",
+                      },
+                      {
+                        key: "showSeabedReef" as const,
+                        label: "Bottom Seabed Coral Reef",
+                      },
+                    ] as const
+                  ).map((toggle) => (
+                    <label
+                      key={toggle.key}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#082e29]/10 bg-[#f6fbf9] px-3 py-2 text-xs font-medium text-[#082e29]"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={siteDraft[toggle.key] !== false}
+                        onChange={(e) =>
+                          setSiteDraft({
+                            ...siteDraft,
+                            [toggle.key]: e.target.checked,
+                          })
+                        }
+                        className="h-4 w-4 accent-[#136d5f]"
+                      />
+                      <span>{toggle.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Footer Tagline & Optional Contact Links */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="site-footer"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Footer Tagline
+                  </label>
+                  <input
+                    id="site-footer"
+                    type="text"
+                    value={siteDraft.footerTagline}
+                    onChange={(e) =>
+                      setSiteDraft({
+                        ...siteDraft,
+                        footerTagline: e.target.value,
+                      })
+                    }
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-instagram"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Instagram URL (optional)
+                  </label>
+                  <input
+                    id="site-instagram"
+                    type="text"
+                    value={siteDraft.instagramUrl || ""}
+                    onChange={(e) =>
+                      setSiteDraft({
+                        ...siteDraft,
+                        instagramUrl: e.target.value,
+                      })
+                    }
+                    placeholder="https://instagram.com/..."
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-xs text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="site-email"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Contact Email (optional)
+                  </label>
+                  <input
+                    id="site-email"
+                    type="email"
+                    value={siteDraft.contactEmail || ""}
+                    onChange={(e) =>
+                      setSiteDraft({
+                        ...siteDraft,
+                        contactEmail: e.target.value,
+                      })
+                    }
+                    placeholder="artist@example.com"
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-xs text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#082e29]/12 pt-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-[#136d5f] hover:text-[#082e29]"
+                  >
+                    <DownloadSimple size={14} weight="light" />
+                    <span>Export JSON Backup</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => void handleResetDefaults()}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-red-300 hover:text-red-700"
+                  >
+                    <ArrowCounterClockwise size={14} weight="light" />
+                    <span>Reset Starter Data</span>
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-full bg-[#e48a3b] px-6 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#cf772b] disabled:opacity-60"
+                >
+                  {saving ? "Publishing..." : "Publish Hero & Site"}
+                </button>
+              </div>
+            </div>
+
+            {/* RIGHT STICKY LIVE HERO PREVIEW */}
+            <div className="lg:sticky lg:top-24 lg:col-span-4">
+              <div className="overflow-hidden rounded-2xl border border-[#082e29]/14 bg-[#f8fcfa] shadow-sm">
+                <div className="border-b border-[#082e29]/10 bg-[#edf7f4] px-4 py-3">
+                  <p className="text-xs font-semibold text-[#082e29]">
+                    Live Hero Composition Preview
+                  </p>
+                  <p className="text-[10px] text-[#38665f]">
+                    Mode:{" "}
+                    <strong>
+                      {
+                        HERO_LAYOUT_CARDS.find(
+                          (c) => c.id === siteDraft.heroLayout
+                        )?.label
+                      }
+                    </strong>
+                  </p>
+                </div>
+
+                <div
+                  className="p-4"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, #e7f4f0 0%, #cce8df 60%, #a9d6ca 100%)",
+                  }}
+                >
+                  {/* Mini Masthead */}
+                  <div
+                    className={`border-b border-[#082e29]/14 pb-3 ${
+                      siteDraft.heroAlignment === "center"
+                        ? "text-center"
+                        : siteDraft.heroAlignment === "split"
+                        ? "flex items-end justify-between gap-2"
+                        : "text-left"
+                    }`}
+                  >
+                    <p className="font-display text-xl font-medium leading-none text-[#082e29]">
+                      {siteDraft.heroPrefix || "Selected"}{" "}
+                      <span className="italic text-[#136d5f]">
+                        {siteDraft.heroAccent || "Art"}
+                      </span>{" "}
+                      {siteDraft.heroSuffix || "Works"}
+                    </p>
+                    <p className="mt-1 truncate text-[9px] text-[#35635c]">
+                      {siteDraft.heroSubtitle}
+                    </p>
+                  </div>
+
+                  {/* Mini Hero Visual Wireframe */}
+                  <div className="mt-3">
+                    {siteDraft.heroLayout === "minimal" ? (
+                      <p className="py-6 text-center text-[10px] text-[#245750]">
+                        Clean sunlit sky &amp; ocean waves leading directly to your first section.
+                      </p>
+                    ) : siteDraft.heroLayout === "book-showcase" ? (
+                      <div className="flex items-center justify-center gap-3 py-3">
+                        <div className="flex w-20 items-stretch shadow-md">
+                          <div className="w-2 rounded-l-[2px] bg-[#104f46]" />
+                          <div className="flex-1 rounded-r-[2px] bg-[#1a6b5f] p-1">
+                            <div className="aspect-[3/4] overflow-hidden bg-white">
+                              {catalog.artworks[0]?.image && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={
+                                    catalog.artworks.find(
+                                      (a) => a.heroSlot === "poster"
+                                    )?.image || catalog.artworks[0].image
+                                  }
+                                  alt="Hero Book"
+                                  className="h-full w-full object-cover"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-[10px] text-[#082e29]">
+                          <p className="font-semibold">Interactive Art Book</p>
+                          <p className="text-[9px] text-[#38665f]">
+                            Open spread &amp; turn pages
+                          </p>
+                        </div>
+                      </div>
+                    ) : siteDraft.heroLayout === "horizontal-carousel" ? (
+                      <div className="space-y-2">
+                        <div className="aspect-[16/9] overflow-hidden rounded-[2px] bg-white/50 shadow-sm">
+                          {catalog.artworks[0]?.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={catalog.artworks[0].image}
+                              alt="Hero Carousel"
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between text-[9px] text-[#245750]">
+                          <span>● ○ ○ ○</span>
+                          <span>Slide: {siteDraft.heroAnimation}</span>
+                        </div>
+                      </div>
+                    ) : siteDraft.heroLayout === "gallery-strip" ? (
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {catalog.artworks.slice(0, 4).map((a, i) => (
+                          <div
+                            key={a.id}
+                            className={`aspect-[3/4] overflow-hidden rounded-[2px] bg-white/40 ${
+                              i % 2 === 1 ? "mt-2" : ""
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={a.image}
+                              alt={a.title}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : siteDraft.heroLayout === "split-spotlight" ? (
+                      <div className="grid grid-cols-12 items-center gap-2.5">
+                        <div className="col-span-7 aspect-[4/3] overflow-hidden rounded-[2px] bg-white/40">
+                          {catalog.artworks[0]?.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={
+                                catalog.artworks.find(
+                                  (a) => a.heroSlot === "poster"
+                                )?.image || catalog.artworks[0].image
+                              }
+                              alt="Spotlight"
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </div>
+                        <div className="col-span-5 space-y-1">
+                          <div className="h-2.5 w-4/5 rounded bg-[#082e29]/20" />
+                          <div className="h-1.5 w-full rounded bg-[#082e29]/12" />
+                          <div className="h-1.5 w-2/3 rounded bg-[#082e29]/12" />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-12 gap-2">
+                        <div className="col-span-5 aspect-[3/4] overflow-hidden rounded-[2px] bg-white/40">
+                          {catalog.artworks[0]?.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={
+                                catalog.artworks.find(
+                                  (a) => a.heroSlot === "poster"
+                                )?.image || catalog.artworks[0].image
+                              }
+                              alt="Hero Poster"
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </div>
+                        <div className="col-span-7 flex flex-col gap-2">
+                          <div className="aspect-[16/9] overflow-hidden rounded-[2px] bg-white/40">
+                            {catalog.artworks[1]?.image && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={catalog.artworks[1].image}
+                                alt="Study"
+                                className="h-full w-full object-cover"
+                              />
+                            )}
+                          </div>
+                          <div className="aspect-[16/7] overflow-hidden rounded-[2px] bg-white/40">
+                            {catalog.artworks[2]?.image && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={catalog.artworks[2].image}
+                                alt="Spread"
+                                className="h-full w-full object-cover"
+                              />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </form>
         )}
@@ -1325,6 +1795,7 @@ export function StudioDashboard({
         open={walkthroughOpen}
         onClose={closeWalkthrough}
         onStartSections={() => setActiveTab("sections")}
+        onStartHero={() => setActiveTab("site")}
         onStartAddArtwork={() => {
           setActiveTab("artworks");
           setEditingArtwork(null);

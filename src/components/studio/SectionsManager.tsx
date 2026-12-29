@@ -17,7 +17,10 @@ import {
   Rows,
   SquaresFour,
   BookOpen,
+  BookBookmark,
   GridFour,
+  FilmStrip,
+  ImageSquare,
   NavigationArrow,
 } from "@phosphor-icons/react";
 import {
@@ -31,6 +34,7 @@ import {
   type SiteSettings,
 } from "@/data/artworks";
 import { resolveSectionTone } from "@/components/sections/DynamicSectionRenderer";
+import { AnimationPreviewPicker } from "@/components/studio/AnimationPreviewPicker";
 
 interface SectionsManagerProps {
   site: SiteSettings;
@@ -46,37 +50,73 @@ interface SectionsManagerProps {
 const LAYOUT_OPTIONS: Array<{
   id: SectionLayout;
   label: string;
+  badge: string;
   desc: string;
+  supportsSlide: boolean;
   icon: typeof Slideshow;
 }> = [
   {
     id: "subgroup-slider",
     label: "Horizontal Sub-Group Deck",
-    desc: "Slide sideways across sub-groups with tabs, arrows, and swipe",
+    badge: "Side Slide",
+    desc: "Slide sideways across sub-groups via tabs, arrows & swipe",
+    supportsSlide: true,
     icon: Slideshow,
   },
   {
     id: "horizontal-shelves",
     label: "Horizontal Rails per Group",
-    desc: "Stack all sub-groups with a horizontal sliding rail inside each",
+    badge: "H-Rails",
+    desc: "Stack all sub-groups with a side-scrolling art rail inside each",
+    supportsSlide: false,
     icon: Rows,
+  },
+  {
+    id: "continuous-carousel",
+    label: "Cinematic Center Carousel",
+    badge: "Carousel",
+    desc: "Large center plate with peeking left/right slides & arrows",
+    supportsSlide: true,
+    icon: ImageSquare,
+  },
+  {
+    id: "book-spreads",
+    label: "Open Exhibition Art Book",
+    badge: "Open Book",
+    desc: "Two-page museum book with plaque on left, plate on right & page turns",
+    supportsSlide: true,
+    icon: BookBookmark,
+  },
+  {
+    id: "printed-folio",
+    label: "Hardcover Folio & Strips",
+    badge: "Folio Book",
+    desc: "Interactive closeable hardcover art book + 9:16 vertical strips",
+    supportsSlide: false,
+    icon: BookOpen,
+  },
+  {
+    id: "spotlight-feature",
+    label: "Spotlight + Filmstrip",
+    badge: "Filmstrip",
+    desc: "Large active spotlight plate with clickable horizontal thumbnail strip",
+    supportsSlide: true,
+    icon: FilmStrip,
   },
   {
     id: "staggered-spreads",
     label: "Staggered Editorial Spreads",
+    badge: "Spreads",
     desc: "2-column alternating wide gallery plates with filter tabs",
+    supportsSlide: false,
     icon: SquaresFour,
-  },
-  {
-    id: "printed-folio",
-    label: "Printed Folio & Strips",
-    desc: "Interactive flat-lay hardcover book paired with vertical strips",
-    icon: BookOpen,
   },
   {
     id: "curated-grid",
     label: "Curated Grid / Archive",
+    badge: "Grid",
     desc: "Adaptive multi-column museum grid with section or group filters",
+    supportsSlide: false,
     icon: GridFour,
   },
 ];
@@ -120,10 +160,7 @@ export function SectionsManager({
 
   const isDirty = JSON.stringify(draft) !== JSON.stringify(sections);
 
-  const updateSection = (
-    id: string,
-    patch: Partial<PortfolioSection>
-  ) => {
+  const updateSection = (id: string, patch: Partial<PortfolioSection>) => {
     setDraft((prev) =>
       prev.map((sec) => (sec.id === id ? { ...sec, ...patch } : sec))
     );
@@ -143,10 +180,16 @@ export function SectionsManager({
   const addSection = (layout: SectionLayout, isArchive = false) => {
     const baseTitle = isArchive
       ? "Archive"
+      : layout === "book-spreads"
+      ? "Exhibition Book"
       : layout === "printed-folio"
       ? "Printed Folio"
+      : layout === "continuous-carousel"
+      ? "Featured Showcase"
+      : layout === "spotlight-feature"
+      ? "Curated Spotlight"
       : layout === "staggered-spreads"
-      ? "Featured Spreads"
+      ? "Panoramic Spreads"
       : "New Section";
     const uniqueSuffix = String(Date.now()).slice(-4);
     const id = `${slugifyId(baseTitle)}-${uniqueSuffix}`;
@@ -163,6 +206,10 @@ export function SectionsManager({
       cardAspect: "auto",
       columns: isArchive ? 4 : 3,
       tone: isArchive ? "deep" : "auto",
+      slideAnimation: layout === "book-spreads" ? "book-turn" : "glide",
+      revealAnimation: "curtain",
+      autoPlaySeconds: 0,
+      showBookStrips: true,
       groups: isArchive
         ? []
         : [
@@ -277,16 +324,15 @@ export function SectionsManager({
 
   return (
     <div className="mt-7 grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
-      {/* LEFT: INTERACTIVE SECTION & SUB-GROUP BUILDER */}
+      {/* LEFT: INTERACTIVE SECTION, LAYOUT & ANIMATION BUILDER */}
       <div className="space-y-5 lg:col-span-7">
-        {/* Top Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#082e29]/12 bg-[#f8fcfa] px-4 py-3.5">
           <div>
             <p className="text-sm font-semibold text-[#082e29]">
-              Homepage Sections &amp; Sub-Groups
+              Homepage Sections, Layouts &amp; Animations
             </p>
             <p className="text-xs text-[#38665f]">
-              Add, rename, reorder sections, manage horizontal sub-groups, and pick each layout.
+              Choose from 8 exhibition layouts (carousels, books, sliders, grids) and 6 slide animations per section.
             </p>
           </div>
 
@@ -302,9 +348,9 @@ export function SectionsManager({
               </button>
 
               {addMenuOpen && (
-                <div className="absolute right-0 top-11 z-20 w-72 rounded-xl border border-[#082e29]/15 bg-white p-2 shadow-xl">
+                <div className="absolute right-0 top-11 z-20 max-h-96 w-80 overflow-y-auto rounded-xl border border-[#082e29]/15 bg-white p-2 shadow-xl">
                   <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#3b6a62]">
-                    Choose Section Starter
+                    Pick a Section Layout Starter
                   </p>
                   {LAYOUT_OPTIONS.map((opt) => {
                     const Icon = opt.icon;
@@ -377,13 +423,10 @@ export function SectionsManager({
                     : "border-[#082e29]/12 bg-[#f8fcfa] hover:border-[#136d5f]/40"
                 } ${!sec.visible ? "opacity-70" : ""}`}
               >
-                {/* Section Summary Row */}
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                   <button
                     type="button"
-                    onClick={() =>
-                      setExpandedId(expanded ? null : sec.id)
-                    }
+                    onClick={() => setExpandedId(expanded ? null : sec.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
                     <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e2f3ec] font-mono text-xs font-semibold text-[#136d5f]">
@@ -421,7 +464,6 @@ export function SectionsManager({
                     </div>
                   </button>
 
-                  {/* Row Quick Controls */}
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -482,9 +524,7 @@ export function SectionsManager({
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpandedId(expanded ? null : sec.id)
-                      }
+                      onClick={() => setExpandedId(expanded ? null : sec.id)}
                       aria-label={
                         expanded ? "Collapse editor" : "Expand editor"
                       }
@@ -499,10 +539,9 @@ export function SectionsManager({
                   </div>
                 </div>
 
-                {/* Expanded Section Editor */}
+                {/* Expanded Editor */}
                 {expanded && (
                   <div className="space-y-5 border-t border-[#082e29]/10 bg-white px-4 py-5 sm:px-5">
-                    {/* Identity & Visibility */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label className="block text-[11px] font-semibold text-[#082e29]">
@@ -549,7 +588,6 @@ export function SectionsManager({
                       </div>
                     </div>
 
-                    {/* Visibility & Content Source Switches */}
                     <div className="flex flex-wrap items-center gap-4 rounded-lg border border-[#082e29]/10 bg-[#f6fbf9] px-3.5 py-2.5 text-xs">
                       <label className="flex cursor-pointer items-center gap-2 font-medium text-[#082e29]">
                         <input
@@ -585,10 +623,10 @@ export function SectionsManager({
                       </div>
                     </div>
 
-                    {/* Visual Layout Selector */}
+                    {/* 8 Visual Section Layouts */}
                     <div>
                       <p className="text-[11px] font-semibold text-[#082e29]">
-                        Section Layout Engine
+                        Section Layout Engine (8 Modes)
                       </p>
                       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {LAYOUT_OPTIONS.map((opt) => {
@@ -599,7 +637,14 @@ export function SectionsManager({
                               key={opt.id}
                               type="button"
                               onClick={() =>
-                                updateSection(sec.id, { layout: opt.id })
+                                updateSection(sec.id, {
+                                  layout: opt.id,
+                                  slideAnimation:
+                                    opt.id === "book-spreads" &&
+                                    sec.slideAnimation === "glide"
+                                      ? "book-turn"
+                                      : sec.slideAnimation,
+                                })
                               }
                               className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors ${
                                 active
@@ -628,8 +673,25 @@ export function SectionsManager({
                       </div>
                     </div>
 
-                    {/* Fine-Tuning Grid: Aspect, Columns, Ocean Depth Tone */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {/* Interactive Slide & Scroll Animation Choreography Picker */}
+                    <AnimationPreviewPicker
+                      slideAnimation={sec.slideAnimation}
+                      revealAnimation={sec.revealAnimation}
+                      sampleArtworks={
+                        assignedWorks.length > 0 ? assignedWorks : artworks
+                      }
+                      showSlidePicker={layoutMeta.supportsSlide}
+                      showRevealPicker
+                      onChangeSlide={(next) =>
+                        updateSection(sec.id, { slideAnimation: next })
+                      }
+                      onChangeReveal={(next) =>
+                        updateSection(sec.id, { revealAnimation: next })
+                      }
+                    />
+
+                    {/* Fine-Tuning Options */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       <div>
                         <label className="block text-[11px] font-semibold text-[#082e29]">
                           Card Frame Ratio
@@ -664,15 +726,15 @@ export function SectionsManager({
                           }
                           className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-white px-2.5 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:outline-none"
                         >
-                          <option value={2}>2 Columns (Large)</option>
-                          <option value={3}>3 Columns (Balanced)</option>
-                          <option value={4}>4 Columns (Compact)</option>
+                          <option value={2}>2 Columns</option>
+                          <option value={3}>3 Columns</option>
+                          <option value={4}>4 Columns</option>
                         </select>
                       </div>
 
                       <div>
                         <label className="block text-[11px] font-semibold text-[#082e29]">
-                          Ocean Contrast Tone
+                          Ocean Contrast
                         </label>
                         <select
                           value={sec.tone}
@@ -690,9 +752,48 @@ export function SectionsManager({
                           ))}
                         </select>
                       </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#082e29]">
+                          Auto-Slide Timer
+                        </label>
+                        <select
+                          value={sec.autoPlaySeconds}
+                          disabled={!layoutMeta.supportsSlide}
+                          onChange={(e) =>
+                            updateSection(sec.id, {
+                              autoPlaySeconds: Number(e.target.value),
+                            })
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-white px-2.5 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:outline-none disabled:opacity-45"
+                        >
+                          <option value={0}>Manual (Off)</option>
+                          <option value={5}>Every 5 seconds</option>
+                          <option value={8}>Every 8 seconds</option>
+                          <option value={12}>Every 12 seconds</option>
+                        </select>
+                      </div>
                     </div>
 
-                    {/* Sub-Groups Manager (for non-Archive sections) */}
+                    {sec.layout === "printed-folio" && (
+                      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#082e29]/10 bg-[#f6fbf9] px-3.5 py-2.5 text-xs font-medium text-[#082e29]">
+                        <input
+                          type="checkbox"
+                          checked={sec.showBookStrips !== false}
+                          onChange={(e) =>
+                            updateSection(sec.id, {
+                              showBookStrips: e.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 accent-[#136d5f]"
+                        />
+                        <span>
+                          Show 4 vertical bookmark strips beside the hardcover art book
+                        </span>
+                      </label>
+                    )}
+
+                    {/* Sub-Groups Manager */}
                     {sec.source === "section" && (
                       <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4">
                         <div className="flex items-center justify-between gap-2">
@@ -701,7 +802,7 @@ export function SectionsManager({
                               Sub-Groups (Slide Order Left to Right)
                             </p>
                             <p className="text-[11px] text-[#38665f]">
-                              Visitors slide sideways across these sub-groups inside {sec.title}.
+                              Organize works into sub-groups inside {sec.title}.
                             </p>
                           </div>
                           <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#136d5f]">
@@ -786,7 +887,6 @@ export function SectionsManager({
                           })}
                         </div>
 
-                        {/* Add Sub-Group Input */}
                         <div className="mt-3 flex items-center gap-2">
                           <input
                             type="text"
@@ -834,7 +934,7 @@ export function SectionsManager({
                 Live Homepage Blueprint
               </p>
               <p className="text-[10px] text-[#38665f]">
-                Click any sub-group pill below to preview horizontal slides
+                Click sub-group pills below to preview live flow
               </p>
             </div>
             <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-medium text-[#136d5f]">
@@ -849,7 +949,6 @@ export function SectionsManager({
                 "linear-gradient(180deg, #ddf0ea 0%, #b4ddd2 28%, #70b0a4 56%, #2b6860 80%, #133a35 100%)",
             }}
           >
-            {/* Mini Dynamic Navbar */}
             <div className="flex items-center justify-between border-b border-[#082e29]/12 bg-[#ddf0ea]/90 px-4 py-2.5">
               <span className="font-display text-sm font-medium text-[#082e29]">
                 {site.brandName}
@@ -866,19 +965,24 @@ export function SectionsManager({
               </div>
             </div>
 
-            {/* Mini Hero Strip */}
             <div className="border-b border-[#082e29]/10 px-4 py-4">
-              <p className="font-display text-lg font-medium leading-none text-[#082e29]">
-                {site.heroPrefix}{" "}
-                <span className="italic text-[#136d5f]">{site.heroAccent}</span>{" "}
-                {site.heroSuffix}
-              </p>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-display text-lg font-medium leading-none text-[#082e29]">
+                  {site.heroPrefix}{" "}
+                  <span className="italic text-[#136d5f]">
+                    {site.heroAccent}
+                  </span>{" "}
+                  {site.heroSuffix}
+                </p>
+                <span className="rounded-full bg-[#082e29]/10 px-2 py-0.5 text-[9px] font-medium text-[#1d4c45]">
+                  Hero: {site.heroLayout}
+                </span>
+              </div>
               <p className="mt-1 truncate text-[9px] text-[#35635c]">
                 {site.heroSubtitle}
               </p>
             </div>
 
-            {/* Mini Dynamic Sections */}
             <div className="divide-y divide-[#082e29]/10">
               {visibleDraftSections.map((sec, idx) => {
                 const tone = resolveSectionTone(
@@ -897,6 +1001,9 @@ export function SectionsManager({
                   sec.layout === "subgroup-slider" && activeGrp
                     ? secWorks.filter((a) => a.groupId === activeGrp.id)
                     : secWorks;
+                const meta =
+                  LAYOUT_OPTIONS.find((l) => l.id === sec.layout) ??
+                  LAYOUT_OPTIONS[0];
 
                 return (
                   <div key={sec.id} className="px-4 py-4">
@@ -915,19 +1022,10 @@ export function SectionsManager({
                             : "bg-[#082e29]/10 text-[#1d4c45]"
                         }`}
                       >
-                        {sec.layout === "subgroup-slider"
-                          ? "Side Slide"
-                          : sec.layout === "horizontal-shelves"
-                          ? "H-Rails"
-                          : sec.layout === "staggered-spreads"
-                          ? "Spreads"
-                          : sec.layout === "printed-folio"
-                          ? "Folio"
-                          : "Grid"}
+                        {meta.badge}
                       </span>
                     </div>
 
-                    {/* Interactive Mini Sub-Group Tabs */}
                     {sec.groups.length > 0 && (
                       <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
                         {sec.groups.map((g, gi) => {
@@ -961,7 +1059,6 @@ export function SectionsManager({
                       </div>
                     )}
 
-                    {/* Mini Artwork Strip */}
                     {shownWorks.length > 0 ? (
                       <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                         {shownWorks.slice(0, 3).map((art) => (
@@ -992,13 +1089,16 @@ export function SectionsManager({
               })}
             </div>
 
-            {/* Mini Seabed Footer */}
             <div className="border-t border-[#eff8f5]/15 bg-[#10322e]/75 px-4 py-3 text-[10px] text-[#c4e4db]">
               <div className="flex items-center justify-between">
                 <span className="font-display text-xs text-[#eff8f5]">
                   {site.brandName}
                 </span>
-                <span>Seabed Reef &amp; Footer</span>
+                <span>
+                  {site.showSeabedReef !== false
+                    ? "Seabed Reef & Footer"
+                    : "Minimal Footer"}
+                </span>
               </div>
             </div>
           </div>

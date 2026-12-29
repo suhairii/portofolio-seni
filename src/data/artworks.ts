@@ -9,13 +9,39 @@ export type ArtworkFormat =
 
 export type HeroSlot = "poster" | "study" | "spread";
 
-export type HeroLayoutMode = "triptych" | "single" | "minimal";
+export type HeroLayoutMode =
+  | "triptych"
+  | "book-showcase"
+  | "horizontal-carousel"
+  | "split-spotlight"
+  | "gallery-strip"
+  | "minimal";
+
+export type HeroAlignment = "split" | "left" | "center";
+
+export type SlideAnimation =
+  | "glide"
+  | "cards-depth"
+  | "book-turn"
+  | "curtain-wipe"
+  | "fade-drift"
+  | "spring-snap";
+
+export type RevealAnimation =
+  | "curtain"
+  | "slide-up"
+  | "slide-side"
+  | "zoom-soft"
+  | "none";
 
 export type SectionLayout =
   | "subgroup-slider"
   | "horizontal-shelves"
-  | "staggered-spreads"
+  | "continuous-carousel"
   | "printed-folio"
+  | "book-spreads"
+  | "staggered-spreads"
+  | "spotlight-feature"
   | "curated-grid";
 
 export type CardAspectMode =
@@ -47,6 +73,10 @@ export interface PortfolioSection {
   cardAspect: CardAspectMode;
   columns: 2 | 3 | 4;
   tone: SectionDepthTone;
+  slideAnimation: SlideAnimation;
+  revealAnimation: RevealAnimation;
+  autoPlaySeconds: number;
+  showBookStrips: boolean;
   groups: SectionGroup[];
 }
 
@@ -63,7 +93,7 @@ export interface Artwork {
   aspectClass: string;
   description: string;
   palette: [string, string, string, string];
-  /** V2 dynamic section & sub-group placement */
+  /** V2+ dynamic section & sub-group placement */
   sectionId?: string;
   groupId?: string;
   /** Optional spotlight position in the top Hero Board */
@@ -82,6 +112,17 @@ export interface SiteSettings {
   heroSuffix: string;
   heroSubtitle: string;
   heroLayout: HeroLayoutMode;
+  heroAlignment: HeroAlignment;
+  heroAnimation: SlideAnimation;
+  heroReveal: RevealAnimation;
+  heroAutoPlaySeconds: number;
+  heroArtworkIds: string[];
+  showAtmosphere: boolean;
+  showMarineLife: boolean;
+  showTapBrush: boolean;
+  showSeabedReef: boolean;
+  instagramUrl?: string;
+  contactEmail?: string;
   spreadsHeading: string;
   editionHeading: string;
   archiveHeading: string;
@@ -119,7 +160,9 @@ export function resolveCardAspectClass(
   mode: CardAspectMode
 ): string {
   if (mode === "auto") {
-    return artwork.aspectClass || FORMAT_ASPECT_MAP[artwork.format] || "aspect-[3/4]";
+    return (
+      artwork.aspectClass || FORMAT_ASPECT_MAP[artwork.format] || "aspect-[3/4]"
+    );
   }
   return CARD_ASPECT_CLASS_MAP[mode];
 }
@@ -129,7 +172,8 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     id: "traditional-arts",
     title: "Traditional Arts",
     navLabel: "Traditional",
-    subtitle: "Hand-rendered studies in colored pencil, graphite, and watercolor wash.",
+    subtitle:
+      "Hand-rendered studies in colored pencil, graphite, and watercolor wash.",
     visible: true,
     showInNav: true,
     source: "section",
@@ -137,21 +181,28 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     cardAspect: "auto",
     columns: 3,
     tone: "auto",
+    slideAnimation: "glide",
+    revealAnimation: "curtain",
+    autoPlaySeconds: 0,
+    showBookStrips: true,
     groups: [
       {
         id: "colored-pencil",
         title: "Colored Pencil",
-        description: "Layered pigment realism and portrait character studies on paper.",
+        description:
+          "Layered pigment realism and portrait character studies on paper.",
       },
       {
         id: "black-and-white-pencil",
         title: "Black and White Pencil",
-        description: "Tonal graphite sketches exploring light, texture, and quiet expression.",
+        description:
+          "Tonal graphite sketches exploring light, texture, and quiet expression.",
       },
       {
         id: "watercolor",
         title: "Watercolor",
-        description: "Translucent mineral washes, culinary plates, and quiet sunlit scenes.",
+        description:
+          "Translucent mineral washes, culinary plates, and quiet sunlit scenes.",
       },
     ],
   },
@@ -159,7 +210,8 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     id: "digital-arts",
     title: "Digital Arts",
     navLabel: "Digital",
-    subtitle: "Editorial illustrations, apparel graphics, infographics, and heritage architecture.",
+    subtitle:
+      "Editorial illustrations, apparel graphics, infographics, and heritage architecture.",
     visible: true,
     showInNav: true,
     source: "section",
@@ -167,6 +219,10 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     cardAspect: "auto",
     columns: 3,
     tone: "auto",
+    slideAnimation: "cards-depth",
+    revealAnimation: "curtain",
+    autoPlaySeconds: 0,
+    showBookStrips: true,
     groups: [
       {
         id: "shirts-design",
@@ -176,12 +232,14 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
       {
         id: "infographic",
         title: "Infographic",
-        description: "Visual storytelling and structured editorial narrative maps.",
+        description:
+          "Visual storytelling and structured editorial narrative maps.",
       },
       {
         id: "buildings-and-goods",
         title: "Buildings & Goods",
-        description: "Architectural landmarks, cultural vessels, and illustrated objects.",
+        description:
+          "Architectural landmarks, cultural vessels, and illustrated objects.",
       },
     ],
   },
@@ -197,6 +255,10 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     cardAspect: "auto",
     columns: 4,
     tone: "deep",
+    slideAnimation: "glide",
+    revealAnimation: "curtain",
+    autoPlaySeconds: 0,
+    showBookStrips: false,
     groups: [],
   },
 ];
@@ -208,6 +270,17 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   heroSuffix: "Works",
   heroSubtitle: "Watercolor & Printed Editions, 2025-2026",
   heroLayout: "triptych",
+  heroAlignment: "split",
+  heroAnimation: "glide",
+  heroReveal: "curtain",
+  heroAutoPlaySeconds: 0,
+  heroArtworkIds: [],
+  showAtmosphere: true,
+  showMarineLife: true,
+  showTapBrush: true,
+  showSeabedReef: true,
+  instagramUrl: "",
+  contactEmail: "",
   spreadsHeading: "Panoramic Spreads",
   editionHeading: "Printed Folio and Bookmarks",
   archiveHeading: "Archive",
@@ -405,7 +478,7 @@ export const ARTWORKS: Artwork[] = [
 ];
 
 export const DEFAULT_CATALOG: PortfolioCatalog = {
-  version: 2,
+  version: 3,
   updatedAt: "2026-12-29T00:00:00.000Z",
   site: DEFAULT_SITE_SETTINGS,
   sections: DEFAULT_SECTIONS,

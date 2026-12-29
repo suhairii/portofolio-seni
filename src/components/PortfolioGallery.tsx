@@ -45,7 +45,6 @@ export function PortfolioGallery({
     [visibleSections]
   );
 
-  // Resolve Hero Triptych slots cleanly from explicit heroSlot, legacy flags, or smart fallback
   const heroPoster =
     artworks.find((item) => item.heroSlot === "poster") ??
     artworks.find((item) => item.featuredInHero) ??
@@ -78,12 +77,34 @@ export function PortfolioGallery({
       (item) => item.id !== heroPoster?.id && item.id !== studyWork?.id
     );
 
+  // Resolve curated Hero artwork list for Book / Carousel / Strip modes
+  const heroArtworks = useMemo(() => {
+    const byId = new Map(artworks.map((a) => [a.id, a]));
+    const explicit = (site.heroArtworkIds ?? [])
+      .map((id) => byId.get(id))
+      .filter((a): a is Artwork => Boolean(a));
+    if (explicit.length > 0) return explicit;
+
+    const defaults = [heroPoster, studyWork, featuredSpread].filter(
+      (a): a is Artwork => Boolean(a)
+    );
+    const seen = new Set(defaults.map((a) => a.id));
+    for (const art of artworks) {
+      if (defaults.length >= 6) break;
+      if (!seen.has(art.id)) {
+        defaults.push(art);
+        seen.add(art.id);
+      }
+    }
+    return defaults;
+  }, [artworks, site.heroArtworkIds, heroPoster, studyWork, featuredSpread]);
+
   return (
     <>
       <ScrollProgressBar />
       <SeaMapContours />
       <GuidingWindLayer />
-      <TapBrushCanvas />
+      {site.showTapBrush !== false && <TapBrushCanvas />}
       <Navbar brandName={site.brandName} navItems={navItems} />
       <main className="relative z-10">
         <EditorialBoardHero
@@ -91,6 +112,7 @@ export function PortfolioGallery({
           poster={heroPoster}
           study={studyWork}
           featuredSpread={featuredSpread}
+          heroArtworks={heroArtworks}
           onInspect={setSelectedArtwork}
         />
 
@@ -104,6 +126,7 @@ export function PortfolioGallery({
             heroCoverFallback={heroPoster}
             sectionIndex={idx}
             totalSections={visibleSections.length}
+            showMarineLife={site.showMarineLife !== false}
             onInspect={setSelectedArtwork}
           />
         ))}
