@@ -58,8 +58,8 @@ function ShelfRow({
     });
   };
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
 
   const cardWidthClass =
     section.columns === 2
@@ -97,8 +97,8 @@ function ShelfRow({
               aria-label={`Scroll ${title} left`}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all active:scale-95 ${
                 isDeep
-                  ? "border-[#eff8f5]/24 bg-[#103833]/50 text-[#eff8f5] hover:border-[#f2aa5c]"
-                  : "border-[#082e29]/18 bg-[#f4fbf8]/70 text-[#082e29] hover:border-[#136d5f]"
+                  ? "border-[#eef7fc]/24 bg-[#0e3552]/50 text-[#eef7fc] hover:border-[#f2aa5c]"
+                  : "border-[#08263a]/18 bg-[#f2f9fd]/70 text-[#08263a] hover:border-[#0e6e85]"
               }`}
             >
               <CaretLeft size={14} weight="light" />
@@ -109,8 +109,8 @@ function ShelfRow({
               aria-label={`Scroll ${title} right`}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all active:scale-95 ${
                 isDeep
-                  ? "border-[#eff8f5]/24 bg-[#103833]/50 text-[#eff8f5] hover:border-[#f2aa5c]"
-                  : "border-[#082e29]/18 bg-[#f4fbf8]/70 text-[#082e29] hover:border-[#136d5f]"
+                  ? "border-[#eef7fc]/24 bg-[#0e3552]/50 text-[#eef7fc] hover:border-[#f2aa5c]"
+                  : "border-[#08263a]/18 bg-[#f2f9fd]/70 text-[#08263a] hover:border-[#0e6e85]"
               }`}
             >
               <CaretRight size={14} weight="light" />
@@ -198,8 +198,8 @@ export function HorizontalShelvesSection({
     return mapped;
   }, [section, artworks]);
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
 
   return (
     <section

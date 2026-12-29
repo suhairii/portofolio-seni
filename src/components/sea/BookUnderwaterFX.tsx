@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 export interface BubbleBurstEvent {
@@ -29,12 +29,12 @@ export function BookCoverCoralAccents({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Whisper-subtle underwater caustic sunlight shimmer gliding across linen cloth */}
+      {/* Static lightweight underwater caustic sheen (zero nonstop GPU full-cover repaints!) */}
       <div
-        className="animate-caustic-shimmer absolute -inset-6 opacity-20"
+        className="absolute inset-0 opacity-24"
         style={{
           background:
-            "radial-gradient(ellipse 46% 24% at 28% 22%, rgba(206,248,238,0.3) 0%, transparent 70%), radial-gradient(ellipse 42% 22% at 74% 72%, rgba(246,216,154,0.18) 0%, transparent 70%)",
+            "radial-gradient(ellipse 48% 26% at 26% 20%, rgba(168,236,248,0.32) 0%, transparent 70%), radial-gradient(ellipse 44% 24% at 76% 74%, rgba(114,218,214,0.16) 0%, transparent 70%)",
         }}
       />
 
@@ -48,7 +48,7 @@ export function BookCoverCoralAccents({
       >
         <path
           d="M14 100 C16 78, 24 62, 36 48 M22 82 C18 68, 14 56, 12 44 M28 68 C40 62, 50 56, 58 48 M24 92 C36 88, 48 82, 58 74"
-          stroke="#d6efe7"
+          stroke="#bfe9f7"
           strokeWidth="1.05"
           strokeLinecap="round"
         />
@@ -107,7 +107,7 @@ export function BookOpenCornerAccents() {
       <svg viewBox="0 0 56 56" fill="none" className="absolute bottom-1 left-1 h-9 w-9 -scale-y-100 opacity-40 sm:h-11 sm:w-11">
         <path
           d="M6 24 C8 14, 14 8, 24 6 M10 15 C16 15, 22 13, 26 10"
-          stroke="#a9e7da"
+          stroke="#92dcf0"
           strokeWidth="1.1"
           strokeLinecap="round"
         />
@@ -115,7 +115,7 @@ export function BookOpenCornerAccents() {
       <svg viewBox="0 0 56 56" fill="none" className="absolute right-1 bottom-1 h-9 w-9 -scale-x-100 -scale-y-100 opacity-40 sm:h-11 sm:w-11">
         <path
           d="M6 24 C8 14, 14 8, 24 6 M10 15 C16 15, 22 13, 26 10"
-          stroke="#a9e7da"
+          stroke="#92dcf0"
           strokeWidth="1.1"
           strokeLinecap="round"
         />
@@ -137,43 +137,43 @@ function MistMinnowSilhouette({
   flip?: boolean;
   tone?: "light" | "deep";
 }) {
-  const fill = tone === "deep" ? "#b7e6da" : "#0e4b42";
+  const fill = tone === "deep" ? "#b4e2f5" : "#0d3e5e";
   return (
     <svg
       viewBox="0 0 36 16"
       fill="none"
-      className={`h-full w-full blur-[0.45px] ${flip ? "-scale-x-100" : ""}`}
+      className={`h-full w-full ${flip ? "-scale-x-100" : ""}`}
     >
       <path
         d="M9 8 L1 3.5 C3 6.5, 3 9.5, 1 12.5 Z"
         fill={fill}
-        fillOpacity={tone === "deep" ? "0.34" : "0.30"}
+        fillOpacity={tone === "deep" ? "0.30" : "0.26"}
       />
       <path
         d="M8 8 C13 3.2, 23 3.2, 33 8 C23 12.8, 13 12.8, 8 8 Z"
         fill={fill}
-        fillOpacity={tone === "deep" ? "0.42" : "0.38"}
+        fillOpacity={tone === "deep" ? "0.38" : "0.34"}
       />
     </svg>
   );
 }
 
 /**
- * Tiny indistinct drifting sea-wisp / baby jelly silhouette (soft monochrome tint).
+ * Tiny indistinct drifting sea-wisp / baby jelly silhouette (zero CSS filter overhead).
  */
 function MistWispSilhouette({ tone = "light" }: { tone?: "light" | "deep" }) {
-  const fill = tone === "deep" ? "#c2ede2" : "#0f5046";
+  const fill = tone === "deep" ? "#bee9f8" : "#0e4366";
   return (
-    <svg viewBox="0 0 26 36" fill="none" className="h-full w-full blur-[0.5px]">
+    <svg viewBox="0 0 26 36" fill="none" className="h-full w-full">
       <path
         d="M5 15 C5 7, 9 4, 13 4 C17 4, 21 7, 21 15 C18 17, 15 16, 13 17 C11 16, 8 17, 5 15 Z"
         fill={fill}
-        fillOpacity={tone === "deep" ? "0.38" : "0.32"}
+        fillOpacity={tone === "deep" ? "0.34" : "0.28"}
       />
       <path
         d="M9 17 C8 23, 10 28, 9 33 M13 17 C14 24, 12 29, 13 34 M17 17 C18 23, 16 28, 17 32"
         stroke={fill}
-        strokeOpacity={tone === "deep" ? "0.28" : "0.24"}
+        strokeOpacity={tone === "deep" ? "0.24" : "0.20"}
         strokeWidth="1"
         strokeLinecap="round"
       />
@@ -191,12 +191,12 @@ function MistFryPairSilhouette({
   flip?: boolean;
   tone?: "light" | "deep";
 }) {
-  const fill = tone === "deep" ? "#bce8dd" : "#0e4b42";
+  const fill = tone === "deep" ? "#b8e4f5" : "#0d3e5e";
   return (
     <svg
       viewBox="0 0 42 26"
       fill="none"
-      className={`h-full w-full blur-[0.45px] ${flip ? "-scale-x-100" : ""}`}
+      className={`h-full w-full ${flip ? "-scale-x-100" : ""}`}
     >
       <g transform="translate(8 2) scale(0.75)" opacity="0.88">
         <path d="M6 6 L0 3 L1.5 6 L0 9 Z" fill={fill} fillOpacity="0.34" />
@@ -359,7 +359,7 @@ function renderBehindSilhouette(
  * - On hover / touch (`fleeing`), they dart smoothly outward into open water
  *   releasing whisper-thin micro-bubbles, then drift calmly back behind the book.
  */
-export function BookPerchedCritters({
+export const BookPerchedCritters = memo(function BookPerchedCritters({
   variantIndex,
   fleeing,
   fleeCount,
@@ -451,7 +451,7 @@ export function BookPerchedCritters({
       )}
     </div>
   );
-}
+});
 
 /* === GPU BUBBLE BURSTS ON BOOK OPEN & DIRECTIONAL PAGE FLIP === */
 
@@ -521,7 +521,7 @@ function SingleBurstLayer({
               width: b.size,
               height: b.size,
             }}
-            className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#d8f6ee]/35 to-[#5ebdad]/20 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.85)] will-change-transform"
+            className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#cceefa]/38 to-[#4ab5cc]/20 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.85)] will-change-transform"
           />
         ))}
       </div>
@@ -556,7 +556,7 @@ function SingleBurstLayer({
               width: b.size,
               height: b.size,
             }}
-            className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#d8f6ee]/35 to-[#5ebdad]/18 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.82)] will-change-transform"
+            className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#cceefa]/38 to-[#4ab5cc]/18 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.82)] will-change-transform"
           />
         );
       })}

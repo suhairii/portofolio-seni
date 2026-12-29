@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useId } from "react";
+import { memo, useRef, useId } from "react";
 import {
   motion,
   useScroll,
@@ -24,7 +24,7 @@ interface BrushPaintedBackgroundProps {
  * and soft Shanshui coastal horizons paint themselves smoothly via GPU
  * pathLength + opacity/transform as you scroll into each section.
  */
-export function BrushPaintedBackground({
+export const BrushPaintedBackground = memo(function BrushPaintedBackground({
   variant,
   direction = "ltr",
 }: BrushPaintedBackgroundProps) {
@@ -242,4 +242,4 @@ export function BrushPaintedBackground({
       </svg>
     </div>
   );
-}
+});

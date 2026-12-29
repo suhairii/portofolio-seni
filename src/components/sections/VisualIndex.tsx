@@ -101,8 +101,8 @@ export function VisualIndex({
     return list;
   }, [artworks, primaryTabs, activeFilter, subGroupTabs, activeSubFilter]);
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
 
   return (
     <section
@@ -161,7 +161,7 @@ export function VisualIndex({
                           ? "text-[#ffffff]"
                           : "text-[var(--sea-ink)]"
                         : isDeep
-                        ? "text-[#c4e4db] hover:text-[#ffffff]"
+                        ? "text-[#bddced] hover:text-[#ffffff]"
                         : "text-[var(--sea-muted)] hover:text-[var(--sea-ink)]"
                     }`}
                   >
@@ -172,10 +172,10 @@ export function VisualIndex({
                         selected
                           ? isDeep
                             ? "#f2aa5c"
-                            : "#136d5f"
+                            : "#0e6e85"
                           : isDeep
-                          ? "#a8e6d8"
-                          : "#136d5f"
+                          ? "#96e0ec"
+                          : "#0e6e85"
                       }
                     />
                   </button>
@@ -194,11 +194,11 @@ export function VisualIndex({
               className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                 activeSubFilter === "all"
                   ? isDeep
-                    ? "bg-[#f2aa5c] text-[#082e29]"
-                    : "bg-[#136d5f] text-white"
+                    ? "bg-[#f2aa5c] text-[#08263a]"
+                    : "bg-[#0e6e85] text-white"
                   : isDeep
-                  ? "border border-[#eff8f5]/20 text-[#d0ebe3] hover:border-[#eff8f5]/45"
-                  : "border border-[#082e29]/16 text-[#245750] hover:border-[#136d5f]"
+                  ? "border border-[#eef7fc]/20 text-[#cde7f4] hover:border-[#eef7fc]/45"
+                  : "border border-[#08263a]/16 text-[#24506b] hover:border-[#0e6e85]"
               }`}
             >
               All Groups
@@ -211,11 +211,11 @@ export function VisualIndex({
                 className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                   activeSubFilter === g.id
                     ? isDeep
-                      ? "bg-[#f2aa5c] text-[#082e29]"
-                      : "bg-[#136d5f] text-white"
+                      ? "bg-[#f2aa5c] text-[#08263a]"
+                      : "bg-[#0e6e85] text-white"
                     : isDeep
-                    ? "border border-[#eff8f5]/20 text-[#d0ebe3] hover:border-[#eff8f5]/45"
-                    : "border border-[#082e29]/16 text-[#245750] hover:border-[#136d5f]"
+                    ? "border border-[#eef7fc]/20 text-[#cde7f4] hover:border-[#eef7fc]/45"
+                    : "border border-[#08263a]/16 text-[#24506b] hover:border-[#0e6e85]"
                 }`}
               >
                 {g.title}
@@ -273,8 +273,8 @@ export function VisualIndex({
           <div
             className={`mt-10 rounded-sm border px-6 py-12 text-center ${
               isDeep
-                ? "border-[#eff8f5]/18 bg-[#10342f]/45"
-                : "border-[#082e29]/15 bg-[#f4fbf8]/60"
+                ? "border-[#eef7fc]/18 bg-[#0c2f4a]/45"
+                : "border-[#08263a]/15 bg-[#f2f9fd]/60"
             }`}
           >
             <p className={`font-display text-xl ${headingColor}`}>

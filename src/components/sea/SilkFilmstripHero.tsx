@@ -458,27 +458,27 @@ export function SilkFilmstripHero({
               <stop offset="100%" stopColor="#71b2ce" stopOpacity="0" />
             </linearGradient>
 
-            {/* V28 Translucent Refracting Climbing Waves Surging Up Onto Segment 7 */}
+            {/* V29 Coastal Sea-Green Turquoise Crest Diving into Tropical Ocean Blue */}
             <linearGradient id="v28-climb-left" x1="20%" y1="0%" x2="65%" y2="100%">
-              <stop offset="0%" stopColor="#e8f9ff" stopOpacity="0.72" />
-              <stop offset="18%" stopColor="#6bc8e4" stopOpacity="0.62" />
-              <stop offset="48%" stopColor="#2d8fba" stopOpacity="0.58" />
-              <stop offset="80%" stopColor="#3298a8" stopOpacity="0.38" />
-              <stop offset="100%" stopColor="#1d6d96" stopOpacity="0" />
+              <stop offset="0%" stopColor="#e8fffb" stopOpacity="0.78" />
+              <stop offset="18%" stopColor="#6edcd4" stopOpacity="0.66" />
+              <stop offset="48%" stopColor="#2a9bb8" stopOpacity="0.6" />
+              <stop offset="80%" stopColor="#1f7ca8" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#186896" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id="v28-climb-right" x1="80%" y1="0%" x2="30%" y2="100%">
-              <stop offset="0%" stopColor="#ecf9ff" stopOpacity="0.78" />
-              <stop offset="20%" stopColor="#78d2ea" stopOpacity="0.66" />
-              <stop offset="52%" stopColor="#2989b5" stopOpacity="0.6" />
-              <stop offset="82%" stopColor="#2e95a6" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#19668f" stopOpacity="0" />
+              <stop offset="0%" stopColor="#effffd" stopOpacity="0.82" />
+              <stop offset="20%" stopColor="#76e2d8" stopOpacity="0.68" />
+              <stop offset="52%" stopColor="#2692b6" stopOpacity="0.62" />
+              <stop offset="82%" stopColor="#1c74a4" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#155e8c" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id="v28-climb-foam" x1="0%" y1="0%" x2="100%" y2="10%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.06" />
-              <stop offset="28%" stopColor="#ffffff" stopOpacity="0.88" />
-              <stop offset="68%" stopColor="#cef4fb" stopOpacity="0.72" />
+              <stop offset="28%" stopColor="#ffffff" stopOpacity="0.92" />
+              <stop offset="68%" stopColor="#bdf5ec" stopOpacity="0.76" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
             </linearGradient>
 

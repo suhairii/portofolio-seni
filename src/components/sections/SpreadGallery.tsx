@@ -63,8 +63,8 @@ export function SpreadGallery({
 
   if (spreads.length === 0) return null;
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
 
   return (
     <section
@@ -117,7 +117,7 @@ export function SpreadGallery({
                 All
                 <SumiBrushUnderline
                   active={activeGroup === "all"}
-                  color={isDeep ? "#f2aa5c" : "#136d5f"}
+                  color={isDeep ? "#f2aa5c" : "#0e6e85"}
                 />
               </button>
               {groups.map((g) => {
@@ -136,7 +136,7 @@ export function SpreadGallery({
                     {g.title}
                     <SumiBrushUnderline
                       active={selected}
-                      color={isDeep ? "#f2aa5c" : "#136d5f"}
+                      color={isDeep ? "#f2aa5c" : "#0e6e85"}
                     />
                   </button>
                 );

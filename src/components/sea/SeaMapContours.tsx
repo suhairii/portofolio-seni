@@ -14,7 +14,7 @@ export function SeaMapContours() {
         fill="none"
         className="h-full w-full"
       >
-        <g stroke="#0f5c51" strokeWidth="1">
+        <g stroke="#0f547a" strokeWidth="1">
           <path d="M-90 140 C40 96, 178 134, 232 238 C286 342, 190 456, 72 478 C-46 500, -140 390, -90 140 Z" />
           <path d="M-120 96 C62 36, 236 92, 304 228 C372 364, 248 518, 86 544 C-76 570, -184 432, -120 96 Z" />
           <path d="M-40 198 C44 176, 128 198, 158 264 C188 330, 126 398, 54 410" />

@@ -87,39 +87,39 @@ function MonographNotesPage({
       />
 
       <div className="relative z-10">
-        <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
+        <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#547791]">
           <span>PAGE {String(pageIndex + 1).padStart(2, "0")}</span>
           <span>{art.year}</span>
         </div>
 
-        <h3 className="mt-5 font-display text-3xl font-medium leading-[1.1] text-[#15312c] sm:text-4xl">
+        <h3 className="mt-5 font-display text-3xl font-medium leading-[1.1] text-[#12314a] sm:text-4xl">
           {art.title}
         </h3>
 
-        <p className="mt-2 text-xs font-medium text-[#136d5f]">{art.series}</p>
+        <p className="mt-2 text-xs font-medium text-[#0e6e85]">{art.series}</p>
 
         {art.description && (
-          <p className="mt-4 line-clamp-5 max-w-[40ch] text-sm leading-relaxed text-[#2d5750]">
+          <p className="mt-4 line-clamp-5 max-w-[40ch] text-sm leading-relaxed text-[#285574]">
             {art.description}
           </p>
         )}
       </div>
 
-      <div className="relative z-10 mt-6 space-y-4 border-t border-[#15312c]/12 pt-4">
+      <div className="relative z-10 mt-6 space-y-4 border-t border-[#12314a]/12 pt-4">
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div>
-            <span className="block text-[10px] uppercase tracking-wider text-[#5a7c74]">
+            <span className="block text-[10px] uppercase tracking-wider text-[#527994]">
               Medium
             </span>
-            <span className="mt-0.5 block truncate font-medium text-[#15312c]">
+            <span className="mt-0.5 block truncate font-medium text-[#12314a]">
               {art.medium}
             </span>
           </div>
           <div>
-            <span className="block text-[10px] uppercase tracking-wider text-[#5a7c74]">
+            <span className="block text-[10px] uppercase tracking-wider text-[#527994]">
               Dimensions
             </span>
-            <span className="mt-0.5 block truncate font-medium text-[#15312c]">
+            <span className="mt-0.5 block truncate font-medium text-[#12314a]">
               {art.dimensions}
             </span>
           </div>
@@ -130,7 +130,7 @@ function MonographNotesPage({
             {art.palette.map((hex, i) => (
               <span
                 key={`${hex}-${i}`}
-                className="h-4 w-4 rounded-full border border-[#15312c]/15"
+                className="h-4 w-4 rounded-full border border-[#12314a]/15"
                 style={{ backgroundColor: hex }}
                 title={hex}
               />
@@ -142,7 +142,7 @@ function MonographNotesPage({
               type="button"
               data-book-control="true"
               onClick={() => onInspect(art)}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#136d5f] transition-opacity hover:opacity-75"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#0e6e85] transition-opacity hover:opacity-75"
             >
               <MagnifyingGlassPlus size={14} weight="light" />
               <span>Full Lightbox</span>
@@ -179,7 +179,7 @@ function MonographArtPage({
         }}
       />
 
-      <div className="relative z-10 flex items-center justify-end text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
+      <div className="relative z-10 flex items-center justify-end text-[10px] font-mono tracking-[0.18em] text-[#547791]">
         <span>PAGE {String(pageIndex + 1).padStart(2, "0")}</span>
       </div>
 
@@ -190,7 +190,7 @@ function MonographArtPage({
           disabled={!interactive}
           onClick={() => interactive && onInspect(art)}
           aria-label={`Inspect ${art.title} in full Lightbox`}
-          className="group relative flex aspect-[4/5] w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
+          className="group relative flex aspect-[4/5] w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6e85]"
         >
           <div
             className={`relative ${
@@ -211,7 +211,7 @@ function MonographArtPage({
           {interactive && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 right-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#143c35]/72 text-[#f9f7f2] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              className="pointer-events-none absolute bottom-1 right-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#123c58]/72 text-[#f9f7f2] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             >
               <MagnifyingGlassPlus size={14} weight="light" />
             </span>
@@ -219,7 +219,7 @@ function MonographArtPage({
         </button>
       </div>
 
-      <p className="relative z-10 truncate text-right font-mono text-[10px] text-[#5c7872]">
+      <p className="relative z-10 truncate text-right font-mono text-[10px] text-[#547791]">
         {art.medium}
       </p>
 
@@ -364,10 +364,10 @@ export function BookSpreadsSection({
     Boolean(reduce)
   );
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
   const borderColor = isDeep
-    ? "border-[#eff8f5]/18"
+    ? "border-[#eef7fc]/18"
     : "border-[var(--sea-line)]";
 
   const fromArt = flight ? filtered[flight.fromIdx] : null;
@@ -424,8 +424,8 @@ export function BookSpreadsSection({
                 aria-label="Previous page"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
-                    ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
-                    : "border-[#082e29]/18 bg-[#f4fbf8]/70 text-[#082e29] hover:border-[#136d5f]"
+                    ? "border-[#eef7fc]/25 bg-[#0e3552]/55 text-[#eef7fc] hover:border-[#f2aa5c]"
+                    : "border-[#08263a]/18 bg-[#f2f9fd]/70 text-[#08263a] hover:border-[#0e6e85]"
                 }`}
               >
                 <CaretLeft size={16} weight="light" />
@@ -436,8 +436,8 @@ export function BookSpreadsSection({
                 aria-label="Next page"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
-                    ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
-                    : "border-[#082e29]/18 bg-[#f4fbf8]/70 text-[#082e29] hover:border-[#136d5f]"
+                    ? "border-[#eef7fc]/25 bg-[#0e3552]/55 text-[#eef7fc] hover:border-[#f2aa5c]"
+                    : "border-[#08263a]/18 bg-[#f2f9fd]/70 text-[#08263a] hover:border-[#0e6e85]"
                 }`}
               >
                 <CaretRight size={16} weight="light" />
@@ -465,7 +465,7 @@ export function BookSpreadsSection({
               All Chapters ({artworks.length})
               <SumiBrushUnderline
                 active={activeGroup === "all"}
-                color={isDeep ? "#f2aa5c" : "#136d5f"}
+                color={isDeep ? "#f2aa5c" : "#0e6e85"}
               />
             </button>
             {section.groups.map((g) => {
@@ -485,7 +485,7 @@ export function BookSpreadsSection({
                   {g.title} ({cnt})
                   <SumiBrushUnderline
                     active={selected}
-                    color={isDeep ? "#f2aa5c" : "#136d5f"}
+                    color={isDeep ? "#f2aa5c" : "#0e6e85"}
                   />
                 </button>
               );
@@ -501,7 +501,7 @@ export function BookSpreadsSection({
             onTouchEnd={handleTouchEnd}
           >
             <div className="mx-auto max-w-5xl">
-              <div className="relative rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
+              <div className="relative rounded-[7px] bg-gradient-to-br from-[#104464] via-[#14557a] to-[#0a2e48] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-0.5 right-9 z-40 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"
@@ -510,17 +510,17 @@ export function BookSpreadsSection({
                 <div className="relative flex items-stretch rounded-[3px] shadow-inner">
                   <div
                     aria-hidden="true"
-                    className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
+                    className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#08263a]/20 sm:block"
                   />
 
                   <div
-                    className="book-paper-surface relative flex-1 overflow-hidden rounded-[2px] border border-[#082e29]/18 md:overflow-visible"
+                    className="book-paper-surface relative flex-1 overflow-hidden rounded-[2px] border border-[#08263a]/18 md:overflow-visible"
                     style={{ perspective: "2200px" }}
                   >
                     {/* Sewn Center Crease */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-px -translate-x-1/2 bg-[#0e2d27]/20 md:block"
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-px -translate-x-1/2 bg-[#0c2a40]/20 md:block"
                     />
 
                     {/* Clickable Bottom-Right Corner Peel */}
@@ -678,7 +678,7 @@ export function BookSpreadsSection({
 
                   <div
                     aria-hidden="true"
-                    className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#082e29]/20 sm:block"
+                    className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#08263a]/20 sm:block"
                   />
                 </div>
               </div>
@@ -708,10 +708,10 @@ export function BookSpreadsSection({
                         idx === displayedIdx
                           ? isDeep
                             ? "w-8 bg-[#f2aa5c]"
-                            : "w-8 bg-[#136d5f]"
+                            : "w-8 bg-[#0e6e85]"
                           : isDeep
-                          ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
-                          : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                          ? "w-2 bg-[#eef7fc]/30 hover:bg-[#eef7fc]/55"
+                          : "w-2 bg-[#08263a]/22 hover:bg-[#08263a]/45"
                       }`}
                     />
                   ))}

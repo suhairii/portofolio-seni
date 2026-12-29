@@ -17,8 +17,8 @@ function BranchingCoral({
     <svg viewBox="0 0 220 215" fill="none" className={className}>
       <defs>
         <linearGradient id={`sbCoral-${idSuffix}`} x1="50%" y1="100%" x2="50%" y2="0%">
-          <stop offset="0%" stopColor="#092925" stopOpacity="0.82" />
-          <stop offset="56%" stopColor="#267d70" stopOpacity="0.72" />
+          <stop offset="0%" stopColor="#072138" stopOpacity="0.86" />
+          <stop offset="56%" stopColor="#1c6894" stopOpacity="0.74" />
           <stop offset="100%" stopColor={warmAccent} stopOpacity="0.84" />
         </linearGradient>
       </defs>
@@ -53,9 +53,9 @@ function LaceSeaFan({ idSuffix, className = "" }: { idSuffix: string; className?
     <svg viewBox="0 0 200 232" fill="none" className={className}>
       <defs>
         <linearGradient id={`sbFan-${idSuffix}`} x1="50%" y1="100%" x2="50%" y2="0%">
-          <stop offset="0%" stopColor="#0d3c36" stopOpacity="0.72" />
-          <stop offset="56%" stopColor="#4db0a0" stopOpacity="0.64" />
-          <stop offset="100%" stopColor="#c5f5ea" stopOpacity="0.62" />
+          <stop offset="0%" stopColor="#0a3150" stopOpacity="0.76" />
+          <stop offset="56%" stopColor="#3c9cb8" stopOpacity="0.66" />
+          <stop offset="100%" stopColor="#a8e9f2" stopOpacity="0.64" />
         </linearGradient>
       </defs>
       <g stroke={`url(#sbFan-${idSuffix})`} strokeLinecap="round" strokeLinejoin="round">
@@ -80,12 +80,12 @@ function SeaAnemone({ idSuffix, className = "" }: { idSuffix: string; className?
     <svg viewBox="0 0 180 152" fill="none" className={className}>
       <defs>
         <linearGradient id={`sbAnem-${idSuffix}`} x1="50%" y1="100%" x2="50%" y2="0%">
-          <stop offset="0%" stopColor="#124f47" stopOpacity="0.72" />
-          <stop offset="62%" stopColor="#72d2c3" stopOpacity="0.66" />
+          <stop offset="0%" stopColor="#0d3f64" stopOpacity="0.74" />
+          <stop offset="62%" stopColor="#58bdd2" stopOpacity="0.68" />
           <stop offset="100%" stopColor="#f8be74" stopOpacity="0.88" />
         </linearGradient>
       </defs>
-      <path d="M26 150 C34 126, 62 116, 90 116 C118 116, 146 126, 154 150 Z" fill="#0b332e" fillOpacity="0.66" />
+      <path d="M26 150 C34 126, 62 116, 90 116 C118 116, 146 126, 154 150 Z" fill="#082842" fillOpacity="0.7" />
       <g className="animate-anemone-crown" stroke={`url(#sbAnem-${idSuffix})`} strokeWidth="3.4" strokeLinecap="round">
         <path d="M56 124 C40 106, 30 86, 24 64" />
         <path d="M66 120 C54 96, 52 72, 48 46" />
@@ -111,14 +111,14 @@ function KelpMeadow({ idSuffix, className = "" }: { idSuffix: string; className?
     <svg viewBox="0 0 190 290" fill="none" className={className}>
       <defs>
         <linearGradient id={`sbKelpA-${idSuffix}`} x1="50%" y1="100%" x2="50%" y2="0%">
-          <stop offset="0%" stopColor="#0a322d" stopOpacity="0.72" />
-          <stop offset="72%" stopColor="#1b675c" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="#7ad1c1" stopOpacity="0.48" />
+          <stop offset="0%" stopColor="#072640" stopOpacity="0.76" />
+          <stop offset="72%" stopColor="#155780" stopOpacity="0.62" />
+          <stop offset="100%" stopColor="#5ec0d0" stopOpacity="0.5" />
         </linearGradient>
         <linearGradient id={`sbKelpB-${idSuffix}`} x1="50%" y1="100%" x2="50%" y2="0%">
-          <stop offset="0%" stopColor="#0e423b" stopOpacity="0.64" />
-          <stop offset="68%" stopColor="#2c897b" stopOpacity="0.54" />
-          <stop offset="100%" stopColor="#a2e5d8" stopOpacity="0.46" />
+          <stop offset="0%" stopColor="#0b3557" stopOpacity="0.68" />
+          <stop offset="68%" stopColor="#2178a0" stopOpacity="0.56" />
+          <stop offset="100%" stopColor="#86d8e6" stopOpacity="0.48" />
         </linearGradient>
       </defs>
       <path
@@ -136,14 +136,14 @@ function KelpMeadow({ idSuffix, className = "" }: { idSuffix: string; className?
       />
       <path
         d="M28 288 C22 250, 32 216, 18 180"
-        stroke="#86dad0"
+        stroke="#6ccae0"
         strokeOpacity="0.42"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <path
         d="M158 288 C166 252, 156 218, 170 184"
-        stroke="#86dad0"
+        stroke="#6ccae0"
         strokeOpacity="0.4"
         strokeWidth="1.8"
         strokeLinecap="round"
@@ -161,13 +161,13 @@ function SeabedMiniFish({ flip = false, className = "" }: { flip?: boolean; clas
     >
       {[
         { x: 14, y: 18, s: 0.9, c: "#f7c176" },
-        { x: 46, y: 8, s: 0.78, c: "#9ce8d8" },
+        { x: 46, y: 8, s: 0.78, c: "#88def0" },
         { x: 74, y: 22, s: 0.86, c: "#f4a868" },
       ].map((f, i) => (
         <g key={i} transform={`translate(${f.x} ${f.y}) scale(${f.s})`} opacity="0.72">
           <path d="M0 5 L-7 1 L-5 5 L-7 9 Z" fill={f.c} />
           <path d="M0 5 C7 0, 16 0, 24 5 C16 10, 7 10, 0 5 Z" fill={f.c} />
-          <circle cx="19" cy="4.5" r="0.9" fill="#092d28" />
+          <circle cx="19" cy="4.5" r="0.9" fill="#072236" />
         </g>
       ))}
     </svg>
@@ -211,13 +211,13 @@ export function SeabedReefLayer() {
         <svg viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none" className="h-full w-full">
           <path
             d="M0 164 C160 118, 290 154, 460 112 C640 68, 820 144, 1020 96 C1190 56, 1320 118, 1440 88 L1440 240 L0 240 Z"
-            fill="#0d3530"
-            fillOpacity="0.52"
+            fill="#092842"
+            fillOpacity="0.54"
           />
           <path
             d="M0 198 C240 162, 480 206, 760 168 C1040 130, 1260 184, 1440 156 L1440 240 L0 240 Z"
-            fill="#0a2925"
-            fillOpacity="0.72"
+            fill="#071f36"
+            fillOpacity="0.74"
           />
         </svg>
       </ParallaxDepthPlane>

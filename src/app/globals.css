@@ -39,19 +39,19 @@ html {
 }
 
 body {
-  /* V27 Two-World Ocean Blue Bathymetry (with subtle sea-green coastal undertones):
-     Sunlit Coastal Sky -> Seamless Horizon Waterline -> Sunlit Ocean Cerulean -> Pelagic Ocean Blue -> Deep Marine Navy */
+  /* V29 Authentic Coastal-to-Abyssal Ocean Physics:
+     Sunlit Coastal Sky -> Sea-Green Turquoise Surface Foam -> Tropical Cerulean -> Pelagic Ocean Blue -> Deep Abyssal Marine Navy */
   background: linear-gradient(
     180deg,
     #edf6fb 0%,
-    #e0eff7 10%,
-    #cfe7f3 16%,
-    #96cbe0 22%,
-    #71b2ce 36%,
-    #428cb0 54%,
-    #236186 72%,
-    #144260 87%,
-    #0c293f 100%
+    #e0f0f7 9.5%,
+    #cde9f0 15.5%,
+    #78cbd4 21.5%,
+    #4ea5cb 34%,
+    #2576a6 54%,
+    #144e7a 73%,
+    #0d375c 87%,
+    #072038 100%
   );
   color: var(--sea-ink);
   font-family: var(--font-sans);
@@ -143,16 +143,17 @@ body {
     radial-gradient(circle at 82% 88%, rgba(214, 206, 189, 0.24) 0%, transparent 50%);
 }
 
+/* Zero-jank archival paper surface sheen (replaces expensive real-time SVG feTurbulence filter!) */
 .book-paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-}
-
-/* Prevent fractal noise aliasing shimmer on mobile touchscreens during motion */
-@media (hover: none) and (pointer: coarse) {
-  .book-paper-grain {
-    display: none;
-  }
+  background-image:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%, rgba(196, 188, 170, 0.08) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(160, 150, 130, 0.02) 0px,
+      rgba(160, 150, 130, 0.02) 1px,
+      transparent 1px,
+      transparent 4px
+    );
 }
 
 .book-stack-left {

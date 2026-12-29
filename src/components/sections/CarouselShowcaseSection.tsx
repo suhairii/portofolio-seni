@@ -121,10 +121,10 @@ export function CarouselShowcaseSection({
     Boolean(reduce)
   );
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
   const borderColor = isDeep
-    ? "border-[#eff8f5]/18"
+    ? "border-[#eef7fc]/18"
     : "border-[var(--sea-line)]";
 
   return (
@@ -177,8 +177,8 @@ export function CarouselShowcaseSection({
                 aria-label="Previous artwork"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
-                    ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
-                    : "border-[#082e29]/18 bg-[#f4fbf8]/70 text-[#082e29] hover:border-[#136d5f]"
+                    ? "border-[#eef7fc]/25 bg-[#0e3552]/55 text-[#eef7fc] hover:border-[#f2aa5c]"
+                    : "border-[#08263a]/18 bg-[#f2f9fd]/70 text-[#08263a] hover:border-[#0e6e85]"
                 }`}
               >
                 <CaretLeft size={16} weight="light" />
@@ -189,8 +189,8 @@ export function CarouselShowcaseSection({
                 aria-label="Next artwork"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
-                    ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
-                    : "border-[#082e29]/18 bg-[#f4fbf8]/70 text-[#082e29] hover:border-[#136d5f]"
+                    ? "border-[#eef7fc]/25 bg-[#0e3552]/55 text-[#eef7fc] hover:border-[#f2aa5c]"
+                    : "border-[#08263a]/18 bg-[#f2f9fd]/70 text-[#08263a] hover:border-[#0e6e85]"
                 }`}
               >
                 <CaretRight size={16} weight="light" />
@@ -218,7 +218,7 @@ export function CarouselShowcaseSection({
               All ({artworks.length})
               <SumiBrushUnderline
                 active={activeGroup === "all"}
-                color={isDeep ? "#f2aa5c" : "#136d5f"}
+                color={isDeep ? "#f2aa5c" : "#0e6e85"}
               />
             </button>
             {section.groups.map((g) => {
@@ -238,7 +238,7 @@ export function CarouselShowcaseSection({
                   {g.title} ({cnt})
                   <SumiBrushUnderline
                     active={selected}
-                    color={isDeep ? "#f2aa5c" : "#136d5f"}
+                    color={isDeep ? "#f2aa5c" : "#0e6e85"}
                   />
                 </button>
               );
@@ -359,10 +359,10 @@ export function CarouselShowcaseSection({
                       idx === safeIndex
                         ? isDeep
                           ? "w-8 bg-[#f2aa5c]"
-                          : "w-8 bg-[#136d5f]"
+                          : "w-8 bg-[#0e6e85]"
                         : isDeep
-                        ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
-                        : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                        ? "w-2 bg-[#eef7fc]/30 hover:bg-[#eef7fc]/55"
+                        : "w-2 bg-[#08263a]/22 hover:bg-[#08263a]/45"
                     }`}
                   />
                 ))}
@@ -475,7 +475,7 @@ export function CarouselShowcaseSection({
                           selected
                             ? isDeep
                               ? "ring-2 ring-[#f2aa5c]"
-                              : "ring-2 ring-[#136d5f]"
+                              : "ring-2 ring-[#0e6e85]"
                             : ""
                         }`}
                       >

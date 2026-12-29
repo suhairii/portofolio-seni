@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo, useEffect } from "react";
+import { memo, useState, useRef, useMemo, useEffect } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -78,6 +78,89 @@ const BOOK_MORPH_SPRING = {
   damping: 26,
   mass: 0.95,
 };
+
+/**
+ * Isolated Memoized Book Volume Card (60fps Zero-Lag Hover!):
+ * - Keeps critter startle state strictly LOCAL so hovering 1 book NEVER re-renders
+ *   SubgroupSliderSection, MarineLifeLayer, BrushPaintedBackground, or sibling books.
+ * - Separates outer Framer Motion `layoutId` container from inner pure-CSS GPU hover
+ *   lift (`hover:-translate-y-1.5`) so hover never triggers synchronous FLIP recalculation!
+ */
+const BookVolumeCard = memo(function BookVolumeCard({
+  layoutId,
+  transition,
+  variantIndex,
+  sectionTitle,
+  chapter,
+  variant,
+  hintText,
+  tone,
+  ariaLabel,
+  wrapperClassName,
+  reduce,
+  onSelect,
+}: {
+  layoutId: string;
+  transition: typeof BOOK_MORPH_SPRING | { duration: number };
+  variantIndex: number;
+  sectionTitle: string;
+  chapter: ChapterBucket;
+  variant: "shelf" | "large";
+  hintText: string;
+  tone: "light" | "deep";
+  ariaLabel: string;
+  wrapperClassName: string;
+  reduce: boolean;
+  onSelect: () => void;
+}) {
+  const [fleeing, setFleeing] = useState(false);
+  const [fleeCount, setFleeCount] = useState(0);
+
+  const handleStartle = () => {
+    setFleeing(true);
+    setFleeCount((prev) => prev + 1);
+  };
+
+  return (
+    <motion.div
+      layoutId={layoutId}
+      transition={transition}
+      className={wrapperClassName}
+    >
+      <button
+        type="button"
+        onClick={onSelect}
+        onMouseEnter={handleStartle}
+        onMouseLeave={() => setFleeing(false)}
+        onPointerDown={handleStartle}
+        aria-label={ariaLabel}
+        className={`group relative block h-full w-full cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] ${
+          reduce
+            ? ""
+            : "transform-gpu transition-transform duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.985] will-change-transform"
+        }`}
+      >
+        <BookPerchedCritters
+          variantIndex={variantIndex}
+          fleeing={fleeing}
+          fleeCount={fleeCount}
+          tone={tone}
+        />
+        <div className="relative z-10 h-full w-full">
+          <EmbossedBookCover
+            sectionTitle={sectionTitle}
+            chapterTitle={chapter.title}
+            coverImage={chapter.coverImage}
+            coverRotation={chapter.coverRotation}
+            pageCount={chapter.items.length}
+            variant={variant}
+            hintText={hintText}
+          />
+        </div>
+      </button>
+    </motion.div>
+  );
+});
 
 export function SubgroupSliderSection({
   section,
@@ -183,18 +266,7 @@ export function SubgroupSliderSection({
   const [chapterDirection, setChapterDirection] = useState<1 | -1>(1);
   const [artOffset, setArtOffset] = useState(0);
   const [swapDirection, setSwapDirection] = useState<1 | -1>(1);
-  const [paused, setPaused] = useState(false);
-  const [fleeingBookId, setFleeingBookId] = useState<string | null>(null);
-  const [fleeCounts, setFleeCounts] = useState<Record<string, number>>({});
-
-  const triggerBookStartle = (bookId: string) => {
-    setFleeingBookId(bookId);
-    setFleeCounts((prev) => ({ ...prev, [bookId]: (prev[bookId] ?? 0) + 1 }));
-  };
-
-  const releaseBookStartle = (bookId: string) => {
-    setFleeingBookId((prev) => (prev === bookId ? null : prev));
-  };
+  const pausedRef = useRef(false);
 
   const pendingAfterCloseRef = useRef<PendingAfterClose>({ kind: "shelf" });
 
@@ -384,13 +456,13 @@ export function SubgroupSliderSection({
     if (
       !section.autoPlaySeconds ||
       totalPages <= 1 ||
-      paused ||
       reduce ||
       !isBookCurrentlyOpen
     ) {
       return;
     }
     const timer = window.setInterval(() => {
+      if (pausedRef.current) return;
       setSwapDirection(1);
       setArtOffset((prev) => {
         const nextPage = (Math.floor(prev / pageSize) + 1) % totalPages;
@@ -402,7 +474,6 @@ export function SubgroupSliderSection({
     section.autoPlaySeconds,
     totalPages,
     pageSize,
-    paused,
     reduce,
     isBookCurrentlyOpen,
   ]);
@@ -447,13 +518,13 @@ export function SubgroupSliderSection({
   );
   const revealStyle = section.revealAnimation ?? "curtain";
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
   const borderColor = isDeep
-    ? "border-[#eff8f5]/18"
+    ? "border-[#eef7fc]/18"
     : "border-[var(--sea-line)]";
-  const activeUnderline = isDeep ? "#f2aa5c" : "#136d5f";
-  const hoverUnderline = isDeep ? "#a8e6d8" : "#136d5f";
+  const activeUnderline = isDeep ? "#f2aa5c" : "#0e6e85";
+  const hoverUnderline = isDeep ? "#96e0ec" : "#0e6e85";
 
   const otherBooks = chapters
     .map((ch, idx) => ({ chapter: ch, idx }))
@@ -476,8 +547,12 @@ export function SubgroupSliderSection({
       <div
         className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10"
         onKeyDown={handleKeyDown}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
+        onMouseEnter={() => {
+          pausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          pausedRef.current = false;
+        }}
       >
         {/* Editorial Section Heading (Fixed-height right control bar prevents header vertical jump) */}
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -518,8 +593,8 @@ export function SubgroupSliderSection({
                     onClick={handleCloseBookToShelf}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
                       isDeep
-                        ? "border-[#f2aa5c]/55 bg-[#103833]/80 text-[#eff8f5] hover:border-[#f2aa5c] hover:bg-[#144a43]"
-                        : "border-[#082e29]/22 bg-[#f9f7f2]/92 text-[#082e29] shadow-xs hover:border-[#136d5f] hover:text-[#136d5f]"
+                        ? "border-[#f2aa5c]/55 bg-[#0e3552]/80 text-[#eef7fc] hover:border-[#f2aa5c] hover:bg-[#13496e]"
+                        : "border-[#08263a]/22 bg-[#f9f7f2]/92 text-[#08263a] shadow-xs hover:border-[#0e6e85] hover:text-[#0e6e85]"
                     }`}
                   >
                     <Book size={15} weight="light" />
@@ -551,8 +626,8 @@ export function SubgroupSliderSection({
                         aria-label={`Previous page in ${activeChapter?.title}`}
                         className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
                           isDeep
-                            ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
-                            : "border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
+                            ? "border-[#eef7fc]/25 bg-[#0e3552]/55 text-[#eef7fc] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
+                            : "border-[#08263a]/18 bg-[#f2f9fd]/75 text-[#08263a] hover:border-[#0e6e85] hover:text-[#0e6e85]"
                         }`}
                       >
                         <CaretLeft size={16} weight="light" />
@@ -563,8 +638,8 @@ export function SubgroupSliderSection({
                         aria-label={`Next page in ${activeChapter?.title}`}
                         className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
                           isDeep
-                            ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
-                            : "border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
+                            ? "border-[#eef7fc]/25 bg-[#0e3552]/55 text-[#eef7fc] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
+                            : "border-[#08263a]/18 bg-[#f2f9fd]/75 text-[#08263a] hover:border-[#0e6e85] hover:text-[#0e6e85]"
                         }`}
                       >
                         <CaretRight size={16} weight="light" />
@@ -585,8 +660,8 @@ export function SubgroupSliderSection({
                 onClick={() => setBookViewMode("shelf")}
                 className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
                   isDeep
-                    ? "border-[#eff8f5]/25 bg-[#103833]/75 text-[#eff8f5] hover:border-[#f2aa5c]"
-                    : "border-[#082e29]/20 bg-[#f9f7f2]/90 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
+                    ? "border-[#eef7fc]/25 bg-[#0e3552]/75 text-[#eef7fc] hover:border-[#f2aa5c]"
+                    : "border-[#08263a]/20 bg-[#f9f7f2]/90 text-[#08263a] hover:border-[#0e6e85] hover:text-[#0e6e85]"
                 }`}
               >
                 <Books size={15} weight="light" />
@@ -616,32 +691,38 @@ export function SubgroupSliderSection({
                   </motion.span>
                   <div className="no-scrollbar flex max-w-full items-stretch justify-start gap-4 overflow-x-auto px-2 py-1.5 sm:justify-center sm:gap-5">
                     {otherBooks.map(({ chapter, idx }) => (
-                      <motion.button
+                      <motion.div
                         key={chapter.id}
                         layoutId={`vol-${section.id}-${chapter.id}`}
                         transition={morphTransition}
-                        type="button"
-                        onClick={() => handleSelectMiniBook(idx)}
-                        aria-label={`Select closed volume ${chapter.title}`}
-                        whileHover={reduce ? undefined : { y: -5 }}
-                        whileTap={reduce ? undefined : { scale: 0.97 }}
-                        className="group aspect-[4/4.85] w-[112px] shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] sm:w-[126px]"
+                        className="aspect-[4/4.85] w-[112px] shrink-0 sm:w-[126px]"
                       >
-                        <EmbossedBookCover
-                          sectionTitle={section.title}
-                          chapterTitle={chapter.title}
-                          coverImage={chapter.coverImage}
-                          coverRotation={chapter.coverRotation}
-                          pageCount={chapter.items.length}
-                          variant="mini"
-                        />
-                      </motion.button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectMiniBook(idx)}
+                          aria-label={`Select closed volume ${chapter.title}`}
+                          className={`group block h-full w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] ${
+                            reduce
+                              ? ""
+                              : "transform-gpu transition-transform duration-300 ease-out hover:-translate-y-1 active:scale-[0.97]"
+                          }`}
+                        >
+                          <EmbossedBookCover
+                            sectionTitle={section.title}
+                            chapterTitle={chapter.title}
+                            coverImage={chapter.coverImage}
+                            coverRotation={chapter.coverRotation}
+                            pageCount={chapter.items.length}
+                            variant="mini"
+                          />
+                        </button>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* STATE A: ALL BOOKS CLOSED ON SHELF (Smooth FLIP targets!) */}
+              {/* STATE A: ALL BOOKS CLOSED ON SHELF (60fps Zero-Lag Isolated Book Cards!) */}
               {bookViewMode === "shelf" && (
                 <div
                   className={`mx-auto grid gap-7 sm:gap-9 ${
@@ -653,38 +734,21 @@ export function SubgroupSliderSection({
                   }`}
                 >
                   {chapters.map((chapter, idx) => (
-                    <motion.button
+                    <BookVolumeCard
                       key={chapter.id}
                       layoutId={`vol-${section.id}-${chapter.id}`}
                       transition={morphTransition}
-                      type="button"
-                      onClick={() => handleSelectShelfBook(idx)}
-                      onMouseEnter={() => triggerBookStartle(chapter.id)}
-                      onMouseLeave={() => releaseBookStartle(chapter.id)}
-                      onPointerDown={() => triggerBookStartle(chapter.id)}
-                      aria-label={`Select ${chapter.title} hardcover volume`}
-                      whileHover={reduce ? undefined : { y: -7 }}
-                      whileTap={reduce ? undefined : { scale: 0.985 }}
-                      className="group relative mx-auto aspect-[4/4.85] w-full max-w-[330px] cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b]"
-                    >
-                      <BookPerchedCritters
-                        variantIndex={idx}
-                        fleeing={fleeingBookId === chapter.id}
-                        fleeCount={fleeCounts[chapter.id] ?? 0}
-                        tone={tone}
-                      />
-                      <div className="relative z-10 h-full w-full">
-                        <EmbossedBookCover
-                          sectionTitle={section.title}
-                          chapterTitle={chapter.title}
-                          coverImage={chapter.coverImage}
-                          coverRotation={chapter.coverRotation}
-                          pageCount={chapter.items.length}
-                          variant="shelf"
-                          hintText="Select Volume"
-                        />
-                      </div>
-                    </motion.button>
+                      variantIndex={idx}
+                      sectionTitle={section.title}
+                      chapter={chapter}
+                      variant="shelf"
+                      hintText="Select Volume"
+                      tone={tone}
+                      ariaLabel={`Select ${chapter.title} hardcover volume`}
+                      wrapperClassName="relative mx-auto aspect-[4/4.85] w-full max-w-[330px]"
+                      reduce={Boolean(reduce)}
+                      onSelect={() => handleSelectShelfBook(idx)}
+                    />
                   ))}
                 </div>
               )}
@@ -692,38 +756,21 @@ export function SubgroupSliderSection({
               {/* STATE B: ENLARGED CLOSED BOOK (Pixel-exact width & height match with PhysicalBookStage!) */}
               {bookViewMode === "focused" && activeChapter && (
                 <div className="mx-auto max-w-5xl">
-                  <motion.button
+                  <BookVolumeCard
                     key={activeChapter.id}
                     layoutId={`vol-${section.id}-${activeChapter.id}`}
                     transition={morphTransition}
-                    type="button"
-                    onClick={handleOpenFocusedBook}
-                    onMouseEnter={() => triggerBookStartle(activeChapter.id)}
-                    onMouseLeave={() => releaseBookStartle(activeChapter.id)}
-                    onPointerDown={() => triggerBookStartle(activeChapter.id)}
-                    aria-label={`Open ${activeChapter.title} book`}
-                    whileHover={reduce ? undefined : { y: -5 }}
-                    whileTap={reduce ? undefined : { scale: 0.99 }}
-                    className={`group relative mx-auto block w-full cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] md:w-1/2 ${BOOK_STAGE_HEIGHT_CLASS}`}
-                  >
-                    <BookPerchedCritters
-                      variantIndex={safeChapterIdx}
-                      fleeing={fleeingBookId === activeChapter.id}
-                      fleeCount={fleeCounts[activeChapter.id] ?? 0}
-                      tone={tone}
-                    />
-                    <div className="relative z-10 h-full w-full">
-                      <EmbossedBookCover
-                        sectionTitle={section.title}
-                        chapterTitle={activeChapter.title}
-                        coverImage={activeChapter.coverImage}
-                        coverRotation={activeChapter.coverRotation}
-                        pageCount={activeChapter.items.length}
-                        variant="large"
-                        hintText="Click Book to Open"
-                      />
-                    </div>
-                  </motion.button>
+                    variantIndex={safeChapterIdx}
+                    sectionTitle={section.title}
+                    chapter={activeChapter}
+                    variant="large"
+                    hintText="Click Book to Open"
+                    tone={tone}
+                    ariaLabel={`Open ${activeChapter.title} book`}
+                    wrapperClassName={`relative mx-auto w-full md:w-1/2 ${BOOK_STAGE_HEIGHT_CLASS}`}
+                    reduce={Boolean(reduce)}
+                    onSelect={handleOpenFocusedBook}
+                  />
                 </div>
               )}
 
@@ -738,8 +785,8 @@ export function SubgroupSliderSection({
                       <div
                         className={`mx-auto max-w-5xl rounded-sm border px-6 py-14 text-center ${
                           isDeep
-                            ? "border-[#eff8f5]/18 bg-[#10342f]/40"
-                            : "border-[#082e29]/14 bg-[#f4fbf8]/55"
+                            ? "border-[#eef7fc]/18 bg-[#0c2f4a]/40"
+                            : "border-[#08263a]/14 bg-[#f2f9fd]/55"
                         }`}
                       >
                         <p className={`font-display text-xl ${headingColor}`}>
@@ -840,7 +887,7 @@ export function SubgroupSliderSection({
                                         isVisibleNow
                                           ? isDeep
                                             ? "scale-105 ring-2 ring-[#f2aa5c] opacity-100"
-                                            : "scale-105 ring-2 ring-[#136d5f] opacity-100 shadow-sm"
+                                            : "scale-105 ring-2 ring-[#0e6e85] opacity-100 shadow-sm"
                                           : "opacity-50 hover:opacity-90"
                                       }`}
                                     >
@@ -879,10 +926,10 @@ export function SubgroupSliderSection({
                                             selected
                                               ? isDeep
                                                 ? "w-8 bg-[#f2aa5c]"
-                                                : "w-8 bg-[#136d5f]"
+                                                : "w-8 bg-[#0e6e85]"
                                               : isDeep
-                                              ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
-                                              : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                                              ? "w-2 bg-[#eef7fc]/30 hover:bg-[#eef7fc]/55"
+                                              : "w-2 bg-[#08263a]/22 hover:bg-[#08263a]/45"
                                           }`}
                                         />
                                       );
@@ -989,8 +1036,8 @@ export function SubgroupSliderSection({
                 <div
                   className={`rounded-sm border px-6 py-14 text-center ${
                     isDeep
-                      ? "border-[#eff8f5]/18 bg-[#10342f]/40"
-                      : "border-[#082e29]/14 bg-[#f4fbf8]/55"
+                      ? "border-[#eef7fc]/18 bg-[#0c2f4a]/40"
+                      : "border-[#08263a]/14 bg-[#f2f9fd]/55"
                   }`}
                 >
                   <p className={`font-display text-xl ${headingColor}`}>
@@ -1145,7 +1192,7 @@ export function SubgroupSliderSection({
                             isVisibleNow
                               ? isDeep
                                 ? "scale-105 ring-2 ring-[#f2aa5c] opacity-100"
-                                : "scale-105 ring-2 ring-[#136d5f] opacity-100 shadow-sm"
+                                : "scale-105 ring-2 ring-[#0e6e85] opacity-100 shadow-sm"
                               : "opacity-50 hover:opacity-90"
                           }`}
                         >
@@ -1178,10 +1225,10 @@ export function SubgroupSliderSection({
                               selected
                                 ? isDeep
                                   ? "w-8 bg-[#f2aa5c]"
-                                  : "w-8 bg-[#136d5f]"
+                                  : "w-8 bg-[#0e6e85]"
                                 : isDeep
-                                ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
-                                : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                                ? "w-2 bg-[#eef7fc]/30 hover:bg-[#eef7fc]/55"
+                                : "w-2 bg-[#08263a]/22 hover:bg-[#08263a]/45"
                             }`}
                           />
                         );

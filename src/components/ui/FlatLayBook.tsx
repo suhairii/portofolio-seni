@@ -58,14 +58,14 @@ export function FlatLayBook({
             transition={{ duration: 0.55, ease: EASE_OCEAN }}
             className="group relative flex w-[224px] cursor-pointer items-stretch text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)] sm:w-[276px]"
           >
-            <div className="relative w-3.5 shrink-0 rounded-l-[3px] bg-gradient-to-r from-[#104f46] via-[#177a6b] to-[#125d52] sm:w-4">
+            <div className="relative w-3.5 shrink-0 rounded-l-[3px] bg-gradient-to-r from-[#0e476b] via-[#146c92] to-[#11557c] sm:w-4">
               <span
                 aria-hidden="true"
                 className="absolute top-10 inset-x-1 h-7 rounded-[1px] bg-[#e48a3b]/85 sm:top-12 sm:h-8"
               />
             </div>
 
-            <div className="book-cover-shadow relative flex-1 overflow-hidden rounded-r-[3px] bg-[#1a6b5f] p-2 sm:p-2.5">
+            <div className="book-cover-shadow relative flex-1 overflow-hidden rounded-r-[3px] bg-[#186188] p-2 sm:p-2.5">
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1px] bg-[var(--sea-paper)]">
                 <Image
                   src={coverImage}
@@ -80,7 +80,7 @@ export function FlatLayBook({
 
             <div
               aria-hidden="true"
-              className="my-1.5 w-1.5 shrink-0 rounded-r-[2px] border-y border-r border-[#0b3832]/15 bg-gradient-to-r from-[#e2eeea] via-[#f8fcfa] to-[#d2e4de] sm:w-2"
+              className="my-1.5 w-1.5 shrink-0 rounded-r-[2px] border-y border-r border-[#09314d]/15 bg-gradient-to-r from-[#e0eef5] via-[#f6fbfe] to-[#cfe2ec] sm:w-2"
             />
           </motion.button>
         ) : (
@@ -94,9 +94,9 @@ export function FlatLayBook({
             animate={pageMotion.animate}
             exit={pageMotion.exit}
             transition={pageMotion.transition}
-            className="book-spread-shadow group relative w-full max-w-[540px] cursor-pointer overflow-hidden rounded-[3px] border border-[#0b3832]/12 bg-[var(--sea-paper)] p-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)] sm:p-4"
+            className="book-spread-shadow group relative w-full max-w-[540px] cursor-pointer overflow-hidden rounded-[3px] border border-[#09314d]/12 bg-[var(--sea-paper)] p-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sea-emerald)] sm:p-4"
           >
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1px] bg-[#e6f3ef]">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[1px] bg-[#e4f1f8]">
               <Image
                 src={spreadImage}
                 alt={spreadTitle}

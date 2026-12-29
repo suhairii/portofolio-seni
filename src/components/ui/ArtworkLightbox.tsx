@@ -84,7 +84,7 @@ export function ArtworkLightbox({
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
           transition={{ duration: 0.25, ease: EASE_OCEAN }}
-          className="fixed inset-0 z-50 flex flex-col bg-[#edf7f4]/96 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col bg-[#eaf4fa]/96 backdrop-blur-md"
           onClick={onClose}
         >
           {/* Top toolbar */}

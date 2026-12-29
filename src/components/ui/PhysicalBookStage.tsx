@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
+import { memo, useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -126,13 +126,10 @@ export const COVER_SWING_EASE: [number, number, number, number] = [
 ];
 
 /**
- * Embossed Sea-Emerald Linen Hardcover Volume:
- * - Top: Section Title ("TRADITIONAL ARTS")
- * - Directly Beneath: Sub-Group Title ("Colored Pencil")
- * - Center: Customizable matted archival preview artwork frame
- * - Bottom: Page count & optional tactile cue
+ * Embossed Ocean-Blue Linen Hardcover Volume (with subtle sea-green coastal sheen):
+ * - Memoized + zero mix-blend-multiply on hover-scaled covers for locked 60fps hover.
  */
-export function EmbossedBookCover({
+export const EmbossedBookCover = memo(function EmbossedBookCover({
   sectionTitle,
   chapterTitle,
   coverImage,
@@ -156,10 +153,10 @@ export function EmbossedBookCover({
 
   if (variant === "mini") {
     return (
-      <div className="relative flex h-full w-full overflow-hidden rounded-[5px] bg-gradient-to-br from-[#14554c] via-[#114840] to-[#0a302a] text-[#f6f1e7] shadow-[0_12px_24px_-10px_rgba(4,22,19,0.52)]">
+      <div className="transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[5px] bg-gradient-to-br from-[#134e73] via-[#0e3e5e] to-[#08263d] text-[#f4f8fb] shadow-[0_12px_24px_-10px_rgba(4,18,32,0.54)]">
         <div
           aria-hidden="true"
-          className="w-2 shrink-0 border-r border-white/12 bg-gradient-to-r from-[#07231e] via-[#0d3a33] to-[#135249]"
+          className="w-2 shrink-0 border-r border-white/12 bg-gradient-to-r from-[#061c2e] via-[#0b2f49] to-[#12496b]"
         />
 
         <div className="relative flex flex-1 flex-col items-center justify-between gap-1 px-2 py-2.5 text-center">
@@ -173,7 +170,7 @@ export function EmbossedBookCover({
             className="pointer-events-none absolute right-2.5 top-0 h-2.5 w-1.5 rounded-b-[1px] bg-[#e48a3b]"
           />
 
-          <p className="relative z-10 line-clamp-2 pt-0.5 font-display text-[11px] font-medium leading-tight text-[#f8f4ec] sm:text-xs">
+          <p className="relative z-10 line-clamp-2 pt-0.5 font-display text-[11px] font-medium leading-tight text-[#f6fafd] sm:text-xs">
             {chapterTitle}
           </p>
 
@@ -191,22 +188,22 @@ export function EmbossedBookCover({
                   fill
                   sizes="90px"
                   unoptimized={isExternalUnoptimizedUrl(coverImage)}
-                  className="pointer-events-none select-none object-contain mix-blend-multiply"
+                  className="pointer-events-none select-none object-contain"
                 />
               </div>
             ) : (
-              <Sparkle size={14} weight="light" className="text-[#136d5f]/50" />
+              <Sparkle size={14} weight="light" className="text-[#0e6e85]/50" />
             )}
           </div>
 
-          <span className="relative z-10 font-mono text-[8px] uppercase tracking-[0.16em] text-[#a7d4c8]">
+          <span className="relative z-10 font-mono text-[8px] uppercase tracking-[0.16em] text-[#a6d6e8]">
             {pageCount} {pageCount === 1 ? "PG" : "PGS"}
           </span>
         </div>
 
         <div
           aria-hidden="true"
-          className="book-stack-right w-1 shrink-0 border-l border-[#07231e]/35"
+          className="book-stack-right w-1 shrink-0 border-l border-[#061c2e]/35"
         />
       </div>
     );
@@ -215,11 +212,11 @@ export function EmbossedBookCover({
   const isShelf = variant === "shelf";
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#14554c] via-[#114840] to-[#0a302a] text-[#f6f1e7] shadow-[0_28px_58px_-18px_rgba(4,22,19,0.56)]">
+    <div className="transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#134e73] via-[#0e3e5e] to-[#08263d] text-[#f4f8fb] shadow-[0_24px_48px_-18px_rgba(4,18,32,0.56)]">
       {/* Sewn linen cloth spine ridge along the left binding */}
       <div
         aria-hidden="true"
-        className={`shrink-0 border-r border-white/12 bg-gradient-to-r from-[#07231e] via-[#0d3a33] to-[#135249] ${
+        className={`shrink-0 border-r border-white/12 bg-gradient-to-r from-[#061c2e] via-[#0b2f49] to-[#12496b] ${
           isShelf ? "w-3.5 sm:w-4.5" : "w-4 sm:w-6"
         }`}
       />
@@ -243,7 +240,7 @@ export function EmbossedBookCover({
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute rounded-[1px] border border-[#f6f1e7]/10 ${
+          className={`pointer-events-none absolute rounded-[1px] border border-[#f4f8fb]/10 ${
             isShelf ? "inset-3.5 sm:inset-4.5" : "inset-5 sm:inset-7"
           }`}
         />
@@ -259,11 +256,11 @@ export function EmbossedBookCover({
 
         {/* Top: Section Title -> Directly Beneath: Sub-Group Title */}
         <div className="relative z-10 w-full shrink-0 px-2 pt-1">
-          <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#b9dfd5] sm:text-[10px]">
+          <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#b4e0f0] sm:text-[10px]">
             {sectionTitle || "Exhibition Folio"}
           </span>
           <p
-            className={`mt-1.5 font-display font-medium tracking-tight text-[#f8f4ec] ${
+            className={`mt-1.5 font-display font-medium tracking-tight text-[#f6fafd] ${
               isShelf
                 ? "typo-book-cover-shelf"
                 : compact
@@ -283,7 +280,7 @@ export function EmbossedBookCover({
           }`}
         >
           <div
-            className={`book-paper-surface isolate relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#f2aa5c]/48 bg-[#f9f7f2] shadow-[0_10px_24px_-8px_rgba(4,18,15,0.55)] ${
+            className={`book-paper-surface isolate relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#f2aa5c]/48 bg-[#f9f7f2] shadow-[0_10px_24px_-8px_rgba(4,16,28,0.52)] ${
               isShelf
                 ? "max-h-[210px] max-w-[196px] p-2.5"
                 : compact
@@ -309,11 +306,11 @@ export function EmbossedBookCover({
                       : "(max-width: 640px) 72vw, 280px"
                   }
                   unoptimized={isExternalUnoptimizedUrl(coverImage)}
-                  className="pointer-events-none select-none object-contain mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  className="pointer-events-none select-none object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03] will-change-transform"
                 />
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center gap-1.5 text-[#136d5f]/55">
+              <div className="flex flex-col items-center justify-center gap-1.5 text-[#0e6e85]/55">
                 <BookOpen size={24} weight="light" />
                 <span className="font-mono text-[9px] uppercase tracking-widest">
                   Folio
@@ -329,11 +326,11 @@ export function EmbossedBookCover({
             !isShelf && !compact ? "min-h-[54px]" : ""
           }`}
         >
-          <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#a7d4c8] sm:text-[10px]">
+          <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#a6d6e8] sm:text-[10px]">
             {pageCount} {pageCount === 1 ? "PAGE" : "PAGES"}
           </span>
           {hintText && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f2aa5c]/45 bg-[#0a2b26]/70 px-3.5 py-1 text-[11px] font-medium tracking-wide text-[#f8f4ec] transition-colors group-hover:border-[#f2aa5c] group-hover:bg-[#136d5f]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f2aa5c]/45 bg-[#072136]/75 px-3.5 py-1 text-[11px] font-medium tracking-wide text-[#f6fafd] transition-colors group-hover:border-[#f2aa5c] group-hover:bg-[#0e6e85]">
               <BookOpen size={13} weight="light" />
               <span>{hintText}</span>
             </span>
@@ -344,13 +341,13 @@ export function EmbossedBookCover({
       {/* Layered cream page-block edge */}
       <div
         aria-hidden="true"
-        className={`book-stack-right shrink-0 border-l border-[#07231e]/35 ${
+        className={`book-stack-right shrink-0 border-l border-[#061c2e]/35 ${
           isShelf ? "w-1.5 sm:w-2" : "w-2 sm:w-2.5"
         }`}
       />
     </div>
   );
-}
+});
 
 /**
  * Pure blank archival cotton facing page (zero text or clutter).
@@ -472,7 +469,7 @@ export function FlexiblePaperLeaf({
             style={{
               opacity: frontCrestOpacity,
               background:
-                "linear-gradient(90deg, rgba(10,32,28,0.28) 0%, rgba(10,32,28,0.06) 65%, rgba(255,253,246,0.16) 100%)",
+                "linear-gradient(90deg, rgba(10,30,48,0.28) 0%, rgba(10,30,48,0.06) 65%, rgba(255,253,246,0.16) 100%)",
             }}
             className="pointer-events-none absolute inset-0 z-30"
           />
@@ -494,7 +491,7 @@ export function FlexiblePaperLeaf({
             style={{
               opacity: backCrestOpacity,
               background:
-                "linear-gradient(270deg, rgba(10,32,28,0.28) 0%, rgba(10,32,28,0.06) 65%, rgba(255,253,246,0.16) 100%)",
+                "linear-gradient(270deg, rgba(10,30,48,0.28) 0%, rgba(10,30,48,0.06) 65%, rgba(255,253,246,0.16) 100%)",
             }}
             className="pointer-events-none absolute inset-0 z-30"
           />
@@ -525,7 +522,7 @@ export function FlexiblePaperLeaf({
               style={{
                 opacity: frontCrestOpacity,
                 background:
-                  "linear-gradient(90deg, rgba(255,253,246,0.20) 0%, rgba(10,32,28,0.22) 82%, rgba(255,253,246,0.18) 100%)",
+                  "linear-gradient(90deg, rgba(255,253,246,0.20) 0%, rgba(10,30,48,0.22) 82%, rgba(255,253,246,0.18) 100%)",
               }}
               className="pointer-events-none absolute inset-0 z-30"
             />
@@ -545,7 +542,7 @@ export function FlexiblePaperLeaf({
               style={{
                 opacity: backCrestOpacity,
                 background:
-                  "linear-gradient(270deg, rgba(255,253,246,0.20) 0%, rgba(10,32,28,0.22) 82%, rgba(255,253,246,0.18) 100%)",
+                  "linear-gradient(270deg, rgba(255,253,246,0.20) 0%, rgba(10,30,48,0.22) 82%, rgba(255,253,246,0.18) 100%)",
               }}
               className="pointer-events-none absolute inset-0 z-30"
             />
@@ -579,7 +576,7 @@ export function FlexiblePaperLeaf({
           style={{
             opacity: frontCrestOpacity,
             background:
-              "linear-gradient(90deg, rgba(10,32,28,0.32) 0%, rgba(10,32,28,0.08) 70%, rgba(255,253,246,0.16) 100%)",
+              "linear-gradient(90deg, rgba(10,30,48,0.32) 0%, rgba(10,30,48,0.08) 70%, rgba(255,253,246,0.16) 100%)",
           }}
           className="pointer-events-none absolute inset-0 z-30"
         />
@@ -599,7 +596,7 @@ export function FlexiblePaperLeaf({
           style={{
             opacity: backCrestOpacity,
             background:
-              "linear-gradient(270deg, rgba(10,32,28,0.32) 0%, rgba(10,32,28,0.08) 70%, rgba(255,253,246,0.16) 100%)",
+              "linear-gradient(270deg, rgba(10,30,48,0.32) 0%, rgba(10,30,48,0.08) 70%, rgba(255,253,246,0.16) 100%)",
           }}
           className="pointer-events-none absolute inset-0 z-30"
         />
@@ -630,7 +627,7 @@ export function FlexiblePaperLeaf({
             style={{
               opacity: frontCrestOpacity,
               background:
-                "linear-gradient(90deg, rgba(255,253,246,0.26) 0%, rgba(255,253,246,0.16) 45%, rgba(10,32,28,0.14) 100%)",
+                "linear-gradient(90deg, rgba(255,253,246,0.26) 0%, rgba(255,253,246,0.16) 45%, rgba(10,30,48,0.14) 100%)",
             }}
             className="pointer-events-none absolute inset-0 z-30"
           />
@@ -652,7 +649,7 @@ export function FlexiblePaperLeaf({
             style={{
               opacity: backCrestOpacity,
               background:
-                "linear-gradient(270deg, rgba(255,253,246,0.24) 0%, rgba(255,253,246,0.14) 45%, rgba(10,32,28,0.14) 100%)",
+                "linear-gradient(270deg, rgba(255,253,246,0.24) 0%, rgba(255,253,246,0.14) 45%, rgba(10,30,48,0.14) 100%)",
             }}
             className="pointer-events-none absolute inset-0 z-30"
           />
@@ -683,7 +680,7 @@ export function FlexiblePaperLeaf({
               style={{
                 opacity: frontCrestOpacity,
                 background:
-                  "linear-gradient(90deg, rgba(10,32,28,0.14) 0%, rgba(10,32,28,0.22) 78%, rgba(255,253,246,0.20) 100%)",
+                  "linear-gradient(90deg, rgba(10,30,48,0.14) 0%, rgba(10,30,48,0.22) 78%, rgba(255,253,246,0.20) 100%)",
               }}
               className="pointer-events-none absolute inset-0 z-30"
             />
@@ -705,7 +702,7 @@ export function FlexiblePaperLeaf({
               style={{
                 opacity: backCrestOpacity,
                 background:
-                  "linear-gradient(270deg, rgba(10,32,28,0.14) 0%, rgba(10,32,28,0.22) 78%, rgba(255,253,246,0.20) 100%)",
+                  "linear-gradient(270deg, rgba(10,30,48,0.14) 0%, rgba(10,30,48,0.22) 78%, rgba(255,253,246,0.20) 100%)",
               }}
               className="pointer-events-none absolute inset-0 z-30"
             />
@@ -808,7 +805,7 @@ function PrintedPaperPage({
           disabled={!interactive}
           onClick={() => interactive && onInspect(art)}
           aria-label={`Inspect ${art.title} in full Lightbox`}
-          className="group relative flex h-full w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
+          className="group relative flex h-full w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0e6e85]"
         >
           <div
             className={`relative ${
@@ -844,7 +841,7 @@ function PrintedPaperPage({
               type="button"
               data-book-control="true"
               onClick={() => onInspect(art)}
-              className={`block max-w-full cursor-pointer truncate text-left font-display font-medium text-[#15312c] transition-colors hover:text-[#136d5f] ${
+              className={`block max-w-full cursor-pointer truncate text-left font-display font-medium text-[#15312c] transition-colors hover:text-[#0e6e85] ${
                 compact ? "text-base sm:text-lg" : "typo-art-title"
               }`}
             >
@@ -1748,7 +1745,7 @@ export function PhysicalBookStage({
             className="relative h-full w-full will-change-transform"
           >
             {/* Static Right Half (Matches exact open right board + page!) */}
-            <div className="absolute inset-y-0 left-1/2 w-1/2 rounded-r-[7px] bg-gradient-to-br from-[#14554c] via-[#176157] to-[#0e3e37] py-2 pr-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:py-3.5 sm:pr-3.5">
+            <div className="absolute inset-y-0 left-1/2 w-1/2 rounded-r-[7px] bg-gradient-to-br from-[#134e73] via-[#14557a] to-[#0a2e48] py-2 pr-2 shadow-[0_32px_68px_-22px_rgba(4,18,32,0.52)] sm:py-3.5 sm:pr-3.5">
               {/* Top-right silk bookmark ribbon gently appearing as cover opens */}
               <motion.span
                 aria-hidden="true"
@@ -1756,7 +1753,7 @@ export function PhysicalBookStage({
                 className="pointer-events-none absolute -top-0.5 right-9 z-40 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"
               />
               <div className="flex h-full w-full items-stretch">
-                <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-r-[2px] border-y border-r border-[#082e29]/18">
+                <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-r-[2px] border-y border-r border-[#08263a]/18">
                   {currentPair.second ? (
                     <PrintedPaperPage
                       art={currentPair.second}
@@ -1775,14 +1772,14 @@ export function PhysicalBookStage({
                     style={{
                       opacity: desktopRightShadow,
                       background:
-                        "linear-gradient(90deg, rgba(10,32,28,0.56) 0%, rgba(10,32,28,0.22) 58%, transparent 100%)",
+                        "linear-gradient(90deg, rgba(10,30,48,0.56) 0%, rgba(10,30,48,0.22) 58%, transparent 100%)",
                     }}
                     className="pointer-events-none absolute inset-0 z-20"
                   />
                 </div>
                 <div
                   aria-hidden="true"
-                  className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#082e29]/20 sm:block"
+                  className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#08263a]/20 sm:block"
                 />
               </div>
             </div>
@@ -1803,14 +1800,14 @@ export function PhysicalBookStage({
                   WebkitBackfaceVisibility: "hidden",
                   transform: "translateZ(2px)",
                 }}
-                className="isolate absolute inset-0 rounded-l-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] py-2 pl-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.48)] sm:py-3.5 sm:pl-3.5"
+                className="isolate absolute inset-0 rounded-l-[7px] bg-gradient-to-br from-[#104464] via-[#14557a] to-[#0a2e48] py-2 pl-2 shadow-[0_32px_68px_-22px_rgba(4,18,32,0.48)] sm:py-3.5 sm:pl-3.5"
               >
                 <div className="flex h-full w-full items-stretch">
                   <div
                     aria-hidden="true"
-                    className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
+                    className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#08263a]/20 sm:block"
                   />
-                  <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-l-[2px] border-y border-l border-[#082e29]/18">
+                  <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-l-[2px] border-y border-l border-[#08263a]/18">
                     <PrintedPaperPage
                       art={currentPair.first}
                       pageNumber={currentPair.start + 1}
@@ -1847,8 +1844,8 @@ export function PhysicalBookStage({
           </motion.div>
         ) : (
           /* MOBILE PIXEL-EXACT CONTINUOUS GPU COVER SWING */
-          <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)]">
-            <div className="book-paper-surface isolate relative h-full w-full overflow-hidden rounded-[2px] border border-[#082e29]/18">
+          <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#104464] via-[#14557a] to-[#0a2e48] p-2 shadow-[0_32px_68px_-22px_rgba(4,18,32,0.52)]">
+            <div className="book-paper-surface isolate relative h-full w-full overflow-hidden rounded-[2px] border border-[#08263a]/18">
               {renderMobilePage(
                 isClosing ? committedPage : currentPage,
                 false,
@@ -1857,7 +1854,7 @@ export function PhysicalBookStage({
               <motion.div
                 aria-hidden="true"
                 style={{ opacity: mobileUnderShadow }}
-                className="pointer-events-none absolute inset-0 z-20 bg-[#0b2723]"
+                className="pointer-events-none absolute inset-0 z-20 bg-[#072036]"
               />
             </div>
 
@@ -1894,7 +1891,7 @@ export function PhysicalBookStage({
                   WebkitBackfaceVisibility: "hidden",
                   transform: "rotateY(180deg) translateZ(2px)",
                 }}
-                className="isolate absolute inset-0 rounded-[6px] bg-[#0f413a]"
+                className="isolate absolute inset-0 rounded-[6px] bg-[#0d3b5c]"
               />
             </motion.div>
           </div>
@@ -1913,7 +1910,7 @@ export function PhysicalBookStage({
       }`}
     >
       <BookBubbleBurst bursts={bubbleBursts} onDone={removeBubbleBurst} />
-      <div className="relative h-full w-full rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
+      <div className="relative h-full w-full rounded-[7px] bg-gradient-to-br from-[#104464] via-[#14557a] to-[#0a2e48] p-2 shadow-[0_32px_68px_-22px_rgba(4,18,32,0.52)] sm:p-3.5">
         <BookOpenCornerAccents />
         <span
           aria-hidden="true"
@@ -1927,7 +1924,7 @@ export function PhysicalBookStage({
               data-book-control="true"
               onClick={() => onTurnPage(currentPage - 1, -1)}
               aria-label={`Turn to previous page in ${displayedChapter.chapterTitle}`}
-              className="hidden lg:inline-flex absolute -left-5 top-1/2 z-40 h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#082e29]/18 bg-[#f9f7f2]/95 text-[#082e29] shadow-lg backdrop-blur-xs transition-all hover:scale-105 hover:border-[#136d5f] hover:text-[#136d5f] active:scale-95"
+              className="hidden lg:inline-flex absolute -left-5 top-1/2 z-40 h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#08263a]/18 bg-[#f9f7f2]/95 text-[#08263a] shadow-lg backdrop-blur-xs transition-all hover:scale-105 hover:border-[#0e6e85] hover:text-[#0e6e85] active:scale-95"
             >
               <CaretLeft size={18} weight="bold" />
             </button>
@@ -1936,7 +1933,7 @@ export function PhysicalBookStage({
               data-book-control="true"
               onClick={() => onTurnPage(currentPage + 1, 1)}
               aria-label={`Turn to next page in ${displayedChapter.chapterTitle}`}
-              className="hidden lg:inline-flex absolute -right-5 top-1/2 z-40 h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#082e29]/18 bg-[#f9f7f2]/95 text-[#082e29] shadow-lg backdrop-blur-xs transition-all hover:scale-105 hover:border-[#136d5f] hover:text-[#136d5f] active:scale-95"
+              className="hidden lg:inline-flex absolute -right-5 top-1/2 z-40 h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#08263a]/18 bg-[#f9f7f2]/95 text-[#08263a] shadow-lg backdrop-blur-xs transition-all hover:scale-105 hover:border-[#0e6e85] hover:text-[#0e6e85] active:scale-95"
             >
               <CaretRight size={18} weight="bold" />
             </button>
@@ -1946,7 +1943,7 @@ export function PhysicalBookStage({
         <div className="relative flex h-full w-full items-stretch rounded-[3px] shadow-inner">
           <div
             aria-hidden="true"
-            className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
+            className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#08263a]/20 sm:block"
           />
 
           <div
@@ -1955,7 +1952,7 @@ export function PhysicalBookStage({
             onPointerMove={handlePointerMove}
             onPointerUp={finishPointerDrag}
             onPointerCancel={finishPointerDrag}
-            className={`book-paper-surface isolate relative h-full flex-1 touch-pan-y rounded-[2px] border border-[#082e29]/18 bg-[#f9f7f2] ${
+            className={`book-paper-surface isolate relative h-full flex-1 touch-pan-y rounded-[2px] border border-[#08263a]/18 bg-[#f9f7f2] ${
               isSheetSlide || !isDesktop
                 ? "overflow-hidden"
                 : "overflow-hidden md:overflow-visible"
@@ -1967,7 +1964,7 @@ export function PhysicalBookStage({
             {isDesktop && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#0e2d27]/20"
+                className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#0c2a40]/20"
               />
             )}
 
@@ -1984,7 +1981,7 @@ export function PhysicalBookStage({
                   className="block h-full w-full origin-bottom-right transition-transform duration-300 ease-out group-hover:scale-125"
                   style={{
                     background:
-                      "linear-gradient(315deg, rgba(20,58,52,0.24) 0%, rgba(235,230,218,0.94) 34%, rgba(255,255,255,0.96) 48%, transparent 50%)",
+                      "linear-gradient(315deg, rgba(16,46,68,0.24) 0%, rgba(235,230,218,0.94) 34%, rgba(255,255,255,0.96) 48%, transparent 50%)",
                   }}
                 />
               </button>
@@ -2015,7 +2012,7 @@ export function PhysicalBookStage({
                       <motion.div
                         aria-hidden="true"
                         style={{ opacity: sheetUnderlayShadow }}
-                        className="pointer-events-none absolute inset-0 z-20 bg-[#0b2723]"
+                        className="pointer-events-none absolute inset-0 z-20 bg-[#072036]"
                       />
                     </div>
                   ) : isDesktop && activeFrom && activeTo ? (
@@ -2037,7 +2034,7 @@ export function PhysicalBookStage({
                           style={{
                             opacity: leftUnderlayShadowOpacity,
                             background:
-                              "linear-gradient(270deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 52%, rgba(10,32,28,0.03) 100%)",
+                              "linear-gradient(270deg, rgba(10,30,48,0.50) 0%, rgba(10,30,48,0.16) 52%, rgba(10,30,48,0.03) 100%)",
                           }}
                           className="pointer-events-none absolute inset-0 z-20"
                         />
@@ -2065,7 +2062,7 @@ export function PhysicalBookStage({
                           style={{
                             opacity: rightUnderlayShadowOpacity,
                             background:
-                              "linear-gradient(90deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 52%, rgba(10,32,28,0.03) 100%)",
+                              "linear-gradient(90deg, rgba(10,30,48,0.50) 0%, rgba(10,30,48,0.16) 52%, rgba(10,30,48,0.03) 100%)",
                           }}
                           className="pointer-events-none absolute inset-0 z-20"
                         />
@@ -2083,7 +2080,7 @@ export function PhysicalBookStage({
                         style={{
                           opacity: mobileUnderlayShadowOpacity,
                           background:
-                            "linear-gradient(90deg, rgba(10,32,28,0.48) 0%, rgba(10,32,28,0.15) 56%, transparent 100%)",
+                            "linear-gradient(90deg, rgba(10,30,48,0.48) 0%, rgba(10,30,48,0.15) 56%, transparent 100%)",
                         }}
                         className="pointer-events-none absolute inset-0 z-20"
                       />
@@ -2198,7 +2195,7 @@ export function PhysicalBookStage({
 
           <div
             aria-hidden="true"
-            className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#082e29]/20 sm:block"
+            className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#08263a]/20 sm:block"
           />
         </div>
       </div>

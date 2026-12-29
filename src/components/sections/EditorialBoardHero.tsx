@@ -223,7 +223,7 @@ export function EditorialBoardHero({
 
         {/* HERO MODE 1: MINIMAL */}
         {layoutMode === "minimal" ? null : !poster ? (
-          <div className="rounded-sm border border-[var(--sea-line)] bg-[#f4fbf8]/70 px-6 py-16 text-center backdrop-blur-sm">
+          <div className="rounded-sm border border-[var(--sea-line)] bg-[#f2f9fd]/70 px-6 py-16 text-center backdrop-blur-sm">
             <p className="font-display text-2xl font-medium text-[var(--sea-ink)]">
               Gallery awaits its first work
             </p>
@@ -232,7 +232,7 @@ export function EditorialBoardHero({
             </p>
             <Link
               href="/studio"
-              className="mt-5 inline-flex items-center rounded-sm bg-[#0f5c51] px-4 py-2 text-xs font-medium text-[#eff8f5] transition-colors hover:bg-[#0c4a41]"
+              className="mt-5 inline-flex items-center rounded-sm bg-[#0d567a] px-4 py-2 text-xs font-medium text-[#eef7fc] transition-colors hover:bg-[#0b4564]"
             >
               Open Studio
             </Link>
@@ -290,7 +290,7 @@ export function EditorialBoardHero({
                     >
                       <ArrowsClockwise size={14} weight="light" />
                       <span>Turn Page</span>
-                      <SumiBrushUnderline color="#136d5f" />
+                      <SumiBrushUnderline color="#0e6e85" />
                     </button>
                   )}
                 </div>
@@ -439,8 +439,8 @@ export function EditorialBoardHero({
                       aria-label={`View ${item.title}`}
                       className={`h-1.5 rounded-full transition-all duration-300 ${
                         idx === safeSlideIdx
-                          ? "w-8 bg-[#136d5f]"
-                          : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                          ? "w-8 bg-[#0e6e85]"
+                          : "w-2 bg-[#08263a]/22 hover:bg-[#08263a]/45"
                       }`}
                     />
                   ))}
@@ -455,7 +455,7 @@ export function EditorialBoardHero({
                     type="button"
                     onClick={() => stepSlide(safeSlideIdx - 1)}
                     aria-label="Previous featured artwork"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] transition-all hover:border-[#136d5f] active:scale-95"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#08263a]/18 bg-[#f2f9fd]/75 text-[#08263a] transition-all hover:border-[#0e6e85] active:scale-95"
                   >
                     <CaretLeft size={16} weight="light" />
                   </button>
@@ -463,7 +463,7 @@ export function EditorialBoardHero({
                     type="button"
                     onClick={() => stepSlide(safeSlideIdx + 1)}
                     aria-label="Next featured artwork"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] transition-all hover:border-[#136d5f] active:scale-95"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#08263a]/18 bg-[#f2f9fd]/75 text-[#08263a] transition-all hover:border-[#0e6e85] active:scale-95"
                   >
                     <CaretRight size={16} weight="light" />
                   </button>

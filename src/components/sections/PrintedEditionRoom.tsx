@@ -68,9 +68,9 @@ export function PrintedEditionRoom({
     setSpreadIndex((prev) => (prev + 1) % safeSpreads.length);
   };
 
-  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[#062420]";
-  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[#113f39]";
-  const borderClass = isDeep ? "border-[#eff8f5]/20" : "border-[#062420]/18";
+  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[#061f33]";
+  const mutedColor = isDeep ? "text-[#bddced]" : "text-[#0e3754]";
+  const borderClass = isDeep ? "border-[#eef7fc]/20" : "border-[#061f33]/18";
 
   return (
     <section
@@ -156,7 +156,7 @@ export function PrintedEditionRoom({
                     <ArrowsClockwise size={14} weight="light" />
                     <span>Turn Page</span>
                     <SumiBrushUnderline
-                      color={isDeep ? "#a8e6d8" : "#0c4f45"}
+                      color={isDeep ? "#96e0ec" : "#0b4568"}
                     />
                   </button>
                 )}
