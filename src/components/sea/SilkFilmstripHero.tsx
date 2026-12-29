@@ -401,36 +401,36 @@ export function SilkFilmstripHero({
               <stop offset="100%" stopColor="#1f7b96" stopOpacity="0.28" />
             </linearGradient>
 
-            {/* Primary luminous glassy Ocean Blue body with subtle turquoise sea-green glint */}
+            {/* Primary luminous glassy pure Ocean Blue body */}
             <linearGradient id="v26-liquid-body" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.74" />
-              <stop offset="28%" stopColor="#bee9fa" stopOpacity="0.64" />
-              <stop offset="60%" stopColor="#4eaed4" stopOpacity="0.54" />
-              <stop offset="84%" stopColor="#359aa8" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#daf5ff" stopOpacity="0.64" />
+              <stop offset="28%" stopColor="#c4ecfc" stopOpacity="0.64" />
+              <stop offset="60%" stopColor="#4aaad8" stopOpacity="0.54" />
+              <stop offset="84%" stopColor="#2c8bc2" stopOpacity="0.46" />
+              <stop offset="100%" stopColor="#dcf4ff" stopOpacity="0.64" />
             </linearGradient>
 
-            {/* Secondary interwoven translucent cerulean-aqua current */}
+            {/* Secondary interwoven translucent cerulean current */}
             <linearGradient id="v26-liquid-mid" x1="0%" y1="10%" x2="100%" y2="90%">
-              <stop offset="0%" stopColor="#def6ff" stopOpacity="0.58" />
-              <stop offset="46%" stopColor="#3898c2" stopOpacity="0.48" />
-              <stop offset="100%" stopColor="#6ecbd4" stopOpacity="0.52" />
+              <stop offset="0%" stopColor="#e0f6ff" stopOpacity="0.58" />
+              <stop offset="46%" stopColor="#3594c8" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#72c6ec" stopOpacity="0.52" />
             </linearGradient>
 
             {/* Luminous sunlit crest sheen */}
             <linearGradient id="v26-liquid-crest" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.12" />
               <stop offset="34%" stopColor="#ffffff" stopOpacity="0.94" />
-              <stop offset="72%" stopColor="#cceffa" stopOpacity="0.66" />
+              <stop offset="72%" stopColor="#d0effd" stopOpacity="0.66" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0.1" />
             </linearGradient>
 
             {/* Delicate gossamer translucent veil for the lower-edge S-curve & outer wraps */}
             <linearGradient id="v27-lower-veil" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ecf9ff" stopOpacity="0.06" />
-              <stop offset="24%" stopColor="#bce8fa" stopOpacity="0.54" />
-              <stop offset="56%" stopColor="#46a9cf" stopOpacity="0.46" />
-              <stop offset="82%" stopColor="#4bb6b2" stopOpacity="0.48" />
+              <stop offset="0%" stopColor="#edf9ff" stopOpacity="0.06" />
+              <stop offset="24%" stopColor="#c0eafb" stopOpacity="0.54" />
+              <stop offset="56%" stopColor="#44a6d8" stopOpacity="0.46" />
+              <stop offset="82%" stopColor="#56b2e0" stopOpacity="0.48" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
             </linearGradient>
 
@@ -442,43 +442,43 @@ export function SilkFilmstripHero({
               <stop offset="100%" stopColor="#1c749e" stopOpacity="0" />
             </linearGradient>
 
-            {/* Rising & falling silky layered translucent water plume beside Seg 6-7 */}
+            {/* Rising & falling silky layered pure Ocean Blue water plume beside Seg 6-7 */}
             <linearGradient id="v27-swell-a" x1="12%" y1="0%" x2="72%" y2="100%">
-              <stop offset="0%" stopColor="#b8e8fa" stopOpacity="0.48" />
-              <stop offset="28%" stopColor="#46a7ce" stopOpacity="0.54" />
-              <stop offset="64%" stopColor="#2c8ab3" stopOpacity="0.46" />
-              <stop offset="88%" stopColor="#49b4b4" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#96cbe0" stopOpacity="0" />
+              <stop offset="0%" stopColor="#bce8fc" stopOpacity="0.5" />
+              <stop offset="28%" stopColor="#44a6da" stopOpacity="0.56" />
+              <stop offset="64%" stopColor="#2686be" stopOpacity="0.48" />
+              <stop offset="88%" stopColor="#3b97cc" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#7bc0e6" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id="v27-swell-b" x1="20%" y1="0%" x2="80%" y2="100%">
-              <stop offset="0%" stopColor="#8cd6ee" stopOpacity="0.46" />
-              <stop offset="32%" stopColor="#257da8" stopOpacity="0.56" />
-              <stop offset="70%" stopColor="#1c6790" stopOpacity="0.38" />
-              <stop offset="100%" stopColor="#71b2ce" stopOpacity="0" />
+              <stop offset="0%" stopColor="#92d4f6" stopOpacity="0.48" />
+              <stop offset="32%" stopColor="#237cb4" stopOpacity="0.58" />
+              <stop offset="70%" stopColor="#186394" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#4ba1d0" stopOpacity="0" />
             </linearGradient>
 
-            {/* V29 Coastal Sea-Green Turquoise Crest Diving into Tropical Ocean Blue */}
+            {/* V30 Pure Ocean Blue Climbing Waves Surging Up Onto Segment 7 */}
             <linearGradient id="v28-climb-left" x1="20%" y1="0%" x2="65%" y2="100%">
-              <stop offset="0%" stopColor="#e8fffb" stopOpacity="0.78" />
-              <stop offset="18%" stopColor="#6edcd4" stopOpacity="0.66" />
-              <stop offset="48%" stopColor="#2a9bb8" stopOpacity="0.6" />
-              <stop offset="80%" stopColor="#1f7ca8" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#186896" stopOpacity="0" />
+              <stop offset="0%" stopColor="#edf9ff" stopOpacity="0.8" />
+              <stop offset="18%" stopColor="#7cccf4" stopOpacity="0.68" />
+              <stop offset="48%" stopColor="#2c92cc" stopOpacity="0.62" />
+              <stop offset="80%" stopColor="#1d77b0" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#166498" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id="v28-climb-right" x1="80%" y1="0%" x2="30%" y2="100%">
-              <stop offset="0%" stopColor="#effffd" stopOpacity="0.82" />
-              <stop offset="20%" stopColor="#76e2d8" stopOpacity="0.68" />
-              <stop offset="52%" stopColor="#2692b6" stopOpacity="0.62" />
-              <stop offset="82%" stopColor="#1c74a4" stopOpacity="0.42" />
-              <stop offset="100%" stopColor="#155e8c" stopOpacity="0" />
+              <stop offset="0%" stopColor="#f0faff" stopOpacity="0.84" />
+              <stop offset="20%" stopColor="#84d0f6" stopOpacity="0.7" />
+              <stop offset="52%" stopColor="#268bc6" stopOpacity="0.64" />
+              <stop offset="82%" stopColor="#1a71aa" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#145b8e" stopOpacity="0" />
             </linearGradient>
 
             <linearGradient id="v28-climb-foam" x1="0%" y1="0%" x2="100%" y2="10%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.06" />
               <stop offset="28%" stopColor="#ffffff" stopOpacity="0.92" />
-              <stop offset="68%" stopColor="#bdf5ec" stopOpacity="0.76" />
+              <stop offset="68%" stopColor="#d0effd" stopOpacity="0.76" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
             </linearGradient>
 

@@ -39,16 +39,15 @@ html {
 }
 
 body {
-  /* V29 Authentic Coastal-to-Abyssal Ocean Physics:
-     Sunlit Coastal Sky -> Sea-Green Turquoise Surface Foam -> Tropical Cerulean -> Pelagic Ocean Blue -> Deep Abyssal Marine Navy */
+  /* V30 Pure Sunlit-to-Abyssal Ocean Blue Bathymetry (zero greenish tint on waves/waterline) */
   background: linear-gradient(
     180deg,
-    #edf6fb 0%,
-    #e0f0f7 9.5%,
-    #cde9f0 15.5%,
-    #78cbd4 21.5%,
-    #4ea5cb 34%,
-    #2576a6 54%,
+    #edf6fc 0%,
+    #dfeff9 9.5%,
+    #cae5f6 15.5%,
+    #7bc0e6 21.5%,
+    #4ba1d0 34%,
+    #2374a8 54%,
     #144e7a 73%,
     #0d375c 87%,
     #072038 100%

@@ -188,11 +188,11 @@ export function OceanSurfaceHorizon() {
             <svg viewBox="0 0 1600 360" preserveAspectRatio="none" className="h-full w-full">
               <defs>
                 <linearGradient id="v27OceanFar" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#9ceae0" stopOpacity="0.52" />
-                  <stop offset="28%" stopColor="#4ec2bf" stopOpacity="0.52" />
-                  <stop offset="60%" stopColor="#45a8c6" stopOpacity="0.2" />
-                  <stop offset="78%" stopColor="#4ea5cb" stopOpacity="0" />
-                  <stop offset="100%" stopColor="#4ea5cb" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#a4dcf8" stopOpacity="0.52" />
+                  <stop offset="28%" stopColor="#52b0e0" stopOpacity="0.54" />
+                  <stop offset="60%" stopColor="#459cd0" stopOpacity="0.2" />
+                  <stop offset="78%" stopColor="#4ba1d0" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#4ba1d0" stopOpacity="0" />
                 </linearGradient>
                 <filter id="v27HorizonMist" x="-5%" y="-15%" width="110%" height="130%">
                   <feGaussianBlur stdDeviation="6" />
@@ -224,17 +224,17 @@ export function OceanSurfaceHorizon() {
             <svg viewBox="0 0 1600 360" preserveAspectRatio="none" className="h-full w-full">
               <defs>
                 <linearGradient id="v27OceanMid" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#84e4da" stopOpacity="0.64" />
-                  <stop offset="20%" stopColor="#35b6ba" stopOpacity="0.7" />
-                  <stop offset="48%" stopColor="#1e88b8" stopOpacity="0.48" />
-                  <stop offset="70%" stopColor="#3e95c2" stopOpacity="0.14" />
-                  <stop offset="82%" stopColor="#4ea5cb" stopOpacity="0" />
-                  <stop offset="100%" stopColor="#4ea5cb" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#8ed3f6" stopOpacity="0.64" />
+                  <stop offset="20%" stopColor="#389cd4" stopOpacity="0.72" />
+                  <stop offset="48%" stopColor="#1d7cb4" stopOpacity="0.5" />
+                  <stop offset="70%" stopColor="#3b90c4" stopOpacity="0.14" />
+                  <stop offset="82%" stopColor="#4ba1d0" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#4ba1d0" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="v27MidHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                  <stop offset="28%" stopColor="#eefef9" stopOpacity="0.72" />
-                  <stop offset="64%" stopColor="#a4eee4" stopOpacity="0.56" />
+                  <stop offset="28%" stopColor="#eff9ff" stopOpacity="0.72" />
+                  <stop offset="64%" stopColor="#b4e2fa" stopOpacity="0.56" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="v27MidUnder" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -283,37 +283,37 @@ export function OceanSurfaceHorizon() {
           <div className="animate-ocean-glide-c h-full w-full">
             <svg viewBox="0 0 1600 360" preserveAspectRatio="none" className="h-full w-full">
               <defs>
-                {/* Sunlit coastal sea-green turquoise lip -> rich Tropical Ocean Blue body -> 0% fade */}
+                {/* Pure Sunlit Cerulean -> Tropical Ocean Blue body -> 0% fade */}
                 <linearGradient id="v27HeroBody" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#8ee8dc" stopOpacity="0.82" />
-                  <stop offset="15%" stopColor="#3ab7ba" stopOpacity="0.84" />
-                  <stop offset="36%" stopColor="#1b80b2" stopOpacity="0.78" />
-                  <stop offset="58%" stopColor="#1b6da0" stopOpacity="0.36" />
-                  <stop offset="76%" stopColor="#4ea5cb" stopOpacity="0" />
-                  <stop offset="100%" stopColor="#4ea5cb" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#9ad8f8" stopOpacity="0.82" />
+                  <stop offset="15%" stopColor="#3ca2dc" stopOpacity="0.84" />
+                  <stop offset="36%" stopColor="#1c7cb6" stopOpacity="0.78" />
+                  <stop offset="58%" stopColor="#1b6da2" stopOpacity="0.36" />
+                  <stop offset="76%" stopColor="#4ba1d0" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#4ba1d0" stopOpacity="0" />
                 </linearGradient>
 
                 {/* Shaded deep marine-blue underside curvature */}
                 <linearGradient id="v27BellyShade" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#0d4e7a" stopOpacity="0.48" />
-                  <stop offset="52%" stopColor="#146292" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#146292" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#0d4b7a" stopOpacity="0.48" />
+                  <stop offset="52%" stopColor="#146094" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#146094" stopOpacity="0" />
                 </linearGradient>
 
-                {/* Feathered coastal lacy sea-foam (crisp white + sunlit sea-green aqua tint) */}
+                {/* Crisp ice-white & sky-blue ocean foam lace */}
                 <linearGradient id="v27FoamLace" x1="0%" y1="0%" x2="100%" y2="12%">
                   <stop offset="0%" stopColor="#ffffff" stopOpacity="0.08" />
                   <stop offset="28%" stopColor="#ffffff" stopOpacity="0.9" />
-                  <stop offset="66%" stopColor="#b8f4eb" stopOpacity="0.68" />
-                  <stop offset="100%" stopColor="#72d8dc" stopOpacity="0.06" />
+                  <stop offset="66%" stopColor="#cdecfc" stopOpacity="0.68" />
+                  <stop offset="100%" stopColor="#82cff2" stopOpacity="0.06" />
                 </linearGradient>
 
-                {/* Internal silky sea-green-to-ocean-blue water streams */}
+                {/* Internal silky pure Ocean Blue water streams */}
                 <linearGradient id="v27SilkStream" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#e8fcf9" stopOpacity="0" />
-                  <stop offset="32%" stopColor="#d4faf4" stopOpacity="0.6" />
-                  <stop offset="68%" stopColor="#76ded6" stopOpacity="0.44" />
-                  <stop offset="100%" stopColor="#e6f9ff" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#ecf8ff" stopOpacity="0" />
+                  <stop offset="32%" stopColor="#dcf3ff" stopOpacity="0.6" />
+                  <stop offset="68%" stopColor="#8cd2f4" stopOpacity="0.44" />
+                  <stop offset="100%" stopColor="#e6f7ff" stopOpacity="0" />
                 </linearGradient>
 
                 <filter id="v27FoamGlow" x="-8%" y="-20%" width="116%" height="140%">
@@ -434,11 +434,11 @@ export function OceanSurfaceHorizon() {
             <svg viewBox="0 0 1600 360" preserveAspectRatio="none" className="h-full w-full">
               <defs>
                 <linearGradient id="v27OceanFront" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#a6eee6" stopOpacity="0.34" />
-                  <stop offset="16%" stopColor="#268eb8" stopOpacity="0.62" />
-                  <stop offset="46%" stopColor="#358cba" stopOpacity="0.3" />
-                  <stop offset="70%" stopColor="#4ea5cb" stopOpacity="0" />
-                  <stop offset="100%" stopColor="#4ea5cb" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#b8e6fc" stopOpacity="0.34" />
+                  <stop offset="16%" stopColor="#278cc2" stopOpacity="0.62" />
+                  <stop offset="46%" stopColor="#358bc0" stopOpacity="0.3" />
+                  <stop offset="70%" stopColor="#4ba1d0" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#4ba1d0" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="v27FrontRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#dcf6ff" stopOpacity="0" />
