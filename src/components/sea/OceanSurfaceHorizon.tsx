@@ -109,10 +109,10 @@ export function OceanSurfaceHorizon() {
 
         {/* Soft diffused golden sunlight shimmer pool on water surface (zero horizontal bar lines) */}
         <div
-          className="animate-sun-breathe absolute top-[20%] right-[5%] h-[62%] w-[260px] rounded-full sm:right-[8%] sm:w-[400px]"
+          className="animate-sun-breathe absolute top-[14%] right-[4%] h-[78%] w-[280px] rounded-full sm:right-[7%] sm:w-[440px]"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 34%, rgba(255, 248, 220, 0.72) 0%, rgba(252, 214, 140, 0.34) 38%, rgba(168, 216, 204, 0) 76%)",
+              "radial-gradient(ellipse 46% 42% at 50% 48%, rgba(255, 248, 220, 0.62) 0%, rgba(252, 214, 140, 0.24) 36%, rgba(168, 216, 204, 0) 68%)",
           }}
         />
 

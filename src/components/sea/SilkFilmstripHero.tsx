@@ -82,19 +82,30 @@ function SilkArtworkCell({
  */
 function selectPosterSilkWorks(items: Artwork[]): Artwork[] {
   if (items.length <= 11) return items;
-  // Evenly sample 11 varied works across the catalog (balanced across Traditional & Digital)
+  // Prioritize richly-toned studies/portraits (non-white-card look) in the upper curves
+  // while still sampling a balanced mix across Traditional & Digital artworks.
+  const ordered = [...items].sort((a, b) => {
+    const score = (art: Artwork) => {
+      const m = `${art.medium} ${art.series} ${art.title}`.toLowerCase();
+      if (m.includes("shirt") || m.includes("infographic")) return 2;
+      if (m.includes("colored pencil") || m.includes("watercolor") || m.includes("graphite")) return 0;
+      return 1;
+    };
+    return score(a) - score(b);
+  });
+
   const picked: Artwork[] = [];
-  const step = (items.length - 1) / 10;
+  const step = (ordered.length - 1) / 10;
   const used = new Set<string>();
   for (let i = 0; i < 11; i++) {
     const idx = Math.round(i * step);
-    const candidate = items[idx];
+    const candidate = ordered[idx];
     if (candidate && !used.has(candidate.id)) {
       picked.push(candidate);
       used.add(candidate.id);
     }
   }
-  for (const item of items) {
+  for (const item of ordered) {
     if (picked.length >= 11) break;
     if (!used.has(item.id)) {
       picked.push(item);
@@ -201,7 +212,7 @@ export function SilkFilmstripHero({
               left: "9%",
               top: "0%",
               width: "39%",
-              height: "16.5%",
+              height: "15.2%",
             }}
           >
             <div
@@ -229,9 +240,9 @@ export function SilkFilmstripHero({
             className="absolute z-10"
             style={{
               left: "30.5%",
-              top: "8.2%",
+              top: "10.6%",
               width: "17.8%",
-              height: "9.4%",
+              height: "8.8%",
             }}
           >
             <div
@@ -267,9 +278,9 @@ export function SilkFilmstripHero({
             className="absolute z-10"
             style={{
               left: "30.5%",
-              top: "14.4%",
+              top: "16.2%",
               width: "29.5%",
-              height: "15.8%",
+              height: "15.2%",
             }}
           >
             <div
