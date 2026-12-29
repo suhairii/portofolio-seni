@@ -169,7 +169,7 @@ function MonographArtPage({
   const isRotated = rotationDeg !== 0;
 
   return (
-    <div className="book-paper-surface relative flex h-full w-full flex-col justify-between px-5 py-6 sm:px-8 sm:py-8 md:pl-11">
+    <div className="book-paper-surface isolate relative flex h-full w-full flex-col justify-between bg-[#f9f7f2] px-5 py-6 sm:px-8 sm:py-8 md:pl-11">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-20 w-11"
@@ -179,8 +179,7 @@ function MonographArtPage({
         }}
       />
 
-      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
-        <span>{art.year}</span>
+      <div className="relative z-10 flex items-center justify-end text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
         <span>PAGE {String(pageIndex + 1).padStart(2, "0")}</span>
       </div>
 
@@ -206,7 +205,7 @@ function MonographArtPage({
               draggable={false}
               sizes="(max-width: 768px) 88vw, 42vw"
               unoptimized={isExternalUnoptimizedUrl(art.image)}
-              className="pointer-events-none select-none object-contain mix-blend-multiply contrast-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.018]"
+              className="pointer-events-none select-none object-contain mix-blend-multiply transition-transform duration-700 ease-out group-hover:scale-[1.018]"
             />
           </div>
           {interactive && (

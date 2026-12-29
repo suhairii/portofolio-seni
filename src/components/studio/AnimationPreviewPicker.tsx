@@ -129,8 +129,7 @@ function MiniRightCottonPage({
             "linear-gradient(90deg, rgba(12,38,34,0.18) 0%, rgba(255,255,255,0.22) 25%, transparent 100%)",
         }}
       />
-      <div className="relative z-10 flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-[#5c7872]">
-        <span>{slide.year}</span>
+      <div className="relative z-10 flex items-center justify-end font-mono text-[8px] tracking-[0.14em] text-[#5c7872]">
         <span>PAGE 0{pageNumber}</span>
       </div>
       <div className="relative my-1.5 flex min-h-0 flex-1 items-center justify-center">
@@ -144,7 +143,7 @@ function MiniRightCottonPage({
               src={slide.image}
               alt={slide.title}
               draggable={false}
-              className="max-h-full max-w-full object-contain mix-blend-multiply contrast-[1.03]"
+              className="max-h-full max-w-full object-contain mix-blend-multiply"
             />
           </div>
         ) : null}

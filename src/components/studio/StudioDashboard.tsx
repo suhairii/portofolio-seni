@@ -1014,6 +1014,7 @@ export function StudioDashboard({
                         chapterTitle={
                           bookPreviewGroup?.title || bookPreviewSection.title
                         }
+                        sectionTitle={bookPreviewSection.title}
                         items={bookPreviewItems}
                         currentPage={safePreviewPage}
                         totalPages={previewTotalPages}

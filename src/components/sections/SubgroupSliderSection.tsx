@@ -110,6 +110,7 @@ export function SubgroupSliderSection({
   }, [section, artworks]);
 
   const [chapterIndex, setChapterIndex] = useState(0);
+  const [chapterDirection, setChapterDirection] = useState<1 | -1>(1);
   const [artOffset, setArtOffset] = useState(0);
   const [swapDirection, setSwapDirection] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
@@ -139,9 +140,10 @@ export function SubgroupSliderSection({
   const pageStart = currentPage * pageSize;
   const visiblePageItems = activeItems.slice(pageStart, pageStart + pageSize);
 
-  // Reset to page 1 when switching chapters
+  // Reset to page 1 when switching chapters (and pass slide direction for Close -> Slide -> Open book swap!)
   const selectChapter = (idx: number) => {
     if (idx === safeChapterIdx) return;
+    setChapterDirection(idx > safeChapterIdx ? 1 : -1);
     setChapterIndex(idx);
     setArtOffset(0);
     setSwapDirection(1);
@@ -411,6 +413,8 @@ export function SubgroupSliderSection({
             <PhysicalBookStage
               chapterId={`${section.id}-${activeChapter.id}`}
               chapterTitle={activeChapter.title}
+              sectionTitle={section.title}
+              chapterDirection={chapterDirection}
               items={activeItems}
               currentPage={currentPage}
               totalPages={totalPages}

@@ -1205,8 +1205,8 @@ export function SectionsManager({
                                       className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#0e2d27]/20"
                                     />
                                     {/* Left Cotton Page */}
-                                    <div className="book-paper-surface relative flex flex-col justify-between p-2 pr-2.5">
-                                      <div className="flex items-center justify-between font-mono text-[7px] text-[#5c7872]">
+                                    <div className="book-paper-surface isolate relative flex flex-col justify-between bg-[#f9f7f2] p-2 pr-2.5">
+                                      <div className="flex items-center justify-start font-mono text-[7px] text-[#5c7872]">
                                         <span>
                                           PAGE{" "}
                                           {String(spreadIdx * 2 + 1).padStart(
@@ -1214,7 +1214,6 @@ export function SectionsManager({
                                             "0"
                                           )}
                                         </span>
-                                        <span>{leftArt.year}</span>
                                       </div>
                                       <div className="my-1.5 flex aspect-[10/11] w-full items-center justify-center">
                                         <div
@@ -1244,9 +1243,8 @@ export function SectionsManager({
 
                                     {/* Right Cotton Page (or clean BLANK facing page if odd!) */}
                                     {rightArt ? (
-                                      <div className="book-paper-surface relative flex flex-col justify-between p-2 pl-2.5">
-                                        <div className="flex items-center justify-between font-mono text-[7px] text-[#5c7872]">
-                                          <span>{rightArt.year}</span>
+                                      <div className="book-paper-surface isolate relative flex flex-col justify-between bg-[#f9f7f2] p-2 pl-2.5">
+                                        <div className="flex items-center justify-end font-mono text-[7px] text-[#5c7872]">
                                           <span>
                                             PAGE{" "}
                                             {String(spreadIdx * 2 + 2).padStart(

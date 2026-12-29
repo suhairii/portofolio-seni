@@ -101,7 +101,6 @@ function PreviewThumb({
 function MiniBookCottonPage({
   src,
   title,
-  year,
   medium,
   pageNumber,
   rotation,
@@ -110,7 +109,6 @@ function MiniBookCottonPage({
 }: {
   src?: string;
   title: string;
-  year: string;
   medium: string;
   pageNumber: number;
   rotation?: number;
@@ -122,7 +120,7 @@ function MiniBookCottonPage({
 
   return (
     <div
-      className={`book-paper-surface relative flex flex-col justify-between p-2.5 sm:p-3 ${
+      className={`book-paper-surface isolate relative flex flex-col justify-between bg-[#f9f7f2] p-2.5 sm:p-3 ${
         side === "left" ? "pr-3.5" : "pl-3.5"
       }`}
     >
@@ -140,14 +138,13 @@ function MiniBookCottonPage({
         }}
       />
 
-      {/* PAGE Header */}
-      <div className="relative z-10 flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-[#5c7872]">
-        <span>
-          {side === "right" ? year : `PAGE ${String(pageNumber).padStart(2, "0")}`}
-        </span>
-        <span>
-          {side === "right" ? `PAGE ${String(pageNumber).padStart(2, "0")}` : year}
-        </span>
+      {/* PAGE Header Only (No Year) */}
+      <div
+        className={`relative z-10 flex items-center font-mono text-[8px] tracking-[0.14em] text-[#5c7872] ${
+          side === "right" ? "justify-end" : "justify-start"
+        }`}
+      >
+        <span>PAGE {String(pageNumber).padStart(2, "0")}</span>
       </div>
 
       {/* Ink-Bonded Rotatable Artwork */}
@@ -163,7 +160,7 @@ function MiniBookCottonPage({
             <img
               src={src}
               alt={title}
-              className="max-h-full max-w-full object-contain mix-blend-multiply contrast-[1.03]"
+              className="max-h-full max-w-full object-contain mix-blend-multiply"
             />
           </div>
         ) : (
@@ -420,7 +417,6 @@ export function PlacementLivePreview({
                           <MiniBookCottonPage
                             src={draft.image}
                             title={displayTitle}
-                            year={displayYear}
                             medium={displayMedium}
                             pageNumber={1}
                             rotation={draftRotation}
@@ -431,7 +427,6 @@ export function PlacementLivePreview({
                             <MiniBookCottonPage
                               src={peersInGroup[0].image}
                               title={peersInGroup[0].title}
-                              year={peersInGroup[0].year}
                               medium={peersInGroup[0].medium}
                               pageNumber={2}
                               rotation={peersInGroup[0].rotation}
