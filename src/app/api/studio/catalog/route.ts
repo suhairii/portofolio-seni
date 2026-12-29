@@ -47,7 +47,9 @@ export async function PUT(request: Request) {
       artworks?: unknown;
     };
 
-    const payload = body.resetToDefaults ? DEFAULT_CATALOG : body;
+    const payload = body.resetToDefaults
+      ? DEFAULT_CATALOG
+      : { ...body, version: 4 };
     const saved = await savePortfolioCatalog(payload);
 
     if (Array.isArray(body.removedImageUrls)) {

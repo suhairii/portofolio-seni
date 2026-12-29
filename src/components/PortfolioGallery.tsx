@@ -132,6 +132,7 @@ export function PortfolioGallery({
           study={studyWork}
           featuredSpread={featuredSpread}
           heroArtworks={heroArtworks}
+          allArtworks={artworks}
           onInspect={setSelectedArtwork}
         />
 

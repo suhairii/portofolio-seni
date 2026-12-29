@@ -17,6 +17,7 @@ export type ArtworkFormat =
 export type HeroSlot = "poster" | "study" | "spread";
 
 export type HeroLayoutMode =
+  | "silk-film-ribbon"
   | "triptych"
   | "book-showcase"
   | "horizontal-carousel"
@@ -296,7 +297,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   heroAccent: "Sea",
   heroSuffix: "Works",
   heroSubtitle: "Watercolor & Printed Editions, 2025-2026",
-  heroLayout: "triptych",
+  heroLayout: "silk-film-ribbon",
   heroAlignment: "split",
   heroAnimation: "glide",
   heroReveal: "curtain",

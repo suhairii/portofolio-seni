@@ -22,7 +22,8 @@ import { EASE_OCEAN } from "@/lib/motion";
 import { getSlideMotionConfig } from "@/lib/animations";
 import { SurfaceAtmosphereTop } from "@/components/sea/SurfaceAtmosphereTop";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
-import { MarineLifeLayer } from "@/components/sea/MarineLifeLayer";
+import { SilkFilmstripHero } from "@/components/sea/SilkFilmstripHero";
+import { OceanSurfaceHorizon } from "@/components/sea/OceanSurfaceHorizon";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
@@ -33,6 +34,7 @@ interface EditorialBoardHeroProps {
   study?: Artwork;
   featuredSpread?: Artwork;
   heroArtworks: Artwork[];
+  allArtworks?: Artwork[];
   onInspect: (art: Artwork) => void;
 }
 
@@ -40,6 +42,7 @@ export function EditorialBoardHero({
   site,
   poster,
   heroArtworks,
+  allArtworks,
   onInspect,
 }: EditorialBoardHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -62,7 +65,7 @@ export function EditorialBoardHero({
   const leftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
   const rightY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
-  const layoutMode = site.heroLayout ?? "triptych";
+  const layoutMode = site.heroLayout ?? "silk-film-ribbon";
   const alignment = site.heroAlignment ?? "split";
   const slideAnim = site.heroAnimation ?? "glide";
   const revealStyle = site.heroReveal ?? "curtain";
@@ -142,22 +145,29 @@ export function EditorialBoardHero({
       ? "flex flex-col items-start gap-2.5"
       : "flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end";
 
+  const ribbonArtworks =
+    allArtworks && allArtworks.length > 0 ? allArtworks : carouselItems;
+  const isSilkRibbon = layoutMode === "silk-film-ribbon";
+
   return (
     <section
       id="top"
       data-ocean-tone="light"
       ref={sectionRef}
-      className={`relative z-10 overflow-hidden bg-transparent pt-28 pb-14 sm:pt-32 sm:pb-24 ${
+      className={`relative z-20 overflow-x-clip overflow-y-visible bg-transparent pt-28 pb-0 sm:pt-32 ${
         layoutMode === "minimal" ? "min-h-[56dvh]" : "min-h-[100dvh]"
       }`}
     >
       {site.showAtmosphere !== false && <SurfaceAtmosphereTop />}
       <BrushPaintedBackground variant="hero" direction="ltr" />
-      {site.showMarineLife !== false && <MarineLifeLayer zone="hero" />}
 
       <div id="nav-sentinel" className="h-1 w-full" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
+      <div
+        className={`relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10 ${
+          isSilkRibbon ? "pb-2 sm:pb-4" : "pb-24 sm:pb-32"
+        }`}
+      >
         {/* Editorial Masthead */}
         <div className="mb-8 pb-6 sm:mb-12 sm:pb-7">
           <div className={mastheadContainerClass}>
@@ -215,6 +225,12 @@ export function EditorialBoardHero({
               Open Studio
             </Link>
           </div>
+        ) : isSilkRibbon ? (
+          /* HERO MODE 0 (V20 SIGNATURE): FLOWING SILK FILMSTRIP RIBBON (ALL ARTWORKS) */
+          <SilkFilmstripHero
+            artworks={ribbonArtworks}
+            onInspect={onInspect}
+          />
         ) : layoutMode === "book-showcase" && activeBookSpread ? (
           /* HERO MODE 2: INTERACTIVE PRINTED ART BOOK SHOWCASE */
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -703,6 +719,9 @@ export function EditorialBoardHero({
           )
         )}
       </div>
+
+      {/* CLEAR SKY-TO-SEA WATERLINE HORIZON RIGHT ABOVE SECTION 1 ("Traditional Arts") */}
+      {site.showAtmosphere !== false && <OceanSurfaceHorizon />}
     </section>
   );
 }

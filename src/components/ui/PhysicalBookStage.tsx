@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -28,6 +28,12 @@ import {
   getArtworkRotationStyle,
   normalizeRotationDeg,
 } from "@/lib/rotation";
+import {
+  BookCoverCoralAccents,
+  BookOpenCornerAccents,
+  BookBubbleBurst,
+  type BubbleBurstEvent,
+} from "@/components/sea/BookUnderwaterFX";
 
 /**
  * Shared exact book stage heights so Focused Closed Book, Opening Cover,
@@ -157,6 +163,7 @@ export function EmbossedBookCover({
         />
 
         <div className="relative flex flex-1 flex-col items-center justify-between gap-1 px-2 py-2.5 text-center">
+          <BookCoverCoralAccents variant="mini" />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-1.5 rounded-[2px] border border-[#f2aa5c]/30"
@@ -227,6 +234,7 @@ export function EmbossedBookCover({
             : "gap-4 px-6 py-7 sm:px-8 sm:py-9"
         }`}
       >
+        <BookCoverCoralAccents variant={variant} />
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute rounded-[2px] border border-[#f2aa5c]/34 ${
@@ -939,9 +947,25 @@ export function PhysicalBookStage({
 
   const [committedPage, setCommittedPage] = useState(currentPage);
   const [flipFlight, setFlipFlight] = useState<FlipFlight | null>(null);
+  const [bubbleBursts, setBubbleBursts] = useState<BubbleBurstEvent[]>([]);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const bubbleCounterRef = useRef(0);
   const flightCounterRef = useRef(0);
+
+  const emitBubbleBurst = useCallback(
+    (variant: "open" | "flip", dir?: 1 | -1) => {
+      if (reduce) return;
+      bubbleCounterRef.current += 1;
+      const id = bubbleCounterRef.current;
+      setBubbleBursts((prev) => [...prev.slice(-3), { id, variant, dir }]);
+    },
+    [reduce]
+  );
+
+  const removeBubbleBurst = useCallback((id: number) => {
+    setBubbleBursts((prev) => prev.filter((b) => b.id !== id));
+  }, []);
   const activeFlightIdRef = useRef(0);
   const coverRunIdRef = useRef(0);
   const swapTokenRef = useRef(0);
@@ -1070,6 +1094,7 @@ export function PhysicalBookStage({
         coverRotation,
         items,
       });
+      emitBubbleBurst("open");
     }
 
     coverRunIdRef.current += 1;
@@ -1112,6 +1137,7 @@ export function PhysicalBookStage({
     items,
     currentPage,
     coverProgress,
+    emitBubbleBurst,
   ]);
 
   // Automatic 3-Phase Close -> Slide -> Open when used standalone (Studio preview)
@@ -1259,6 +1285,7 @@ export function PhysicalBookStage({
       liveCommittedRef.current = currentPage;
       setCommittedPage(currentPage);
       setFlipFlight(null);
+      emitBubbleBurst("flip", swapDirection);
       return;
     }
 
@@ -1281,6 +1308,7 @@ export function PhysicalBookStage({
     const id = flightCounterRef.current;
     activeFlightIdRef.current = id;
     flipDirVal.set(dir);
+    emitBubbleBurst("flip", dir);
 
     setFlipFlight({
       id,
@@ -1332,6 +1360,7 @@ export function PhysicalBookStage({
     flipAngle,
     flipDirVal,
     sheetProgress,
+    emitBubbleBurst,
   ]);
 
   // Interactive Real-Time Pointer Drag
@@ -1476,6 +1505,10 @@ export function PhysicalBookStage({
       const remaining = Math.abs(dest - sheetProgress.get());
       const duration = Math.max(0.28, Math.min(0.66, remaining * 0.72));
 
+      if (shouldCommit) {
+        emitBubbleBurst("flip", dir);
+      }
+
       animControlRef.current = animate(sheetProgress, dest, {
         duration,
         ease: SUPPLE_PAPER_EASE,
@@ -1512,6 +1545,8 @@ export function PhysicalBookStage({
 
     if (!shouldCommit) {
       flipDirVal.set(-dir);
+    } else {
+      emitBubbleBurst("flip", dir);
     }
 
     animControlRef.current = animate(flipAngle, destDeg, {
@@ -1652,6 +1687,7 @@ export function PhysicalBookStage({
         }`}
         style={{ perspective: isDesktop ? "2400px" : "1600px" }}
       >
+        <BookBubbleBurst bursts={bubbleBursts} onDone={removeBubbleBurst} />
         {isSwapping && swapInfo ? (
           <div className="relative h-full w-full overflow-hidden">
             <motion.div
@@ -1872,11 +1908,13 @@ export function PhysicalBookStage({
   // =========================================================================
   return (
     <div
-      className={`mx-auto select-none ${heightClass} ${
+      className={`relative mx-auto select-none ${heightClass} ${
         compact ? "max-w-3xl" : "max-w-5xl"
       }`}
     >
+      <BookBubbleBurst bursts={bubbleBursts} onDone={removeBubbleBurst} />
       <div className="relative h-full w-full rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
+        <BookOpenCornerAccents />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -top-0.5 right-9 z-40 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"

@@ -33,6 +33,7 @@ import {
   MarineLifeLayer,
   type MarineZone,
 } from "@/components/sea/MarineLifeLayer";
+import { BookPerchedCritters } from "@/components/sea/BookUnderwaterFX";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 import {
@@ -183,6 +184,17 @@ export function SubgroupSliderSection({
   const [artOffset, setArtOffset] = useState(0);
   const [swapDirection, setSwapDirection] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
+  const [fleeingBookId, setFleeingBookId] = useState<string | null>(null);
+  const [fleeCounts, setFleeCounts] = useState<Record<string, number>>({});
+
+  const triggerBookStartle = (bookId: string) => {
+    setFleeingBookId(bookId);
+    setFleeCounts((prev) => ({ ...prev, [bookId]: (prev[bookId] ?? 0) + 1 }));
+  };
+
+  const releaseBookStartle = (bookId: string) => {
+    setFleeingBookId((prev) => (prev === bookId ? null : prev));
+  };
 
   const pendingAfterCloseRef = useRef<PendingAfterClose>({ kind: "shelf" });
 
@@ -453,7 +465,7 @@ export function SubgroupSliderSection({
     <section
       id={section.id}
       data-ocean-tone={tone}
-      className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
+      className="relative z-10 scroll-mt-16 overflow-x-clip overflow-y-visible bg-transparent py-16 sm:py-24"
     >
       <BrushPaintedBackground
         variant={brushVariant}
@@ -647,10 +659,13 @@ export function SubgroupSliderSection({
                       transition={morphTransition}
                       type="button"
                       onClick={() => handleSelectShelfBook(idx)}
+                      onMouseEnter={() => triggerBookStartle(chapter.id)}
+                      onMouseLeave={() => releaseBookStartle(chapter.id)}
+                      onPointerDown={() => triggerBookStartle(chapter.id)}
                       aria-label={`Select ${chapter.title} hardcover volume`}
                       whileHover={reduce ? undefined : { y: -7 }}
                       whileTap={reduce ? undefined : { scale: 0.985 }}
-                      className="group mx-auto aspect-[4/4.85] w-full max-w-[330px] cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b]"
+                      className="group relative mx-auto aspect-[4/4.85] w-full max-w-[330px] cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b]"
                     >
                       <EmbossedBookCover
                         sectionTitle={section.title}
@@ -660,6 +675,11 @@ export function SubgroupSliderSection({
                         pageCount={chapter.items.length}
                         variant="shelf"
                         hintText="Select Volume"
+                      />
+                      <BookPerchedCritters
+                        variantIndex={idx}
+                        fleeing={fleeingBookId === chapter.id}
+                        fleeCount={fleeCounts[chapter.id] ?? 0}
                       />
                     </motion.button>
                   ))}
@@ -675,10 +695,13 @@ export function SubgroupSliderSection({
                     transition={morphTransition}
                     type="button"
                     onClick={handleOpenFocusedBook}
+                    onMouseEnter={() => triggerBookStartle(activeChapter.id)}
+                    onMouseLeave={() => releaseBookStartle(activeChapter.id)}
+                    onPointerDown={() => triggerBookStartle(activeChapter.id)}
                     aria-label={`Open ${activeChapter.title} book`}
                     whileHover={reduce ? undefined : { y: -5 }}
                     whileTap={reduce ? undefined : { scale: 0.99 }}
-                    className={`group relative mx-auto block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] md:w-1/2 ${BOOK_STAGE_HEIGHT_CLASS}`}
+                    className={`group relative mx-auto block w-full cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] md:w-1/2 ${BOOK_STAGE_HEIGHT_CLASS}`}
                   >
                     <EmbossedBookCover
                       sectionTitle={section.title}
@@ -688,6 +711,11 @@ export function SubgroupSliderSection({
                       pageCount={activeChapter.items.length}
                       variant="large"
                       hintText="Click Book to Open"
+                    />
+                    <BookPerchedCritters
+                      variantIndex={safeChapterIdx}
+                      fleeing={fleeingBookId === activeChapter.id}
+                      fleeCount={fleeCounts[activeChapter.id] ?? 0}
                     />
                   </motion.button>
                 </div>

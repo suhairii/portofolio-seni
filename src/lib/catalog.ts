@@ -60,6 +60,7 @@ const VALID_TONES: SectionDepthTone[] = ["auto", "light", "deep"];
 const VALID_SOURCES: SectionSourceMode[] = ["section", "all"];
 const VALID_ARTWORK_STAGES: ArtworkStageMode[] = ["book", "cards", "single"];
 const VALID_HERO_LAYOUTS: HeroLayoutMode[] = [
+  "silk-film-ribbon",
   "triptych",
   "book-showcase",
   "horizontal-carousel",
@@ -531,7 +532,14 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
     string,
     unknown
   >;
+  const rawVersion = Number(obj.version);
   const site = normalizeSiteSettings(obj.site);
+
+  // One-time V20 upgrade: activate the new Silk Filmstrip Ribbon Hero for pre-V20 catalogs
+  // (version < 4) while always respecting any Hero layout explicitly saved from Studio (version >= 4).
+  if (Number.isFinite(rawVersion) && rawVersion > 0 && rawVersion < 4) {
+    site.heroLayout = "silk-film-ribbon";
+  }
   const rawArtworks = Array.isArray(obj.artworks) ? obj.artworks : [];
   let artworks = rawArtworks
     .map((item, i) => normalizeArtwork(item, i))
@@ -606,7 +614,7 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
   );
 
   return {
-    version: 3,
+    version: 4,
     updatedAt: new Date().toISOString(),
     site,
     sections,

@@ -89,12 +89,14 @@ export function DynamicSectionRenderer({
 
   return (
     <>
-      <ScrollWaveDivider
-        backColor={wave.backColor}
-        midColor={wave.midColor}
-        frontColor={wave.frontColor}
-        flip={sectionIndex % 2 === 1}
-      />
+      {sectionIndex > 0 && (
+        <ScrollWaveDivider
+          backColor={wave.backColor}
+          midColor={wave.midColor}
+          frontColor={wave.frontColor}
+          flip={sectionIndex % 2 === 1}
+        />
+      )}
 
       {section.layout === "subgroup-slider" && (
         <SubgroupSliderSection

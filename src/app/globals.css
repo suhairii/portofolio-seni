@@ -39,16 +39,19 @@ html {
 }
 
 body {
-  /* Vertical Ocean Bathymetry: Sunlit Surface -> Pelagic -> Mesopelagic -> Deep Reef Floor */
+  /* V20 Two-World Vertical Ocean Bathymetry:
+     Above-Water Sunlit Sky Mist (Hero) -> Horizon Waterline -> Sunlit Shallow Turquoise -> Pelagic Teal -> Deep Emerald -> Abyssal Reef Floor */
   background: linear-gradient(
     180deg,
-    #ddf0ea 0%,
-    #c4e4db 17%,
-    #a0d0c4 35%,
-    #70b0a4 53%,
-    #35746c 70%,
-    #215a53 86%,
-    #133a35 100%
+    #eef7f4 0%,
+    #e4f3ee 10%,
+    #daeee7 16%,
+    #a8d8cc 22%,
+    #88c5b8 36%,
+    #5ea99d 54%,
+    #31746b 72%,
+    #1c514a 87%,
+    #113430 100%
   );
   color: var(--sea-ink);
   font-family: var(--font-sans);
@@ -486,6 +489,136 @@ body {
   }
 }
 
+/* V20 Silk Filmstrip Ribbon continuous cinema marquee (GPU translate3d) */
+@keyframes filmMarqueeLtr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes filmMarqueeRtl {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Above-water seabird graceful soaring & wing flap */
+@keyframes seabirdSoar {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(26px, -10px, 0) rotate(2deg);
+  }
+}
+
+@keyframes seabirdWingFlap {
+  0%,
+  100% {
+    transform: scaleY(1) rotate(0deg);
+  }
+  45% {
+    transform: scaleY(0.58) rotate(4deg);
+  }
+  75% {
+    transform: scaleY(1.06) rotate(-2deg);
+  }
+}
+
+/* Distant horizon sailboat gentle ocean swell bob */
+@keyframes sailboatBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.8deg);
+  }
+  50% {
+    transform: translate3d(14px, -3px, 0) rotate(1.6deg);
+  }
+}
+
+/* Sun glitter column sparkling across ocean waterline */
+@keyframes sunGlitterPulse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(0.94);
+    opacity: 0.52;
+  }
+  50% {
+    transform: translate3d(3px, 0, 0) scaleX(1.08);
+    opacity: 0.96;
+  }
+}
+
+/* Breaking wave-crest foam bubble fizzing & rising */
+@keyframes foamBubbleFizz {
+  0% {
+    transform: translate3d(0, 6px, 0) scale(0.55);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.88;
+  }
+  75% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(5px, -22px, 0) scale(1.12);
+    opacity: 0;
+  }
+}
+
+/* Watercolor fish tail flutter & seahorse gentle vertical float */
+@keyframes finFlutter {
+  0%,
+  100% {
+    transform: rotate(-7deg) scaleX(1);
+  }
+  50% {
+    transform: rotate(8deg) scaleX(0.92);
+  }
+}
+
+@keyframes seahorseBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(6px, -12px, 0) rotate(4deg);
+  }
+}
+
+/* Subtle underwater caustic shimmer across linen hardcover books */
+@keyframes causticShimmer {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+    opacity: 0.42;
+  }
+}
+
+/* Idle resting breathe/hover for tiny critters perched on closed books */
+@keyframes critterPerchIdle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(2px, -4px, 0) rotate(3deg);
+  }
+}
+
 .animate-sun-breathe {
   animation: sunBreathe 9s ease-in-out infinite;
 }
@@ -585,6 +718,47 @@ body {
 .animate-bubble-idle {
   animation: bubbleIdleDrift 7.5s ease-in-out infinite;
 }
+.animate-film-ltr {
+  animation: filmMarqueeLtr 52s linear infinite;
+}
+.animate-film-rtl {
+  animation: filmMarqueeRtl 58s linear infinite;
+}
+.film-ribbon-track:hover .animate-film-ltr,
+.film-ribbon-track:hover .animate-film-rtl {
+  animation-play-state: paused;
+}
+.animate-seabird-soar {
+  animation: seabirdSoar 12s ease-in-out infinite;
+}
+.animate-seabird-wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: seabirdWingFlap 2.9s ease-in-out infinite;
+}
+.animate-sailboat-bob {
+  animation: sailboatBob 14s ease-in-out infinite;
+}
+.animate-sun-glitter {
+  animation: sunGlitterPulse 4.6s ease-in-out infinite;
+}
+.animate-foam-bubble {
+  animation: foamBubbleFizz 4.2s ease-in-out infinite;
+}
+.animate-fin-flutter {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: finFlutter 2.2s ease-in-out infinite;
+}
+.animate-seahorse-bob {
+  animation: seahorseBob 7.4s ease-in-out infinite;
+}
+.animate-caustic-shimmer {
+  animation: causticShimmer 8.5s ease-in-out infinite;
+}
+.animate-critter-perch {
+  animation: critterPerchIdle 3.8s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -616,7 +790,18 @@ body {
   .animate-anemone-crown,
   .animate-wave-idle-a,
   .animate-wave-idle-b,
-  .animate-bubble-idle {
+  .animate-bubble-idle,
+  .animate-film-ltr,
+  .animate-film-rtl,
+  .animate-seabird-soar,
+  .animate-seabird-wing,
+  .animate-sailboat-bob,
+  .animate-sun-glitter,
+  .animate-foam-bubble,
+  .animate-fin-flutter,
+  .animate-seahorse-bob,
+  .animate-caustic-shimmer,
+  .animate-critter-perch {
     animation: none !important;
   }
 }

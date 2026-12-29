@@ -33,6 +33,7 @@ import {
   Sparkle,
   SunHorizon,
   TextAa,
+  FilmStrip,
 } from "@phosphor-icons/react";
 import {
   slugifyId,
@@ -74,6 +75,12 @@ const HERO_LAYOUT_CARDS: Array<{
   desc: string;
   icon: typeof SquaresFour;
 }> = [
+  {
+    id: "silk-film-ribbon",
+    label: "Silk Filmstrip Ribbon (All Works)",
+    desc: "3-tier flowing silk ribbon previewing every artwork veiled by clouds & plunging into foaming sea waves",
+    icon: FilmStrip,
+  },
   {
     id: "triptych",
     label: "Editorial Triptych",
@@ -1389,13 +1396,13 @@ export function StudioDashboard({
             className="mt-7 grid grid-cols-1 items-start gap-7 lg:grid-cols-12"
           >
             <div className="space-y-6 rounded-2xl border border-[#082e29]/12 bg-[#f8fcfa] p-6 sm:p-7 lg:col-span-8">
-              {/* 6 Visual Hero Layout Modes */}
+              {/* 7 Visual Hero Layout Modes */}
               <div>
                 <p className="text-xs font-semibold text-[#082e29]">
-                  Hero Showcase Layout (6 Modes)
+                  Hero Showcase Layout (7 Modes)
                 </p>
                 <p className="mt-0.5 text-[11px] text-[#38665f]">
-                  Transform the top of your portfolio into an Editorial Triptych, Interactive Art Book, Side-Sliding Carousel, Spotlight, 4-Plate Strip, or Minimal Sky Masthead.
+                  Choose Silk Filmstrip Ribbon (all artworks flowing into waves), Editorial Triptych, Interactive Art Book, Side-Sliding Carousel, Spotlight, Gallery Strip, or Minimal Sky Masthead.
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {HERO_LAYOUT_CARDS.map((card) => {
@@ -1444,7 +1451,10 @@ export function StudioDashboard({
                   siteDraft.heroLayout === "horizontal-carousel" ||
                   siteDraft.heroLayout === "book-showcase"
                 }
-                showRevealPicker={siteDraft.heroLayout !== "minimal"}
+                showRevealPicker={
+                  siteDraft.heroLayout !== "minimal" &&
+                  siteDraft.heroLayout !== "silk-film-ribbon"
+                }
                 onChangeSlide={(next) =>
                   setSiteDraft({ ...siteDraft, heroAnimation: next })
                 }
@@ -1600,8 +1610,17 @@ export function StudioDashboard({
                 </div>
               </div>
 
-              {/* Hero Artworks Count & Curator (1 to 12 works!) */}
-              {siteDraft.heroLayout !== "minimal" && (
+              {/* Hero Artworks Count & Curator (1 to 12 works; automatic All Works in Silk Filmstrip Ribbon) */}
+              {siteDraft.heroLayout === "silk-film-ribbon" ? (
+                <div className="rounded-xl border border-[#136d5f]/20 bg-[#edf7f4]/80 p-4">
+                  <p className="text-xs font-semibold text-[#082e29]">
+                    All {catalog.artworks.length} Artworks Included Automatically
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#38665f]">
+                    Silk Filmstrip Ribbon automatically previews every work across 3 slow-moving silk film bands veiled by drifting clouds and ocean surface waves. Switch to Editorial Triptych or Gallery Strip if you want to hand-pick 1 to 12 artworks instead.
+                  </p>
+                </div>
+              ) : siteDraft.heroLayout !== "minimal" && (
                 <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -2070,7 +2089,46 @@ export function StudioDashboard({
 
                   {/* Mini Hero Visual Wireframe Reflecting Custom Image Count */}
                   <div className="mt-3">
-                    {siteDraft.heroLayout === "minimal" ? (
+                    {siteDraft.heroLayout === "silk-film-ribbon" ? (
+                      <div className="space-y-1.5 overflow-hidden py-1">
+                        {[0, 1, 2].map((band) => {
+                          const slice = catalog.artworks
+                            .filter((_, idx) => idx % 3 === band)
+                            .slice(0, 5);
+                          const items =
+                            slice.length > 0
+                              ? slice
+                              : catalog.artworks.slice(0, 4);
+                          return (
+                            <div
+                              key={`mini-band-${band}`}
+                              className={`flex gap-1 rounded-[2px] border-y border-white/75 bg-white/45 px-1.5 py-1 ${
+                                band === 1
+                                  ? "rotate-[1.2deg]"
+                                  : "-rotate-[1.4deg]"
+                              }`}
+                            >
+                              {items.map((art) => (
+                                <div
+                                  key={`mb-${band}-${art.id}`}
+                                  className="aspect-[4/3] flex-1 overflow-hidden rounded-[1px] bg-white/70"
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={art.image}
+                                    alt={art.title}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          );
+                        })}
+                        <div className="pt-1 text-center text-[9px] font-medium text-[#1b5a51]">
+                          3 Flowing Silk Bands ({catalog.artworks.length} works) -&gt; Ocean Surface Waves
+                        </div>
+                      </div>
+                    ) : siteDraft.heroLayout === "minimal" ? (
                       <p className="py-6 text-center text-[10px] text-[#245750]">
                         Clean sunlit sky &amp; ocean waves leading directly to your first section.
                       </p>

@@ -14,7 +14,7 @@ interface FooterProps {
 
 export function Footer({ site }: FooterProps) {
   return (
-    <footer className="relative z-10 overflow-hidden bg-transparent">
+    <footer className="relative z-10 overflow-x-clip overflow-y-visible bg-transparent">
       {site.showSeabedReef !== false && <SeabedReefLayer />}
 
       <div className="relative z-10 border-t border-[#eff8f5]/16 bg-[#133b36]/55 backdrop-blur-[2px]">
