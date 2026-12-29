@@ -184,9 +184,12 @@ export async function getPortfolioCatalog(): Promise<PortfolioCatalog> {
       return DEFAULT_CATALOG;
     }
 
-    const cacheBust = match.uploadedAt ? new Date(match.uploadedAt).getTime() : Date.now();
+    const cacheBust = match.uploadedAt
+      ? `${new Date(match.uploadedAt).getTime()}-${Date.now()}`
+      : String(Date.now());
     const res = await fetch(`${match.url}?v=${cacheBust}`, {
       cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
     });
     if (!res.ok) {
       return DEFAULT_CATALOG;

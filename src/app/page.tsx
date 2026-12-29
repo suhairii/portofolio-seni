@@ -4,7 +4,7 @@ import { getPortfolioCatalog } from "@/lib/catalog";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 import { Footer } from "@/components/layout/Footer";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const loadCatalog = cache(() => getPortfolioCatalog());
 
