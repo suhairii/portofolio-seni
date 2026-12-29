@@ -77,8 +77,8 @@ const HERO_LAYOUT_CARDS: Array<{
 }> = [
   {
     id: "silk-film-ribbon",
-    label: "Silk Filmstrip Ribbon (All Works)",
-    desc: "3-tier flowing silk ribbon previewing every artwork veiled by clouds & plunging into foaming sea waves",
+    label: "Sculpted Silk S-Ribbon (All Works)",
+    desc: "Static curved S-ribbon emerging from sky clouds, displaying all artworks edge-to-edge & diving into ocean waves",
     icon: FilmStrip,
   },
   {
@@ -1617,7 +1617,7 @@ export function StudioDashboard({
                     All {catalog.artworks.length} Artworks Included Automatically
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#38665f]">
-                    Silk Filmstrip Ribbon automatically previews every work across 3 slow-moving silk film bands veiled by drifting clouds and ocean surface waves. Switch to Editorial Triptych or Gallery Strip if you want to hand-pick 1 to 12 artworks instead.
+                    Sculpted Silk S-Ribbon automatically showcases every work along a static curved S-ribbon emerging from sunlit clouds and descending into ocean surface waves. Switch to Editorial Triptych or Gallery Strip if you want to hand-pick 1 to 12 artworks instead.
                   </p>
                 </div>
               ) : siteDraft.heroLayout !== "minimal" && (

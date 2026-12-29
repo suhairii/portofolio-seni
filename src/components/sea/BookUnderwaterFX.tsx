@@ -10,8 +10,8 @@ export interface BubbleBurstEvent {
 }
 
 /**
- * Subtle underwater coral, kelp, and shell filigree embossed onto
- * closed hardcover books plus gentle caustic light shimmer over the linen cloth.
+ * Refined Awwwards debossed marine filigree on closed hardcover books:
+ * Ultra-delicate hairline botanical coral/shell etching + whisper caustic shimmer.
  */
 export function BookCoverCoralAccents({
   variant = "large",
@@ -19,31 +19,7 @@ export function BookCoverCoralAccents({
   variant?: "mini" | "shelf" | "large";
 }) {
   if (variant === "mini") {
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
-        <svg
-          viewBox="0 0 120 150"
-          fill="none"
-          className="absolute inset-0 h-full w-full opacity-38"
-        >
-          <path
-            d="M8 142 C10 130, 14 122, 22 116 M14 136 C20 134, 26 132, 32 128"
-            stroke="#9ee2d4"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M112 142 C110 130, 106 122, 98 116 M106 136 C100 134, 94 132, 88 128"
-            stroke="#f2c480"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-    );
+    return null;
   }
 
   const isShelf = variant === "shelf";
@@ -53,99 +29,58 @@ export function BookCoverCoralAccents({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Gentle underwater caustic sunlight shimmer gliding over the book linen */}
+      {/* Whisper-subtle underwater caustic sunlight shimmer gliding across linen cloth */}
       <div
-        className="animate-caustic-shimmer absolute -inset-6 opacity-30"
+        className="animate-caustic-shimmer absolute -inset-6 opacity-20"
         style={{
           background:
-            "radial-gradient(ellipse 46% 24% at 28% 22%, rgba(198,248,236,0.34) 0%, transparent 70%), radial-gradient(ellipse 42% 22% at 74% 72%, rgba(246,216,154,0.22) 0%, transparent 70%)",
+            "radial-gradient(ellipse 46% 24% at 28% 22%, rgba(206,248,238,0.3) 0%, transparent 70%), radial-gradient(ellipse 42% 22% at 74% 72%, rgba(246,216,154,0.18) 0%, transparent 70%)",
         }}
       />
 
-      {/* Bottom-left delicate branching coral & sea-fern flourish */}
+      {/* Bottom-left ultra-fine gilded coral & shell hairline debossing */}
       <svg
         viewBox="0 0 110 110"
         fill="none"
-        className={`absolute bottom-2 left-2 opacity-50 ${
-          isShelf ? "h-16 w-16 sm:h-20 sm:w-20" : "h-22 w-22 sm:h-26 sm:w-26"
+        className={`absolute bottom-2.5 left-2.5 opacity-28 ${
+          isShelf ? "h-14 w-14 sm:h-16 sm:w-16" : "h-18 w-18 sm:h-22 sm:w-22"
         }`}
       >
         <path
-          d="M12 102 C14 78, 22 60, 36 44 M20 82 C16 66, 12 52, 8 40 M28 66 C40 60, 52 54, 62 46 M22 92 C36 88, 48 82, 60 72 M36 44 C38 34, 42 26, 48 20 M36 44 C28 38, 24 30, 22 22"
-          stroke="#9ee4d6"
-          strokeWidth="1.5"
+          d="M14 100 C16 78, 24 62, 36 48 M22 82 C18 68, 14 56, 12 44 M28 68 C40 62, 50 56, 58 48 M24 92 C36 88, 48 82, 58 74"
+          stroke="#d6efe7"
+          strokeWidth="1.05"
           strokeLinecap="round"
         />
-        <circle cx="48" cy="20" r="2.2" fill="#f7cf8a" fillOpacity="0.82" />
-        <circle cx="22" cy="22" r="1.8" fill="#d4f7ef" fillOpacity="0.75" />
-        <circle cx="62" cy="46" r="2" fill="#f7cf8a" fillOpacity="0.78" />
-        <circle cx="60" cy="72" r="1.7" fill="#d4f7ef" fillOpacity="0.7" />
-        {/* Tiny scalloped shell nested at corner base */}
         <path
-          d="M16 98 C16 90, 22 86, 28 86 C34 86, 40 90, 40 98 Z"
-          stroke="#f2c179"
-          strokeOpacity="0.78"
-          strokeWidth="1.2"
-          fill="#f2c179"
-          fillOpacity="0.16"
-        />
-        <path
-          d="M28 98 L28 86 M28 98 L22 88 M28 98 L34 88"
-          stroke="#f2c179"
-          strokeOpacity="0.65"
-          strokeWidth="0.9"
+          d="M18 98 C18 91, 23 88, 28 88 C33 88, 38 91, 38 98 Z"
+          stroke="#f0c788"
+          strokeOpacity="0.8"
+          strokeWidth="0.95"
         />
       </svg>
 
-      {/* Bottom-right sea fan & gilded kelp curl */}
+      {/* Bottom-right matching fine sea-fan hairline debossing */}
       <svg
         viewBox="0 0 110 110"
         fill="none"
-        className={`absolute right-2 bottom-2 opacity-48 ${
-          isShelf ? "h-16 w-16 sm:h-20 sm:w-20" : "h-22 w-22 sm:h-26 sm:w-26"
+        className={`absolute right-2.5 bottom-2.5 opacity-26 ${
+          isShelf ? "h-14 w-14 sm:h-16 sm:w-16" : "h-18 w-18 sm:h-22 sm:w-22"
         }`}
       >
         <path
-          d="M98 102 C94 78, 84 60, 68 44 M90 84 C96 68, 100 54, 102 40 M80 66 C68 62, 56 56, 46 50 M86 92 C72 90, 58 86, 46 78 M68 44 C64 34, 62 24, 58 18"
-          stroke="#f3c57c"
-          strokeWidth="1.45"
+          d="M96 100 C92 78, 84 62, 70 48 M88 84 C94 68, 98 56, 100 44 M80 68 C68 64, 58 58, 48 52 M84 92 C72 90, 60 86, 48 78"
+          stroke="#f0c788"
+          strokeWidth="1.0"
           strokeLinecap="round"
         />
-        <path
-          d="M92 98 C82 80, 88 64, 76 48"
-          stroke="#9ee4d6"
-          strokeOpacity="0.72"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        />
-        <circle cx="58" cy="18" r="2.1" fill="#d9f8f0" fillOpacity="0.78" />
-        <circle cx="46" cy="50" r="1.9" fill="#f7cf8a" fillOpacity="0.78" />
-        <circle cx="46" cy="78" r="1.6" fill="#d9f8f0" fillOpacity="0.7" />
-      </svg>
-
-      {/* Top-left delicate kelp & bubble flourish */}
-      <svg
-        viewBox="0 0 70 70"
-        fill="none"
-        className={`absolute top-2.5 left-2.5 opacity-42 ${
-          isShelf ? "h-10 w-10 sm:h-12 sm:w-12" : "h-14 w-14"
-        }`}
-      >
-        <path
-          d="M10 10 C22 14, 34 12, 46 18 M10 10 C14 24, 12 36, 18 48 M16 18 C24 22, 30 28, 34 36"
-          stroke="#a9e7da"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-        <circle cx="48" cy="18" r="2" fill="#f7cf8a" fillOpacity="0.72" />
-        <circle cx="24" cy="40" r="1.5" fill="#ffffff" fillOpacity="0.6" />
       </svg>
     </div>
   );
 }
 
 /**
- * Fine-art coral & shell brass clasps framing the 4 corners of the open hardcover board.
+ * Hairline brass-coral corner clasps framing the 4 corners of the open hardcover board.
  */
 export function BookOpenCornerAccents() {
   return (
@@ -153,125 +88,131 @@ export function BookOpenCornerAccents() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[7px]"
     >
-      {/* Top-left coral corner filigree */}
-      <svg viewBox="0 0 56 56" fill="none" className="absolute top-1 left-1 h-10 w-10 opacity-60 sm:h-12 sm:w-12">
+      <svg viewBox="0 0 56 56" fill="none" className="absolute top-1 left-1 h-9 w-9 opacity-40 sm:h-11 sm:w-11">
         <path
-          d="M6 26 C8 14, 14 8, 26 6 M10 16 C16 16, 22 14, 28 10 M16 10 C16 16, 14 22, 10 28"
+          d="M6 24 C8 14, 14 8, 24 6 M10 15 C16 15, 22 13, 26 10"
           stroke="#f2c47d"
-          strokeWidth="1.3"
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
-        <circle cx="11" cy="11" r="2.2" fill="#9ee5d7" fillOpacity="0.82" />
       </svg>
-      {/* Top-right coral corner filigree */}
-      <svg viewBox="0 0 56 56" fill="none" className="absolute top-1 right-1 h-10 w-10 -scale-x-100 opacity-60 sm:h-12 sm:w-12">
+      <svg viewBox="0 0 56 56" fill="none" className="absolute top-1 right-1 h-9 w-9 -scale-x-100 opacity-40 sm:h-11 sm:w-11">
         <path
-          d="M6 26 C8 14, 14 8, 26 6 M10 16 C16 16, 22 14, 28 10 M16 10 C16 16, 14 22, 10 28"
+          d="M6 24 C8 14, 14 8, 24 6 M10 15 C16 15, 22 13, 26 10"
           stroke="#f2c47d"
-          strokeWidth="1.3"
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
-        <circle cx="11" cy="11" r="2.2" fill="#9ee5d7" fillOpacity="0.82" />
       </svg>
-      {/* Bottom-left coral corner filigree */}
-      <svg viewBox="0 0 56 56" fill="none" className="absolute bottom-1 left-1 h-10 w-10 -scale-y-100 opacity-60 sm:h-12 sm:w-12">
+      <svg viewBox="0 0 56 56" fill="none" className="absolute bottom-1 left-1 h-9 w-9 -scale-y-100 opacity-40 sm:h-11 sm:w-11">
         <path
-          d="M6 26 C8 14, 14 8, 26 6 M10 16 C16 16, 22 14, 28 10 M16 10 C16 16, 14 22, 10 28"
-          stroke="#9ee5d7"
-          strokeWidth="1.3"
+          d="M6 24 C8 14, 14 8, 24 6 M10 15 C16 15, 22 13, 26 10"
+          stroke="#a9e7da"
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
-        <circle cx="11" cy="11" r="2.2" fill="#f2c47d" fillOpacity="0.85" />
       </svg>
-      {/* Bottom-right coral corner filigree */}
-      <svg viewBox="0 0 56 56" fill="none" className="absolute right-1 bottom-1 h-10 w-10 -scale-x-100 -scale-y-100 opacity-60 sm:h-12 sm:w-12">
+      <svg viewBox="0 0 56 56" fill="none" className="absolute right-1 bottom-1 h-9 w-9 -scale-x-100 -scale-y-100 opacity-40 sm:h-11 sm:w-11">
         <path
-          d="M6 26 C8 14, 14 8, 26 6 M10 16 C16 16, 22 14, 28 10 M16 10 C16 16, 14 22, 10 28"
-          stroke="#9ee5d7"
-          strokeWidth="1.3"
+          d="M6 24 C8 14, 14 8, 24 6 M10 15 C16 15, 22 13, 26 10"
+          stroke="#a9e7da"
+          strokeWidth="1.1"
           strokeLinecap="round"
         />
-        <circle cx="11" cy="11" r="2.2" fill="#f2c47d" fillOpacity="0.85" />
       </svg>
     </div>
   );
 }
 
-/* === TINY WATERCOLOR CRITTERS THAT PERCH ON CLOSED BOOKS & FLEE ON HOVER === */
+/* === TINY ATMOSPHERIC UNDETAILED SEA SILHOUETTES SHELTERING BEHIND BOOKS === */
 
-function MiniCoralFish({
+/**
+ * Tiny muted hazy minnow shadow (zero eyes, zero stripes, zero cartoon color).
+ * Blends organically into the ocean water like distant underwater reef fry.
+ */
+function MistMinnowSilhouette({
   flip = false,
-  hue = "coral",
+  tone = "light",
 }: {
   flip?: boolean;
-  hue?: "coral" | "aqua" | "gold";
+  tone?: "light" | "deep";
 }) {
-  const c1 = hue === "coral" ? "#f5a562" : hue === "gold" ? "#f8cc74" : "#8ae4d5";
-  const c2 = hue === "coral" ? "#e57644" : hue === "gold" ? "#e29a48" : "#22897a";
+  const fill = tone === "deep" ? "#b7e6da" : "#0e4b42";
   return (
     <svg
-      viewBox="0 0 64 40"
+      viewBox="0 0 36 16"
       fill="none"
-      className={`h-full w-full drop-shadow-[0_3px_6px_rgba(6,34,30,0.35)] ${
-        flip ? "-scale-x-100" : ""
-      }`}
+      className={`h-full w-full blur-[0.45px] ${flip ? "-scale-x-100" : ""}`}
     >
-      <path d="M16 20 L4 9 C7 15, 7 25, 4 31 Z" fill={c1} fillOpacity="0.86" />
-      <path d="M22 12 C30 4, 42 5, 48 12 Z" fill={c1} fillOpacity="0.72" />
-      <path d="M14 20 C20 8, 38 7, 54 15 C58 17, 60 19, 60 20 C60 21, 58 23, 54 25 C38 33, 20 32, 14 20 Z" fill={c2} fillOpacity="0.92" />
-      <path d="M26 11 C24 18, 24 22, 26 29" stroke="#fff8ea" strokeOpacity="0.75" strokeWidth="3.2" strokeLinecap="round" />
-      <path d="M38 11 C36 18, 36 22, 38 29" stroke="#fff8ea" strokeOpacity="0.6" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M22 15 C32 10, 44 11, 54 17" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="49" cy="18.5" r="2.2" fill="#ffffff" />
-      <circle cx="49.5" cy="18.5" r="1.2" fill="#082823" />
-    </svg>
-  );
-}
-
-function MiniBabySeahorse({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 44 74"
-      fill="none"
-      className={`h-full w-full drop-shadow-[0_3px_6px_rgba(6,34,30,0.35)] ${
-        flip ? "-scale-x-100" : ""
-      }`}
-    >
-      <path d="M16 30 C8 28, 6 34, 8 39 C10 43, 14 43, 17 40 Z" fill="#f7c879" fillOpacity="0.82" />
       <path
-        d="M21 10 C25 7, 29 9, 30 13 C33 14, 38 15, 40 17 C38 19, 33 19, 28 19 C27 24, 31 30, 30 38 C30 46, 23 51, 23 59 C23 64, 28 66, 31 63 C33 61, 32 57, 29 58 C31 56, 36 59, 34 65 C31 70, 22 70, 18 64 C14 58, 16 48, 18 42 C14 35, 14 27, 17 20 C16 16, 17 12, 21 10 Z"
-        fill="#f0ad62"
-        fillOpacity="0.94"
+        d="M9 8 L1 3.5 C3 6.5, 3 9.5, 1 12.5 Z"
+        fill={fill}
+        fillOpacity={tone === "deep" ? "0.34" : "0.30"}
       />
-      <path d="M19 28 C23 29, 26 29, 29 28 M18 36 C22 37, 26 37, 29 36 M19 44 C22 45, 25 44, 27 43" stroke="#fff7e6" strokeOpacity="0.68" strokeWidth="1" strokeLinecap="round" />
-      <circle cx="25.5" cy="14.5" r="1.7" fill="#ffffff" />
-      <circle cx="25.8" cy="14.5" r="1" fill="#082823" />
+      <path
+        d="M8 8 C13 3.2, 23 3.2, 33 8 C23 12.8, 13 12.8, 8 8 Z"
+        fill={fill}
+        fillOpacity={tone === "deep" ? "0.42" : "0.38"}
+      />
     </svg>
   );
 }
 
-function MiniMoonJelly() {
+/**
+ * Tiny indistinct drifting sea-wisp / baby jelly silhouette (soft monochrome tint).
+ */
+function MistWispSilhouette({ tone = "light" }: { tone?: "light" | "deep" }) {
+  const fill = tone === "deep" ? "#c2ede2" : "#0f5046";
+  return (
+    <svg viewBox="0 0 26 36" fill="none" className="h-full w-full blur-[0.5px]">
+      <path
+        d="M5 15 C5 7, 9 4, 13 4 C17 4, 21 7, 21 15 C18 17, 15 16, 13 17 C11 16, 8 17, 5 15 Z"
+        fill={fill}
+        fillOpacity={tone === "deep" ? "0.38" : "0.32"}
+      />
+      <path
+        d="M9 17 C8 23, 10 28, 9 33 M13 17 C14 24, 12 29, 13 34 M17 17 C18 23, 16 28, 17 32"
+        stroke={fill}
+        strokeOpacity={tone === "deep" ? "0.28" : "0.24"}
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Tiny double-fry atmospheric shimmer pair peeking out from behind book spine.
+ */
+function MistFryPairSilhouette({
+  flip = false,
+  tone = "light",
+}: {
+  flip?: boolean;
+  tone?: "light" | "deep";
+}) {
+  const fill = tone === "deep" ? "#bce8dd" : "#0e4b42";
   return (
     <svg
-      viewBox="0 0 60 76"
+      viewBox="0 0 42 26"
       fill="none"
-      className="h-full w-full drop-shadow-[0_3px_8px_rgba(8,46,41,0.3)]"
+      className={`h-full w-full blur-[0.45px] ${flip ? "-scale-x-100" : ""}`}
     >
-      <path d="M20 32 C18 46, 23 56, 19 68 M30 33 C28 48, 34 58, 29 72 M40 32 C42 46, 37 56, 41 66" stroke="#c3f4e8" strokeOpacity="0.78" strokeWidth="1.3" strokeLinecap="round" />
-      <path
-        d="M11 31 C11 14, 20 8, 30 8 C40 8, 49 14, 49 31 C43 35, 37 32, 30 34 C23 36, 17 32, 11 31 Z"
-        fill="#b8f2e5"
-        fillOpacity="0.86"
-      />
-      <ellipse cx="30" cy="22" rx="11" ry="7" fill="#f7c47a" fillOpacity="0.58" />
-      <path d="M16 26 C18 16, 23 12, 30 12 C37 12, 42 16, 44 26" stroke="#ffffff" strokeOpacity="0.82" strokeWidth="1.2" strokeLinecap="round" />
+      <g transform="translate(8 2) scale(0.75)" opacity="0.88">
+        <path d="M6 6 L0 3 L1.5 6 L0 9 Z" fill={fill} fillOpacity="0.34" />
+        <path d="M5 6 C10 2.5, 18 2.5, 25 6 C18 9.5, 10 9.5, 5 6 Z" fill={fill} fillOpacity="0.4" />
+      </g>
+      <g transform="translate(2 14) scale(0.62)" opacity="0.72">
+        <path d="M6 6 L0 3 L1.5 6 L0 9 Z" fill={fill} fillOpacity="0.32" />
+        <path d="M5 6 C10 2.5, 18 2.5, 25 6 C18 9.5, 10 9.5, 5 6 Z" fill={fill} fillOpacity="0.36" />
+      </g>
     </svg>
   );
 }
 
-interface CritterSpec {
+interface BehindCritterSpec {
   id: string;
-  kind: "fish-coral" | "fish-aqua" | "fish-gold" | "seahorse" | "jelly";
+  kind: "minnow" | "wisp" | "fry-pair";
   posClass: string;
   sizeClass: string;
   flip?: boolean;
@@ -282,156 +223,161 @@ interface CritterSpec {
   bubbleOrigin: { left: string; top: string };
 }
 
-const CRITTER_PRESETS: CritterSpec[][] = [
+/**
+ * Positioned strictly BEHIND the closed book (`z-0`, under `EmbossedBookCover` at `z-10`),
+ * peeking subtly out from behind the dark hardcover edges with tiny hazy proportions.
+ */
+const BEHIND_CRITTER_PRESETS: BehindCritterSpec[][] = [
   [
     {
-      id: "c0-a",
-      kind: "fish-coral",
-      posClass: "top-[10%] -right-4 sm:-right-5",
-      sizeClass: "h-7 w-11 sm:h-8 sm:w-13",
-      escapeX: 84,
-      escapeY: -44,
-      escapeRotate: -24,
-      returnDelay: 0.45,
-      bubbleOrigin: { left: "95%", top: "14%" },
-    },
-    {
-      id: "c0-b",
-      kind: "seahorse",
-      posClass: "bottom-[14%] -left-3 sm:-left-4",
-      sizeClass: "h-10 w-6 sm:h-12 sm:w-7",
-      escapeX: -72,
-      escapeY: -52,
-      escapeRotate: -18,
-      returnDelay: 0.62,
-      bubbleOrigin: { left: "4%", top: "82%" },
-    },
-    {
-      id: "c0-c",
-      kind: "fish-aqua",
-      posClass: "bottom-[22%] -right-4",
-      sizeClass: "h-6 w-10 sm:h-7 sm:w-11",
-      flip: true,
-      escapeX: 92,
-      escapeY: 28,
-      escapeRotate: 18,
-      returnDelay: 0.54,
-      bubbleOrigin: { left: "94%", top: "74%" },
-    },
-  ],
-  [
-    {
-      id: "c1-a",
-      kind: "jelly",
-      posClass: "-top-4 left-[12%]",
-      sizeClass: "h-11 w-9 sm:h-13 sm:w-10",
-      escapeX: -54,
-      escapeY: -86,
-      escapeRotate: -14,
-      returnDelay: 0.52,
-      bubbleOrigin: { left: "16%", top: "2%" },
-    },
-    {
-      id: "c1-b",
-      kind: "fish-gold",
-      posClass: "top-[36%] -right-5",
-      sizeClass: "h-7 w-11 sm:h-8 sm:w-13",
-      escapeX: 94,
-      escapeY: -26,
+      id: "b0-a",
+      kind: "fry-pair",
+      posClass: "top-[14%] -right-5",
+      sizeClass: "h-4 w-7",
+      escapeX: 58,
+      escapeY: -34,
       escapeRotate: -16,
-      returnDelay: 0.44,
-      bubbleOrigin: { left: "96%", top: "38%" },
+      returnDelay: 0.5,
+      bubbleOrigin: { left: "100%", top: "16%" },
     },
     {
-      id: "c1-c",
-      kind: "fish-coral",
-      posClass: "bottom-[12%] -left-4",
-      sizeClass: "h-6 w-10 sm:h-7 sm:w-11",
+      id: "b0-b",
+      kind: "minnow",
+      posClass: "bottom-[22%] -left-4",
+      sizeClass: "h-3 w-6",
       flip: true,
-      escapeX: -88,
-      escapeY: 24,
-      escapeRotate: -20,
-      returnDelay: 0.6,
-      bubbleOrigin: { left: "4%", top: "84%" },
+      escapeX: -54,
+      escapeY: -22,
+      escapeRotate: 14,
+      returnDelay: 0.65,
+      bubbleOrigin: { left: "0%", top: "76%" },
+    },
+    {
+      id: "b0-c",
+      kind: "wisp",
+      posClass: "-top-4 left-[20%]",
+      sizeClass: "h-6 w-4",
+      escapeX: -32,
+      escapeY: -56,
+      escapeRotate: -10,
+      returnDelay: 0.58,
+      bubbleOrigin: { left: "22%", top: "0%" },
     },
   ],
   [
     {
-      id: "c2-a",
-      kind: "fish-aqua",
-      posClass: "top-[14%] -left-4 sm:-left-5",
-      sizeClass: "h-7 w-11 sm:h-8 sm:w-13",
-      flip: true,
-      escapeX: -88,
-      escapeY: -40,
-      escapeRotate: 22,
-      returnDelay: 0.46,
-      bubbleOrigin: { left: "4%", top: "18%" },
+      id: "b1-a",
+      kind: "wisp",
+      posClass: "-top-4 right-[22%]",
+      sizeClass: "h-6 w-4",
+      escapeX: 34,
+      escapeY: -54,
+      escapeRotate: 12,
+      returnDelay: 0.54,
+      bubbleOrigin: { left: "78%", top: "0%" },
     },
     {
-      id: "c2-b",
-      kind: "seahorse",
-      posClass: "bottom-[16%] -right-3 sm:-right-4",
-      sizeClass: "h-10 w-6 sm:h-12 sm:w-7",
+      id: "b1-b",
+      kind: "minnow",
+      posClass: "top-[34%] -right-4",
+      sizeClass: "h-3 w-6",
+      escapeX: 60,
+      escapeY: -18,
+      escapeRotate: -12,
+      returnDelay: 0.48,
+      bubbleOrigin: { left: "100%", top: "36%" },
+    },
+    {
+      id: "b1-c",
+      kind: "fry-pair",
+      posClass: "bottom-[18%] -left-5",
+      sizeClass: "h-4 w-7",
       flip: true,
-      escapeX: 74,
-      escapeY: -48,
+      escapeX: -56,
+      escapeY: 18,
+      escapeRotate: -14,
+      returnDelay: 0.62,
+      bubbleOrigin: { left: "0%", top: "80%" },
+    },
+  ],
+  [
+    {
+      id: "b2-a",
+      kind: "minnow",
+      posClass: "top-[18%] -left-4",
+      sizeClass: "h-3 w-6",
+      flip: true,
+      escapeX: -56,
+      escapeY: -30,
       escapeRotate: 16,
-      returnDelay: 0.64,
-      bubbleOrigin: { left: "94%", top: "78%" },
+      returnDelay: 0.5,
+      bubbleOrigin: { left: "0%", top: "20%" },
     },
     {
-      id: "c2-c",
-      kind: "jelly",
-      posClass: "-top-4 right-[14%]",
-      sizeClass: "h-10 w-8 sm:h-12 sm:w-10",
-      escapeX: 56,
-      escapeY: -84,
-      escapeRotate: 15,
-      returnDelay: 0.55,
-      bubbleOrigin: { left: "82%", top: "2%" },
+      id: "b2-b",
+      kind: "fry-pair",
+      posClass: "bottom-[24%] -right-5",
+      sizeClass: "h-4 w-7",
+      escapeX: 58,
+      escapeY: -20,
+      escapeRotate: -12,
+      returnDelay: 0.6,
+      bubbleOrigin: { left: "100%", top: "74%" },
+    },
+    {
+      id: "b2-c",
+      kind: "wisp",
+      posClass: "-top-4 left-[64%]",
+      sizeClass: "h-6 w-4",
+      escapeX: 28,
+      escapeY: -54,
+      escapeRotate: 10,
+      returnDelay: 0.56,
+      bubbleOrigin: { left: "66%", top: "0%" },
     },
   ],
 ];
 
-function renderMiniCritter(spec: CritterSpec) {
+function renderBehindSilhouette(
+  spec: BehindCritterSpec,
+  tone: "light" | "deep"
+) {
   switch (spec.kind) {
-    case "fish-coral":
-      return <MiniCoralFish flip={spec.flip} hue="coral" />;
-    case "fish-aqua":
-      return <MiniCoralFish flip={spec.flip} hue="aqua" />;
-    case "fish-gold":
-      return <MiniCoralFish flip={spec.flip} hue="gold" />;
-    case "seahorse":
-      return <MiniBabySeahorse flip={spec.flip} />;
-    case "jelly":
-      return <MiniMoonJelly />;
+    case "minnow":
+      return <MistMinnowSilhouette flip={spec.flip} tone={tone} />;
+    case "wisp":
+      return <MistWispSilhouette tone={tone} />;
+    case "fry-pair":
+      return <MistFryPairSilhouette flip={spec.flip} tone={tone} />;
   }
 }
 
 /**
- * Interactive Perched Sea Critters on Closed Books:
- * - While untouched, 3 tiny watercolor sea creatures rest gently along the book edges.
- * - On hover / touch (`fleeing = true`), they startle and dart away quickly in curved
- *   arcs leaving tiny scatter bubbles behind.
- * - After pointer leaves, they cautiously swim back to perch on the cover again.
+ * V21 Awwwards Behind-Book Sheltering Sea Silhouettes:
+ * - Sits strictly BEHIND the closed book (`z-0` behind `EmbossedBookCover` `z-10`).
+ * - Tiny, hazy, undetailed sea-mist silhouettes peeking shyly past the book edges.
+ * - On hover / touch (`fleeing`), they dart smoothly outward into open water
+ *   releasing whisper-thin micro-bubbles, then drift calmly back behind the book.
  */
 export function BookPerchedCritters({
   variantIndex,
   fleeing,
   fleeCount,
+  tone = "light",
 }: {
   variantIndex: number;
   fleeing: boolean;
   fleeCount: number;
+  tone?: "light" | "deep";
 }) {
   const reduce = useReducedMotion();
-  const critters = CRITTER_PRESETS[variantIndex % CRITTER_PRESETS.length];
+  const critters =
+    BEHIND_CRITTER_PRESETS[variantIndex % BEHIND_CRITTER_PRESETS.length];
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-20 overflow-visible"
+      className="pointer-events-none absolute inset-0 z-0 overflow-visible"
     >
       {critters.map((c, idx) => (
         <motion.div
@@ -439,13 +385,13 @@ export function BookPerchedCritters({
           initial={false}
           animate={
             reduce
-              ? { opacity: fleeing ? 0.2 : 1 }
+              ? { opacity: fleeing ? 0.15 : 0.85 }
               : fleeing
               ? {
                   x: c.escapeX,
                   y: c.escapeY,
                   rotate: c.escapeRotate,
-                  scale: 0.72,
+                  scale: 0.78,
                   opacity: 0,
                 }
               : {
@@ -453,17 +399,17 @@ export function BookPerchedCritters({
                   y: 0,
                   rotate: 0,
                   scale: 1,
-                  opacity: 0.96,
+                  opacity: 0.9,
                 }
           }
           transition={
             fleeing
               ? {
-                  duration: 0.56 + idx * 0.07,
-                  ease: [0.14, 0.86, 0.22, 1],
+                  duration: 0.54 + idx * 0.07,
+                  ease: [0.16, 0.84, 0.24, 1],
                 }
               : {
-                  duration: 1.05 + idx * 0.1,
+                  duration: 1.1 + idx * 0.1,
                   delay: c.returnDelay,
                   ease: [0.22, 0.65, 0.36, 1],
                 }
@@ -472,33 +418,33 @@ export function BookPerchedCritters({
         >
           <div
             className="animate-critter-perch h-full w-full"
-            style={{ animationDelay: `${idx * 0.85}s` }}
+            style={{ animationDelay: `${idx * 0.95}s` }}
           >
-            {renderMiniCritter(c)}
+            {renderBehindSilhouette(c, tone)}
           </div>
         </motion.div>
       ))}
 
-      {/* Startled scatter bubbles released at the moment critters dart away */}
+      {/* Subtle hairline micro-bubbles released behind the edge when fry dart away */}
       {!reduce && fleeCount > 0 && (
         <AnimatePresence>
           {critters.map((c, idx) => (
             <motion.span
               key={`scb-${fleeCount}-${c.id}`}
-              initial={{ opacity: 0.85, scale: 0.4, x: 0, y: 0 }}
+              initial={{ opacity: 0.55, scale: 0.45, x: 0, y: 0 }}
               animate={{
                 opacity: 0,
-                scale: 1.25,
-                x: c.escapeX * 0.24,
-                y: -44 - idx * 10,
+                scale: 1.15,
+                x: c.escapeX * 0.28,
+                y: -36 - idx * 8,
               }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.85 + idx * 0.08, ease: "easeOut" }}
+              transition={{ duration: 0.82 + idx * 0.08, ease: "easeOut" }}
               style={{
                 left: c.bubbleOrigin.left,
                 top: c.bubbleOrigin.top,
               }}
-              className="absolute h-2.5 w-2.5 rounded-full border border-white/85 bg-white/45"
+              className="absolute h-1.5 w-1.5 rounded-full border border-white/65 bg-white/30"
             />
           ))}
         </AnimatePresence>
@@ -510,32 +456,32 @@ export function BookPerchedCritters({
 /* === GPU BUBBLE BURSTS ON BOOK OPEN & DIRECTIONAL PAGE FLIP === */
 
 const OPEN_BUBBLE_SPECS = [
-  { left: 26, top: 72, size: 8, rise: 118, sway: -14, delay: 0.04, dur: 1.25 },
-  { left: 34, top: 58, size: 12, rise: 148, sway: 16, delay: 0.08, dur: 1.45 },
-  { left: 41, top: 78, size: 7, rise: 108, sway: -10, delay: 0.14, dur: 1.18 },
-  { left: 47, top: 48, size: 14, rise: 162, sway: 12, delay: 0.02, dur: 1.55 },
-  { left: 50, top: 66, size: 9, rise: 138, sway: -16, delay: 0.1, dur: 1.35 },
-  { left: 53, top: 38, size: 6, rise: 96, sway: 11, delay: 0.18, dur: 1.15 },
-  { left: 58, top: 74, size: 11, rise: 144, sway: -12, delay: 0.06, dur: 1.42 },
-  { left: 64, top: 54, size: 13, rise: 154, sway: 18, delay: 0.12, dur: 1.5 },
-  { left: 70, top: 68, size: 7, rise: 112, sway: -9, delay: 0.2, dur: 1.22 },
-  { left: 75, top: 46, size: 10, rise: 132, sway: 14, delay: 0.09, dur: 1.38 },
-  { left: 31, top: 42, size: 6, rise: 92, sway: -12, delay: 0.16, dur: 1.12 },
-  { left: 44, top: 84, size: 10, rise: 128, sway: 15, delay: 0.22, dur: 1.4 },
-  { left: 61, top: 34, size: 8, rise: 104, sway: -13, delay: 0.15, dur: 1.24 },
-  { left: 50, top: 28, size: 11, rise: 118, sway: 9, delay: 0.05, dur: 1.32 },
+  { left: 26, top: 72, size: 7, rise: 118, sway: -14, delay: 0.04, dur: 1.25 },
+  { left: 34, top: 58, size: 10, rise: 144, sway: 16, delay: 0.08, dur: 1.45 },
+  { left: 41, top: 78, size: 6, rise: 108, sway: -10, delay: 0.14, dur: 1.18 },
+  { left: 47, top: 48, size: 12, rise: 158, sway: 12, delay: 0.02, dur: 1.55 },
+  { left: 50, top: 66, size: 8, rise: 136, sway: -16, delay: 0.1, dur: 1.35 },
+  { left: 53, top: 38, size: 5, rise: 96, sway: 11, delay: 0.18, dur: 1.15 },
+  { left: 58, top: 74, size: 9, rise: 142, sway: -12, delay: 0.06, dur: 1.42 },
+  { left: 64, top: 54, size: 11, rise: 150, sway: 18, delay: 0.12, dur: 1.5 },
+  { left: 70, top: 68, size: 6, rise: 112, sway: -9, delay: 0.2, dur: 1.22 },
+  { left: 75, top: 46, size: 9, rise: 130, sway: 14, delay: 0.09, dur: 1.38 },
+  { left: 31, top: 42, size: 5, rise: 92, sway: -12, delay: 0.16, dur: 1.12 },
+  { left: 44, top: 84, size: 8, rise: 126, sway: 15, delay: 0.22, dur: 1.4 },
+  { left: 61, top: 34, size: 7, rise: 104, sway: -13, delay: 0.15, dur: 1.24 },
+  { left: 50, top: 28, size: 9, rise: 116, sway: 9, delay: 0.05, dur: 1.32 },
 ];
 
 const FLIP_BUBBLE_SPECS = [
-  { baseLeft: 56, top: 68, size: 9, rise: 92, sweep: 54, delay: 0.02, dur: 1.02 },
-  { baseLeft: 62, top: 52, size: 12, rise: 112, sweep: 72, delay: 0.06, dur: 1.18 },
-  { baseLeft: 50, top: 42, size: 7, rise: 82, sweep: 46, delay: 0.1, dur: 0.96 },
-  { baseLeft: 68, top: 60, size: 10, rise: 104, sweep: 84, delay: 0.04, dur: 1.14 },
-  { baseLeft: 54, top: 76, size: 6, rise: 78, sweep: 42, delay: 0.14, dur: 0.94 },
-  { baseLeft: 60, top: 34, size: 11, rise: 96, sweep: 66, delay: 0.08, dur: 1.08 },
-  { baseLeft: 46, top: 58, size: 8, rise: 88, sweep: 52, delay: 0.12, dur: 1.05 },
-  { baseLeft: 72, top: 44, size: 7, rise: 84, sweep: 76, delay: 0.07, dur: 1.0 },
-  { baseLeft: 52, top: 28, size: 9, rise: 76, sweep: 58, delay: 0.15, dur: 1.06 },
+  { baseLeft: 56, top: 68, size: 8, rise: 92, sweep: 54, delay: 0.02, dur: 1.02 },
+  { baseLeft: 62, top: 52, size: 10, rise: 112, sweep: 72, delay: 0.06, dur: 1.18 },
+  { baseLeft: 50, top: 42, size: 6, rise: 82, sweep: 46, delay: 0.1, dur: 0.96 },
+  { baseLeft: 68, top: 60, size: 9, rise: 104, sweep: 84, delay: 0.04, dur: 1.14 },
+  { baseLeft: 54, top: 76, size: 5, rise: 78, sweep: 42, delay: 0.14, dur: 0.94 },
+  { baseLeft: 60, top: 34, size: 9, rise: 96, sweep: 66, delay: 0.08, dur: 1.08 },
+  { baseLeft: 46, top: 58, size: 7, rise: 88, sweep: 52, delay: 0.12, dur: 1.05 },
+  { baseLeft: 72, top: 44, size: 6, rise: 84, sweep: 76, delay: 0.07, dur: 1.0 },
+  { baseLeft: 52, top: 28, size: 8, rise: 76, sweep: 58, delay: 0.15, dur: 1.06 },
 ];
 
 function SingleBurstLayer({
@@ -559,8 +505,8 @@ function SingleBurstLayer({
             key={`${burst.id}-o-${i}`}
             initial={{ opacity: 0, scale: 0.35, x: 0, y: 0 }}
             animate={{
-              opacity: [0, 0.92, 0.82, 0],
-              scale: [0.35, 1.04, 0.94, 0.78],
+              opacity: [0, 0.85, 0.72, 0],
+              scale: [0.35, 1.02, 0.92, 0.76],
               x: [0, b.sway, -b.sway * 0.45],
               y: [0, -b.rise * 0.55, -b.rise],
             }}
@@ -575,14 +521,14 @@ function SingleBurstLayer({
               width: b.size,
               height: b.size,
             }}
-            className="absolute block rounded-full border border-white/85 bg-gradient-to-br from-white/75 via-[#d8f6ee]/40 to-[#5ebdad]/25 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9),0_2px_6px_rgba(10,58,50,0.18)] will-change-transform"
+            className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#d8f6ee]/35 to-[#5ebdad]/20 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.85)] will-change-transform"
           />
         ))}
       </div>
     );
   }
 
-  const dir = burst.dir ?? 1; // 1 = forward page turn (right -> left), -1 = backward (left -> right)
+  const dir = burst.dir ?? 1;
 
   return (
     <div className="pointer-events-none absolute inset-0 z-50 overflow-visible">
@@ -594,8 +540,8 @@ function SingleBurstLayer({
             key={`${burst.id}-f-${i}`}
             initial={{ opacity: 0, scale: 0.35, x: 0, y: 0 }}
             animate={{
-              opacity: [0, 0.88, 0.75, 0],
-              scale: [0.35, 1, 0.86],
+              opacity: [0, 0.82, 0.68, 0],
+              scale: [0.35, 1, 0.84],
               x: [0, travelX * 0.62, travelX],
               y: [0, -b.rise * 0.48, -b.rise],
             }}
@@ -610,7 +556,7 @@ function SingleBurstLayer({
               width: b.size,
               height: b.size,
             }}
-            className="absolute block rounded-full border border-white/85 bg-gradient-to-br from-white/75 via-[#d8f6ee]/38 to-[#5ebdad]/22 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.88)] will-change-transform"
+            className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#d8f6ee]/35 to-[#5ebdad]/18 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.82)] will-change-transform"
           />
         );
       })}
@@ -620,7 +566,6 @@ function SingleBurstLayer({
 
 /**
  * Self-cleaning GPU bubble burst emitter for PhysicalBookStage.
- * Renders rising glossy ocean bubbles when opening a book or sweeping pages.
  */
 export function BookBubbleBurst({
   bursts,

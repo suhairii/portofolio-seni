@@ -667,20 +667,23 @@ export function SubgroupSliderSection({
                       whileTap={reduce ? undefined : { scale: 0.985 }}
                       className="group relative mx-auto aspect-[4/4.85] w-full max-w-[330px] cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b]"
                     >
-                      <EmbossedBookCover
-                        sectionTitle={section.title}
-                        chapterTitle={chapter.title}
-                        coverImage={chapter.coverImage}
-                        coverRotation={chapter.coverRotation}
-                        pageCount={chapter.items.length}
-                        variant="shelf"
-                        hintText="Select Volume"
-                      />
                       <BookPerchedCritters
                         variantIndex={idx}
                         fleeing={fleeingBookId === chapter.id}
                         fleeCount={fleeCounts[chapter.id] ?? 0}
+                        tone={tone}
                       />
+                      <div className="relative z-10 h-full w-full">
+                        <EmbossedBookCover
+                          sectionTitle={section.title}
+                          chapterTitle={chapter.title}
+                          coverImage={chapter.coverImage}
+                          coverRotation={chapter.coverRotation}
+                          pageCount={chapter.items.length}
+                          variant="shelf"
+                          hintText="Select Volume"
+                        />
+                      </div>
                     </motion.button>
                   ))}
                 </div>
@@ -703,20 +706,23 @@ export function SubgroupSliderSection({
                     whileTap={reduce ? undefined : { scale: 0.99 }}
                     className={`group relative mx-auto block w-full cursor-pointer overflow-visible text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] md:w-1/2 ${BOOK_STAGE_HEIGHT_CLASS}`}
                   >
-                    <EmbossedBookCover
-                      sectionTitle={section.title}
-                      chapterTitle={activeChapter.title}
-                      coverImage={activeChapter.coverImage}
-                      coverRotation={activeChapter.coverRotation}
-                      pageCount={activeChapter.items.length}
-                      variant="large"
-                      hintText="Click Book to Open"
-                    />
                     <BookPerchedCritters
                       variantIndex={safeChapterIdx}
                       fleeing={fleeingBookId === activeChapter.id}
                       fleeCount={fleeCounts[activeChapter.id] ?? 0}
+                      tone={tone}
                     />
+                    <div className="relative z-10 h-full w-full">
+                      <EmbossedBookCover
+                        sectionTitle={section.title}
+                        chapterTitle={activeChapter.title}
+                        coverImage={activeChapter.coverImage}
+                        coverRotation={activeChapter.coverRotation}
+                        pageCount={activeChapter.items.length}
+                        variant="large"
+                        hintText="Click Book to Open"
+                      />
+                    </div>
                   </motion.button>
                 </div>
               )}

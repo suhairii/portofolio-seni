@@ -2,9 +2,7 @@
 
 import { useMemo } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "motion/react";
 import { isExternalUnoptimizedUrl, type Artwork } from "@/data/artworks";
-import { EASE_OCEAN } from "@/lib/motion";
 import {
   getArtworkRotationStyle,
   normalizeRotationDeg,
@@ -16,287 +14,588 @@ interface SilkFilmstripHeroProps {
   onInspect: (art: Artwork) => void;
 }
 
-interface RibbonRowProps {
-  items: Artwork[];
-  direction: "ltr" | "rtl";
-  durationSec: number;
-  tiltClass: string;
-  frameSizeClass: string;
+interface RibbonArtworkCellProps {
+  art: Artwork;
   onInspect: (art: Artwork) => void;
+  sizes: string;
 }
 
-function FilmstripBand({
-  items,
-  direction,
-  durationSec,
-  tiltClass,
-  frameSizeClass,
+/**
+ * Flush edge-to-edge fine-art print segment inside a curved silk ribbon band.
+ * Completely static & poised (no continuous motion), with subtle editorial hover
+ * and click-to-inspect Lightbox.
+ */
+function RibbonArtworkCell({
+  art,
   onInspect,
-}: RibbonRowProps) {
-  const reduce = useReducedMotion();
-
-  // Ensure enough items so the seamless -50% loop spans wide ultra-wide screens cleanly
-  const baseStrip = useMemo(() => {
-    if (items.length === 0) return [];
-    const out: Artwork[] = [];
-    while (out.length < Math.max(8, items.length)) {
-      out.push(...items);
-    }
-    return out;
-  }, [items]);
-
-  const doubled = useMemo(() => [...baseStrip, ...baseStrip], [baseStrip]);
+  sizes,
+}: RibbonArtworkCellProps) {
+  const deg = normalizeRotationDeg(art.rotation);
+  const isRotated = deg !== 0;
 
   return (
-    <div
-      className={`film-ribbon-track relative -mx-8 sm:-mx-14 ${tiltClass}`}
-      style={{
-        maskImage:
-          "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.88) 7%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 82%, rgba(0,0,0,0.88) 93%, transparent 100%)",
-        WebkitMaskImage:
-          "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.88) 7%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 82%, rgba(0,0,0,0.88) 93%, transparent 100%)",
-      }}
+    <button
+      type="button"
+      onClick={() => onInspect(art)}
+      aria-label={`Inspect ${art.title}`}
+      className="group relative h-full w-full cursor-pointer overflow-hidden bg-[#f2f0e8] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#136d5f]"
     >
-      {/* Translucent Silk-Filmstrip Track Backing with Warm Ivory-Gold Film Borders */}
-      <div className="relative border-y border-[#fff9ec]/75 bg-gradient-to-b from-[#f8f5ec]/58 via-[#edf6f2]/32 to-[#d8eee7]/20 py-2 shadow-[0_22px_48px_-26px_rgba(12,62,54,0.22)] backdrop-blur-[1px] sm:py-2.5">
-        {/* Subtle fine-art cinema reel hairline ticks along top & bottom silk borders */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[3px] h-[3px] opacity-35"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(19,109,95,0.45) 0px, rgba(19,109,95,0.45) 10px, transparent 10px, transparent 22px)",
-          }}
+      <div
+        className={`relative h-full w-full ${
+          isRotated ? "flex items-center justify-center bg-[#f4f1ea]" : ""
+        }`}
+        style={isRotated ? getArtworkRotationStyle(deg) : undefined}
+      >
+        <Image
+          src={art.image}
+          alt={art.title}
+          fill
+          sizes={sizes}
+          unoptimized={isExternalUnoptimizedUrl(art.image)}
+          className={`${
+            isRotated ? "object-contain" : "object-cover"
+          } transition-transform duration-500 ease-out group-hover:scale-[1.045]`}
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[3px] h-[3px] opacity-30"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(19,109,95,0.4) 0px, rgba(19,109,95,0.4) 10px, transparent 10px, transparent 22px)",
-          }}
-        />
-
-        {/* Soft bottom atmospheric mist dissolution across each ribbon band (poster-style blend) */}
-        <div
-          className="overflow-hidden py-1"
-          style={{
-            maskImage:
-              "linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0.42) 100%)",
-            WebkitMaskImage:
-              "linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0.42) 100%)",
-          }}
-        >
-          <div
-            className={`flex w-max items-stretch gap-2.5 sm:gap-3.5 ${
-              reduce
-                ? ""
-                : direction === "ltr"
-                ? "animate-film-ltr"
-                : "animate-film-rtl"
-            }`}
-            style={
-              reduce
-                ? undefined
-                : { animationDuration: `${durationSec}s` }
-            }
-          >
-            {doubled.map((art, idx) => {
-              const deg = normalizeRotationDeg(art.rotation);
-              const isRotated = deg !== 0;
-
-              return (
-                <button
-                  key={`${art.id}-${idx}`}
-                  type="button"
-                  onClick={() => onInspect(art)}
-                  aria-label={`Inspect ${art.title}`}
-                  className={`group relative shrink-0 cursor-pointer overflow-hidden rounded-[2px] border border-[#ffffff]/65 bg-[#f9f7f2]/85 p-1 shadow-[0_8px_22px_-12px_rgba(8,46,41,0.28)] transition-all duration-500 hover:z-10 hover:scale-[1.035] hover:border-[#e48a3b]/70 hover:bg-[#f9f7f2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f] ${frameSizeClass}`}
-                >
-                  <div className="relative h-full w-full overflow-hidden bg-[#f4f1ea]">
-                    <div
-                      className={`relative h-full w-full ${
-                        isRotated ? "flex items-center justify-center" : ""
-                      }`}
-                      style={
-                        isRotated ? getArtworkRotationStyle(deg) : undefined
-                      }
-                    >
-                      <Image
-                        src={art.image}
-                        alt={art.title}
-                        fill
-                        sizes="(max-width: 640px) 150px, 230px"
-                        unoptimized={isExternalUnoptimizedUrl(art.image)}
-                        className={`${
-                          isRotated ? "object-contain" : "object-cover"
-                        } opacity-[0.92] transition-all duration-700 ease-out group-hover:scale-[1.05] group-hover:opacity-100`}
-                      />
-                    </div>
-
-                    {/* Painterly pastel sky-mist wash softening edges into background */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#dff0ea]/50 via-transparent to-[#ffffff]/12 transition-opacity duration-500 group-hover:opacity-0"
-                    />
-
-                    {/* Subtle hover title ribbon */}
-                    <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-[#082e29]/82 via-[#082e29]/45 to-transparent px-2.5 pb-1.5 pt-5 text-left font-display text-xs font-medium text-[#f8fcfa] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:text-sm">
-                      <span className="block truncate">{art.title}</span>
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
-    </div>
+
+      {/* Subtle painterly veil softening art tones into silk-sky palette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#ffffff]/10 via-transparent to-[#d6ece5]/52 transition-opacity duration-300 group-hover:opacity-15"
+      />
+
+      {/* Quiet museum hover caption positioned inside safe center-upper zone (never clipped by curve) */}
+      <span className="pointer-events-none absolute inset-x-1.5 top-1/2 -translate-y-1/2 rounded-[2px] bg-[#082e29]/78 px-2 py-1 text-center font-display text-[11px] font-medium leading-tight text-[#f8fcfa] opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100 sm:text-xs">
+        <span className="block truncate">{art.title}</span>
+      </span>
+    </button>
   );
 }
 
 /**
- * V20 Signature Hero Showcase - Serpentine Silk Filmstrip Ribbon:
- * Inspired by flowing silk exhibition posters: ALL live portfolio artworks flow
- * slowly across 3 gracefully angled silk-filmstrip tiers linked by translucent
- * S-curve ribbon bends, softly veiled by drifting foreground sky clouds, with the
- * lowest ribbon plunging naturally behind the foaming ocean waterline waves.
+ * Splits all artworks proportionally across N tiers so 100% of the live collection
+ * is displayed cleanly inside the curved silk ribbon.
+ */
+function partitionByWeights(items: Artwork[], weights: number[]): Artwork[][] {
+  if (items.length === 0) return weights.map(() => []);
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+  const result: Artwork[][] = [];
+  let cursor = 0;
+
+  for (let i = 0; i < weights.length; i++) {
+    const remainingTiers = weights.length - i;
+    const remainingItems = items.length - cursor;
+    if (remainingItems <= 0) {
+      result.push([]);
+      continue;
+    }
+    const count =
+      i === weights.length - 1
+        ? remainingItems
+        : Math.max(
+            1,
+            Math.min(
+              remainingItems - (remainingTiers - 1),
+              Math.round((weights[i] / totalWeight) * items.length)
+            )
+          );
+    result.push(items.slice(cursor, cursor + count));
+    cursor += count;
+  }
+
+  return result;
+}
+
+/**
+ * V21 Awwwards Sculpted Serpentine Silk Ribbon Hero:
+ * Inspired by "In the flow of silk 2025" & "Hoa Sac Phu Nu Viet":
+ * - True continuous S-curve silk ribbon geometry using normalized SVG clipPaths
+ *   paired with matching ivory-cream sculpted ribbon fold turns.
+ * - Emerges organically out of sunlit luminous clouds at top-left, weaves gracefully
+ *   down the Hero canvas displaying ALL live artworks edge-to-edge, and plunges its
+ *   lower tail directly behind the foaming OceanSurfaceHorizon waves.
+ * - 100% static & poised (zero running marquee animation), letting the sculptural
+ *   silhouette, cloud mist, and artworks command quiet editorial elegance.
  */
 export function SilkFilmstripHero({
   artworks,
   onInspect,
 }: SilkFilmstripHeroProps) {
-  const reduce = useReducedMotion();
+  // Desktop: 4 sweeping serpentine tiers (7 + 8 + 9 + 8 = 32 works)
+  const desktopTiers = useMemo(
+    () => partitionByWeights(artworks, [7, 8, 9, 8]),
+    [artworks]
+  );
 
-  // Distribute ALL artworks evenly across 3 flowing ribbon bands (100% of library previewed!)
-  const [bandTop, bandMid, bandBottom] = useMemo(() => {
-    const a: Artwork[] = [];
-    const b: Artwork[] = [];
-    const c: Artwork[] = [];
-    artworks.forEach((art, idx) => {
-      if (idx % 3 === 0) a.push(art);
-      else if (idx % 3 === 1) b.push(art);
-      else c.push(art);
-    });
-    const fallback = artworks;
-    return [
-      a.length > 0 ? a : fallback,
-      b.length > 0 ? b : fallback,
-      c.length > 0 ? c : fallback,
-    ];
+  // Mobile: 8 graceful portrait S-curve sweeps of 4 artworks each (echoing portrait poster!)
+  const mobileTiers = useMemo(() => {
+    const perRow = 4;
+    const rows: Artwork[][] = [];
+    for (let i = 0; i < artworks.length; i += perRow) {
+      rows.push(artworks.slice(i, i + perRow));
+    }
+    return rows;
   }, [artworks]);
 
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.95, delay: 0.12, ease: EASE_OCEAN }}
-      className="relative left-1/2 w-screen -translate-x-1/2 pb-16 sm:pb-24"
-    >
-      {/* Subtle Whisper Gallery Count Tag tucked cleanly above Band 1 */}
-      <div className="relative z-30 mx-auto mb-3.5 flex max-w-[1380px] items-center justify-between px-5 text-[11px] font-medium text-[#2c5d55] sm:mb-5 sm:px-10">
-        <span className="font-mono uppercase tracking-wider opacity-85">
-          {artworks.length} Exhibited Works in Continuous Flow
-        </span>
-        <span className="hidden opacity-75 sm:inline">
-          Hover to pause · Click any frame to inspect
-        </span>
-      </div>
-
-      {/* Sweeping Translucent Silk S-Curve Connector Ribbon Behind the 3 Bands */}
+    <div className="relative pb-10 sm:pb-16">
+      {/* Global active SVG ClipPath definitions (must stay mounted & non-display:none for Chromium/Safari) */}
       <svg
         aria-hidden="true"
-        viewBox="0 0 1440 620"
-        preserveAspectRatio="none"
-        fill="none"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-80"
+        width="0"
+        height="0"
+        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
       >
         <defs>
-          <linearGradient id="silkConnectorRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fffdf7" stopOpacity="0.82" />
-            <stop offset="35%" stopColor="#f3f8f4" stopOpacity="0.65" />
-            <stop offset="72%" stopColor="#d9efe8" stopOpacity="0.52" />
-            <stop offset="100%" stopColor="#a7d7cc" stopOpacity="0.28" />
-          </linearGradient>
+          {/* Desktop Band 1: Emerges top-left from clouds, arcs gently toward right Silk U-Turn 1 */}
+          <clipPath id="silk-d-band-1" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.24 C 0.28,0.00 0.70,0.04 1,0.26 L 1,0.94 C 0.70,0.72 0.28,0.74 0,0.96 Z" />
+          </clipPath>
+          {/* Desktop Band 2: Sweeps back diagonally right-to-left into Silk U-Turn 2 */}
+          <clipPath id="silk-d-band-2" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.30 C 0.30,0.20 0.68,0.02 1,0.08 L 1,0.78 C 0.68,0.72 0.30,0.90 0,0.98 Z" />
+          </clipPath>
+          {/* Desktop Band 3: Grand centerpiece sweep left-to-far-right into Silk U-Turn 3 */}
+          <clipPath id="silk-d-band-3" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.14 C 0.32,0.00 0.70,0.08 1,0.28 L 1,0.94 C 0.70,0.74 0.32,0.68 0,0.84 Z" />
+          </clipPath>
+          {/* Desktop Band 4: Lower sweep curving downward to plunge directly behind ocean waves */}
+          <clipPath id="silk-d-band-4" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.28 C 0.34,0.12 0.72,0.02 1,0.12 L 1,0.84 C 0.70,0.80 0.34,0.94 0,1.00 Z" />
+          </clipPath>
+
+          {/* Mobile alternating S-curve silk sweeps (even = left->right arch, odd = right->left arch) */}
+          <clipPath id="silk-m-even" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.20 C 0.32,0.00 0.70,0.05 1,0.24 L 1,0.92 C 0.70,0.74 0.32,0.74 0,0.94 Z" />
+          </clipPath>
+          <clipPath id="silk-m-odd" clipPathUnits="objectBoundingBox">
+            <path d="M 0,0.24 C 0.30,0.05 0.68,0.00 1,0.20 L 1,0.94 C 0.68,0.74 0.30,0.74 0,0.92 Z" />
+          </clipPath>
         </defs>
-        {/* Serpentine S-curve silk fold echoing the exhibition poster references */}
-        <path
-          d="M-60 90 C380 42, 920 62, 1310 132 C1430 156, 1435 244, 1260 272 C880 332, 340 248, 110 326 C-30 374, 10 472, 240 502 C620 552, 1060 492, 1500 562"
-          stroke="url(#silkConnectorRibbon)"
-          strokeWidth="62"
-          strokeLinecap="round"
-        />
-        <path
-          d="M-60 90 C380 42, 920 62, 1310 132 C1430 156, 1435 244, 1260 272 C880 332, 340 248, 110 326 C-30 374, 10 472, 240 502 C620 552, 1060 492, 1500 562"
-          stroke="#e48a3b"
-          strokeOpacity="0.18"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
       </svg>
 
-      {/* 3 Flowing Silk-Filmstrip Artwork Tiers */}
-      <div className="relative z-10 space-y-5 sm:space-y-7">
-        {/* Band 1: Upper flowing ribbon drifting Left -> Right */}
-        <FilmstripBand
-          items={bandTop}
-          direction="ltr"
-          durationSec={56}
-          tiltClass="-rotate-[1.6deg]"
-          frameSizeClass="h-[118px] w-[142px] sm:h-[154px] sm:w-[192px] lg:h-[172px] lg:w-[218px]"
-          onInspect={onInspect}
-        />
+      {/* ===================================================================== */}
+      {/* DESKTOP & TABLET SCULPTED S-CURVE SILK RIBBON (1200 x 940 Canvas)     */}
+      {/* ===================================================================== */}
+      <div className="relative mx-auto hidden h-[740px] w-full max-w-[1340px] sm:block md:h-[820px] lg:h-[920px]">
+        {/* LAYER A: Sculpted Cream-Ivory Silk Ribbon U-Turn Loops & Fold Shadows (Behind Art Bands) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 940"
+          preserveAspectRatio="none"
+          fill="none"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+        >
+          <defs>
+            <linearGradient id="silkFoldGradR" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fffef9" stopOpacity="0.96" />
+              <stop offset="48%" stopColor="#eef6f2" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#cbe5dd" stopOpacity="0.72" />
+            </linearGradient>
+            <linearGradient id="silkFoldGradL" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#fffef9" stopOpacity="0.96" />
+              <stop offset="52%" stopColor="#ebf5f1" stopOpacity="0.86" />
+              <stop offset="100%" stopColor="#c2e0d7" stopOpacity="0.7" />
+            </linearGradient>
+            <linearGradient id="silkFoldShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#0f4f46" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#0f4f46" stopOpacity="0" />
+            </linearGradient>
+          </defs>
 
-        {/* Band 2: Main sweeping focal center ribbon drifting Right -> Left */}
-        <FilmstripBand
-          items={bandMid}
-          direction="rtl"
-          durationSec={64}
-          tiltClass="rotate-[1.15deg]"
-          frameSizeClass="h-[136px] w-[166px] sm:h-[178px] sm:w-[224px] lg:h-[202px] lg:w-[258px]"
-          onInspect={onInspect}
-        />
+          {/* Silk U-Turn 1 (Right Bend: Band 1 right edge -> Band 2 right start) */}
+          <path
+            d="M 930,113 C 1132,148 1152,254 994,281 L 994,439 C 1060,404 1086,294 930,260 Z"
+            fill="url(#silkFoldGradR)"
+          />
+          <path
+            d="M 932,218 C 1044,234 1062,324 994,366 L 994,439 C 1056,404 1082,294 932,260 Z"
+            fill="url(#silkFoldShadow)"
+          />
 
-        {/* Band 3: Lower ribbon drifting Left -> Right and plunging behind the Ocean Waves */}
-        <FilmstripBand
-          items={bandBottom}
-          direction="ltr"
-          durationSec={52}
-          tiltClass="-rotate-[1.25deg]"
-          frameSizeClass="h-[124px] w-[150px] sm:h-[164px] sm:w-[206px] lg:h-[184px] lg:w-[234px]"
-          onInspect={onInspect}
-        />
+          {/* Silk U-Turn 2 (Left Bend: Band 2 left end -> Band 3 left start) */}
+          <path
+            d="M 158,331 C 22,374 16,472 92,502 L 92,664 C 46,612 52,516 158,484 Z"
+            fill="url(#silkFoldGradL)"
+          />
+          <path
+            d="M 158,434 C 74,458 64,548 92,598 L 92,664 C 46,612 52,516 158,484 Z"
+            fill="url(#silkFoldShadow)"
+          />
+
+          {/* Silk U-Turn 3 (Right-Lower Bend: Band 3 right end -> Band 4 right start) */}
+          <path
+            d="M 1064,535 C 1192,584 1188,690 1006,720 L 1006,892 C 1110,842 1152,728 1064,686 Z"
+            fill="url(#silkFoldGradR)"
+          />
+          <path
+            d="M 1064,644 C 1138,674 1130,776 1006,826 L 1006,892 C 1110,842 1152,728 1064,686 Z"
+            fill="url(#silkFoldShadow)"
+          />
+
+          {/* Final Lower Silk Plunge Tail diving softly behind the foaming ocean surface waves */}
+          <path
+            d="M 194,758 C 98,796 86,876 138,940 L 298,940 C 234,922 204,884 194,852 Z"
+            fill="url(#silkFoldGradL)"
+            opacity="0.78"
+          />
+        </svg>
+
+        {/* Quiet Editorial Curatorial Annotations in Open Negative-Space Sky Pockets */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[5.5%] right-[3%] z-10 hidden max-w-[205px] text-right lg:block"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#285c54]/85">
+            {artworks.length} Exhibited Works
+          </p>
+          <p className="mt-1 font-display text-sm italic text-[#174b43]/80">
+            Select any work within the silk flow to inspect
+          </p>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[27%] left-[2.5%] z-10 hidden max-w-[165px] lg:block"
+        >
+          <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#285c54]/70">
+            Above The Tide
+          </p>
+          <p className="mt-1 font-display text-xs italic leading-relaxed text-[#184b43]/75">
+            From sunlit cloud mist into calm coastal waters
+          </p>
+        </div>
+
+        {/* LAYER B: 4 True Curved SVG-Clipped Artwork Bands (All 32 Artworks Edge-to-Edge) */}
+        {/* BAND 1 (Emerges out of top-left clouds -> curves toward Right Fold 1) */}
+        {desktopTiers[0] && desktopTiers[0].length > 0 && (
+          <div
+            className="absolute z-10"
+            style={{
+              left: "10%",
+              top: "6%",
+              width: "68%",
+              height: "23%",
+              filter: "drop-shadow(0 18px 24px rgba(10, 56, 49, 0.14))",
+            }}
+          >
+            <div
+              className="relative h-full w-full overflow-hidden"
+              style={{
+                clipPath: "url(#silk-d-band-1)",
+                WebkitClipPath: "url(#silk-d-band-1)",
+                maskImage:
+                  "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.68) 7%, rgba(0,0,0,1) 17%, rgba(0,0,0,1) 100%)",
+                WebkitMaskImage:
+                  "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.68) 7%, rgba(0,0,0,1) 17%, rgba(0,0,0,1) 100%)",
+              }}
+            >
+              <div
+                className="grid h-full w-full divide-x divide-[#fffdf8]/22"
+                style={{
+                  gridTemplateColumns: `repeat(${desktopTiers[0].length}, minmax(0, 1fr))`,
+                  maskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 66%, rgba(0,0,0,0.34) 92%, rgba(0,0,0,0) 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 66%, rgba(0,0,0,0.34) 92%, rgba(0,0,0,0) 100%)",
+                }}
+              >
+                {desktopTiers[0].map((art) => (
+                  <RibbonArtworkCell
+                    key={art.id}
+                    art={art}
+                    onInspect={onInspect}
+                    sizes="(max-width: 1024px) 14vw, 180px"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* BAND 2 (Sweeps right-to-left in graceful downward S-curve -> Left Fold 2) */}
+        {desktopTiers[1] && desktopTiers[1].length > 0 && (
+          <div
+            className="absolute z-10"
+            style={{
+              left: "13%",
+              top: "28%",
+              width: "70%",
+              height: "24%",
+              filter: "drop-shadow(0 18px 26px rgba(10, 56, 49, 0.15))",
+            }}
+          >
+            <div
+              className="relative h-full w-full overflow-hidden"
+              style={{
+                clipPath: "url(#silk-d-band-2)",
+                WebkitClipPath: "url(#silk-d-band-2)",
+              }}
+            >
+              <div
+                className="grid h-full w-full divide-x divide-[#fffdf8]/22"
+                style={{
+                  gridTemplateColumns: `repeat(${desktopTiers[1].length}, minmax(0, 1fr))`,
+                  maskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 68%, rgba(0,0,0,0.32) 93%, rgba(0,0,0,0) 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 68%, rgba(0,0,0,0.32) 93%, rgba(0,0,0,0) 100%)",
+                }}
+              >
+                {desktopTiers[1].map((art) => (
+                  <RibbonArtworkCell
+                    key={art.id}
+                    art={art}
+                    onInspect={onInspect}
+                    sizes="(max-width: 1024px) 12vw, 165px"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* BAND 3 (Grand Central Sweep left-to-far-right -> Right-Lower Fold 3) */}
+        {desktopTiers[2] && desktopTiers[2].length > 0 && (
+          <div
+            className="absolute z-10"
+            style={{
+              left: "7.5%",
+              top: "50%",
+              width: "81.5%",
+              height: "24.5%",
+              filter: "drop-shadow(0 20px 28px rgba(10, 56, 49, 0.16))",
+            }}
+          >
+            <div
+              className="relative h-full w-full overflow-hidden"
+              style={{
+                clipPath: "url(#silk-d-band-3)",
+                WebkitClipPath: "url(#silk-d-band-3)",
+              }}
+            >
+              <div
+                className="grid h-full w-full divide-x divide-[#fffdf8]/22"
+                style={{
+                  gridTemplateColumns: `repeat(${desktopTiers[2].length}, minmax(0, 1fr))`,
+                  maskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 68%, rgba(0,0,0,0.32) 93%, rgba(0,0,0,0) 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 68%, rgba(0,0,0,0.32) 93%, rgba(0,0,0,0) 100%)",
+                }}
+              >
+                {desktopTiers[2].map((art) => (
+                  <RibbonArtworkCell
+                    key={art.id}
+                    art={art}
+                    onInspect={onInspect}
+                    sizes="(max-width: 1024px) 11vw, 155px"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* BAND 4 (Lower curved sweep plunging straight behind OceanSurfaceHorizon waves) */}
+        {desktopTiers[3] && desktopTiers[3].length > 0 && (
+          <div
+            className="absolute z-10"
+            style={{
+              left: "16%",
+              top: "73.5%",
+              width: "68%",
+              height: "25.5%",
+              filter: "drop-shadow(0 18px 24px rgba(10, 56, 49, 0.14))",
+            }}
+          >
+            <div
+              className="relative h-full w-full overflow-hidden"
+              style={{
+                clipPath: "url(#silk-d-band-4)",
+                WebkitClipPath: "url(#silk-d-band-4)",
+              }}
+            >
+              <div
+                className="grid h-full w-full divide-x divide-[#fffdf8]/22"
+                style={{
+                  gridTemplateColumns: `repeat(${desktopTiers[3].length}, minmax(0, 1fr))`,
+                  maskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 66%, rgba(0,0,0,0.36) 92%, rgba(0,0,0,0) 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 66%, rgba(0,0,0,0.36) 92%, rgba(0,0,0,0) 100%)",
+                }}
+              >
+                {desktopTiers[3].map((art) => (
+                  <RibbonArtworkCell
+                    key={art.id}
+                    art={art}
+                    onInspect={onInspect}
+                    sizes="(max-width: 1024px) 12vw, 165px"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* LAYER C: Continuous Luminous Ivory-Silk Ribbon Crest Stroke Tracing the Entire S-Curve */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 940"
+          preserveAspectRatio="none"
+          fill="none"
+          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+        >
+          <defs>
+            <linearGradient id="silkCrestStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="10%" stopColor="#fffef8" stopOpacity="0.96" />
+              <stop offset="50%" stopColor="#fbf8ef" stopOpacity="0.94" />
+              <stop offset="88%" stopColor="#f2f8f5" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#d8efe8" stopOpacity="0.35" />
+            </linearGradient>
+          </defs>
+
+          {/* Single unbroken sculpted ivory silk edge tracing Band 1 -> Turn 1 -> Band 2 -> Turn 2 -> Band 3 -> Turn 3 -> Band 4 -> Plunge */}
+          <path
+            d="M 116,108 C 348,56 692,65 936,113 C 1132,148 1152,254 996,281 C 728,268 408,308 156,331 C 22,374 16,472 90,502 C 402,470 774,488 1068,535 C 1192,584 1188,690 1008,720 C 778,696 470,720 192,758 C 98,796 86,876 138,940"
+            stroke="url(#silkCrestStroke)"
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Ultra-fine warm gold editorial silk thread nested inside the ivory crest */}
+          <path
+            d="M 122,108 C 348,56 692,65 936,113 C 1132,148 1152,254 996,281 C 728,268 408,308 156,331 C 22,374 16,472 90,502 C 402,470 774,488 1068,535 C 1192,584 1188,690 1008,720 C 778,696 470,720 192,758 C 98,796 86,876 138,940"
+            stroke="#e49b4e"
+            strokeOpacity="0.28"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        {/* LAYER D: Luminous Sunlit Cloud Bank at Top-Left Origin (Ribbon emerges organically from clouds!) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 overflow-visible"
+        >
+          {/* Main Cloud Origin enveloping top-left entry of Band 1 */}
+          <div className="absolute -top-8 -left-16 w-[340px] opacity-95 lg:-left-20 lg:w-[440px]">
+            <SoftCloud idPrefix="silk-origin-a" className="h-auto w-full" />
+          </div>
+          <div className="absolute top-6 -left-6 w-[250px] opacity-88 lg:w-[320px]">
+            <SoftCloud idPrefix="silk-origin-b" backlit className="h-auto w-full" />
+          </div>
+
+          {/* Delicate foreground sunlit cloud wisp kissing Silk U-Turn 1 on the right */}
+          <div className="absolute top-[19%] -right-14 w-[240px] opacity-72 lg:-right-16 lg:w-[310px]">
+            <SoftCloud idPrefix="silk-veil-r" backlit className="h-auto w-full" />
+          </div>
+
+          {/* Soft translucent mist veil kissing Silk U-Turn 2 on the left */}
+          <div className="absolute top-[45%] -left-16 w-[230px] opacity-65 lg:-left-20 lg:w-[290px]">
+            <SoftCloud idPrefix="silk-veil-l" className="h-auto w-full" />
+          </div>
+        </div>
       </div>
 
-      {/* FOREGROUND VEILING SKY CLOUDS & ATMOSPHERIC MIST SOFTLY BRUSHING OVER THE RIBBON */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
-      >
-        {/* Top-left silky cloud wisp softly veiling Band 1 left fold */}
+      {/* ===================================================================== */}
+      {/* MOBILE PORTRAIT S-CURVE SILK SCROLL (8 Alternating Sweeps x 4 Works)  */}
+      {/* Echoes the vertical poster composition with zero squished images!     */}
+      {/* ===================================================================== */}
+      <div className="relative mx-auto max-w-[420px] pt-8 sm:hidden">
+        {/* Top Cloud Origin from which the mobile silk ribbon emerges */}
         <div
-          className="animate-cloud-a absolute -top-10 -left-16 w-[250px] opacity-82 sm:-left-10 sm:w-[370px]"
-          style={{ animationDuration: "32s" }}
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -left-12 z-20 w-[260px] opacity-95"
         >
-          <SoftCloud idPrefix="ribbon-cl-tl" className="h-auto w-full" />
+          <SoftCloud idPrefix="silk-mob-origin" backlit className="h-auto w-full" />
         </div>
 
-        {/* Mid-right sunlit backlit cloud brushing across Band 1-2 bend */}
-        <div
-          className="animate-cloud-b absolute top-[22%] -right-20 w-[260px] opacity-78 sm:-right-12 sm:w-[390px]"
-          style={{ animationDuration: "38s" }}
-        >
-          <SoftCloud idPrefix="ribbon-cl-mr" backlit className="h-auto w-full" />
-        </div>
+        <div className="relative z-10 space-y-2.5">
+          {mobileTiers.map((row, idx) => {
+            const isEven = idx % 2 === 0;
+            const clipId = isEven ? "url(#silk-m-even)" : "url(#silk-m-odd)";
+            return (
+              <div
+                key={`mob-silk-${idx}`}
+                className={`relative ${isEven ? "pr-5 pl-1" : "pr-1 pl-5"}`}
+              >
+                {/* Delicate curved ivory silk loop connector on alternating sides */}
+                {idx < mobileTiers.length - 1 && (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 60 90"
+                    fill="none"
+                    className={`pointer-events-none absolute -bottom-7 z-0 h-16 w-12 ${
+                      isEven ? "right-0" : "left-0 -scale-x-100"
+                    }`}
+                  >
+                    <path
+                      d="M 8,10 C 54,18 54,72 8,82"
+                      stroke="#fffdf7"
+                      strokeOpacity="0.88"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
 
-        {/* Lower-left soft coastal mist veiling Band 2-3 fold */}
-        <div
-          className="animate-cloud-a absolute bottom-[22%] -left-20 w-[240px] opacity-72 sm:-left-10 sm:w-[350px]"
-          style={{ animationDuration: "34s", animationDelay: "3s" }}
-        >
-          <SoftCloud idPrefix="ribbon-cl-bl" className="h-auto w-full" />
+                <div
+                  className="relative h-[126px] w-full overflow-hidden"
+                  style={{
+                    clipPath: clipId,
+                    WebkitClipPath: clipId,
+                    filter: "drop-shadow(0 10px 16px rgba(10, 56, 49, 0.14))",
+                  }}
+                >
+                  <div
+                    className="grid h-full w-full divide-x divide-[#fffdf8]/25"
+                    style={{
+                      gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))`,
+                      maskImage:
+                        "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0.34) 94%, rgba(0,0,0,0) 100%)",
+                      WebkitMaskImage:
+                        "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 70%, rgba(0,0,0,0.34) 94%, rgba(0,0,0,0) 100%)",
+                    }}
+                  >
+                    {row.map((art) => (
+                      <RibbonArtworkCell
+                        key={art.id}
+                        art={art}
+                        onInspect={onInspect}
+                        sizes="24vw"
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Matching ivory silk top crest arc */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 400 40"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-20 h-9 w-full"
+                >
+                  <path
+                    d={
+                      isEven
+                        ? "M 4,26 C 128,2 280,6 382,30"
+                        : "M 18,30 C 120,6 272,2 396,26"
+                    }
+                    stroke="#fffef8"
+                    strokeOpacity="0.92"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+            );
+          })}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
