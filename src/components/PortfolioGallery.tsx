@@ -77,27 +77,46 @@ export function PortfolioGallery({
       (item) => item.id !== heroPoster?.id && item.id !== studyWork?.id
     );
 
-  // Resolve curated Hero artwork list for Book / Carousel / Strip modes
+  // Resolve curated Hero artwork list honoring site.heroArtworkCount (1..12)
+  const heroCount = Math.max(1, Math.min(12, site.heroArtworkCount || 3));
+
   const heroArtworks = useMemo(() => {
     const byId = new Map(artworks.map((a) => [a.id, a]));
     const explicit = (site.heroArtworkIds ?? [])
       .map((id) => byId.get(id))
       .filter((a): a is Artwork => Boolean(a));
-    if (explicit.length > 0) return explicit;
 
-    const defaults = [heroPoster, studyWork, featuredSpread].filter(
-      (a): a is Artwork => Boolean(a)
-    );
-    const seen = new Set(defaults.map((a) => a.id));
-    for (const art of artworks) {
-      if (defaults.length >= 6) break;
-      if (!seen.has(art.id)) {
-        defaults.push(art);
-        seen.add(art.id);
-      }
+    const pool: Artwork[] = [];
+    const seen = new Set<string>();
+
+    const pushUnique = (art?: Artwork) => {
+      if (!art || seen.has(art.id)) return;
+      pool.push(art);
+      seen.add(art.id);
+    };
+
+    if (explicit.length > 0) {
+      explicit.forEach(pushUnique);
+    } else {
+      pushUnique(heroPoster);
+      pushUnique(studyWork);
+      pushUnique(featuredSpread);
     }
-    return defaults;
-  }, [artworks, site.heroArtworkIds, heroPoster, studyWork, featuredSpread]);
+
+    for (const art of artworks) {
+      if (pool.length >= heroCount) break;
+      pushUnique(art);
+    }
+
+    return pool.slice(0, heroCount);
+  }, [
+    artworks,
+    site.heroArtworkIds,
+    heroCount,
+    heroPoster,
+    studyWork,
+    featuredSpread,
+  ]);
 
   return (
     <>

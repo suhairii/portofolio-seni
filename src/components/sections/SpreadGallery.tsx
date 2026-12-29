@@ -87,13 +87,13 @@ export function SpreadGallery({
                 whileInView={{ y: "0%", opacity: 1 }}
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.8, ease: EASE_OCEAN }}
-                className={`font-display text-3xl font-medium tracking-tight sm:text-5xl ${headingColor}`}
+                className={`typo-sec-title font-display font-medium tracking-tight ${headingColor}`}
               >
                 {heading}
               </motion.h2>
             </div>
             {subtitle && (
-              <p className={`mt-2 max-w-[60ch] text-xs sm:text-sm ${mutedColor}`}>
+              <p className={`typo-sec-sub mt-2 max-w-[60ch] ${mutedColor}`}>
                 {subtitle}
               </p>
             )}

@@ -19,11 +19,11 @@ export function Footer({ site }: FooterProps) {
 
       <div className="relative z-10 border-t border-[#eff8f5]/16 bg-[#133b36]/55 backdrop-blur-[2px]">
         <div className="mx-auto flex max-w-[1380px] flex-col items-start justify-between gap-4 px-5 py-9 sm:flex-row sm:items-center sm:px-10">
-          <p className="font-display text-xl font-medium text-[#eff8f5]">
+          <p className="typo-footer-brand font-display font-medium text-[#eff8f5]">
             {site.brandName}
           </p>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#c2e3da] sm:gap-7">
+          <div className="typo-footer-link flex flex-wrap items-center gap-6 font-medium text-[#c2e3da] sm:gap-7">
             <span>{site.footerTagline}</span>
             {site.instagramUrl && (
               <a

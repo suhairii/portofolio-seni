@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { getPortfolioCatalog } from "@/lib/catalog";
+import { getTypographyCssVars } from "@/lib/typography";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 import { Footer } from "@/components/layout/Footer";
 
@@ -28,13 +29,13 @@ export default async function HomePage() {
   const catalog = await loadCatalog();
 
   return (
-    <>
+    <div style={getTypographyCssVars(catalog.site.typography)}>
       <PortfolioGallery
         site={catalog.site}
         sections={catalog.sections}
         artworks={catalog.artworks}
       />
       <Footer site={catalog.site} />
-    </>
+    </div>
   );
 }

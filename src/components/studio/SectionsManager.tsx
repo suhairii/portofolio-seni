@@ -24,6 +24,7 @@ import {
   FilmStrip,
   ImageSquare,
   NavigationArrow,
+  UploadSimple,
 } from "@phosphor-icons/react";
 import {
   getSectionArtworks,
@@ -42,6 +43,7 @@ import {
   getArtworkRotationStyle,
   normalizeRotationDeg,
 } from "@/lib/rotation";
+import { prepareArtworkImage } from "@/lib/image-client";
 
 interface SectionsManagerProps {
   site: SiteSettings;
@@ -162,6 +164,9 @@ export function SectionsManager({
   const [previewSpreadIndex, setPreviewSpreadIndex] = useState<
     Record<string, number>
   >({});
+  const [uploadingCoverKey, setUploadingCoverKey] = useState<string | null>(
+    null
+  );
   const [addMenuOpen, setAddMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -288,7 +293,7 @@ export function SectionsManager({
   const updateGroup = (
     sectionId: string,
     groupId: string,
-    patch: { title?: string; description?: string }
+    patch: { title?: string; description?: string; coverImage?: string }
   ) => {
     const sec = draft.find((s) => s.id === sectionId);
     if (!sec) return;
@@ -297,6 +302,30 @@ export function SectionsManager({
         g.id === groupId ? { ...g, ...patch } : g
       ),
     });
+  };
+
+  const handleUploadGroupCover = async (
+    sectionId: string,
+    groupId: string,
+    file: File
+  ) => {
+    const key = `${sectionId}:${groupId}`;
+    setUploadingCoverKey(key);
+    try {
+      const prepared = await prepareArtworkImage(file);
+      const fd = new FormData();
+      fd.append("file", prepared.file);
+      const res = await fetch("/api/studio/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (res.ok && data.url) {
+        updateGroup(sectionId, groupId, { coverImage: data.url });
+      }
+    } finally {
+      setUploadingCoverKey(null);
+    }
   };
 
   const moveGroup = (sectionId: string, idx: number, delta: -1 | 1) => {
@@ -468,7 +497,13 @@ export function SectionsManager({
                         {sec.groups.length > 0 && (
                           <>
                             <span>·</span>
-                            <span>{sec.groups.length} sub-groups</span>
+                            <span>
+                              {sec.groups.length}{" "}
+                              {sec.layout === "subgroup-slider" &&
+                              (sec.artworkStage ?? "book") === "book"
+                                ? "books"
+                                : "sub-groups"}
+                            </span>
                           </>
                         )}
                       </div>
@@ -877,77 +912,190 @@ export function SectionsManager({
                           </span>
                         </div>
 
-                        <div className="mt-3 space-y-2">
+                        <div className="mt-3 space-y-2.5">
                           {sec.groups.map((grp, gIdx) => {
-                            const grpCount = artworks.filter(
+                            const grpWorks = artworks.filter(
                               (a) =>
                                 a.sectionId === sec.id && a.groupId === grp.id
-                            ).length;
+                            );
+                            const grpCount = grpWorks.length;
+                            const resolvedCover =
+                              grp.coverImage || grpWorks[0]?.image || "";
+                            const coverUploadKey = `${sec.id}:${grp.id}`;
+                            const isUploadingCover =
+                              uploadingCoverKey === coverUploadKey;
+
                             return (
                               <div
                                 key={grp.id}
-                                className="flex flex-col gap-2 rounded-lg border border-[#082e29]/10 bg-white p-2.5 sm:flex-row sm:items-center"
+                                className="space-y-2 rounded-lg border border-[#082e29]/10 bg-white p-2.5"
                               >
-                                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e2f3ec] font-mono text-[10px] font-semibold text-[#136d5f]">
-                                  {gIdx + 1}
-                                </span>
-                                <div className="grid flex-1 grid-cols-1 gap-1.5 sm:grid-cols-2">
-                                  <input
-                                    type="text"
-                                    value={grp.title}
-                                    onChange={(e) =>
-                                      updateGroup(sec.id, grp.id, {
-                                        title: e.target.value,
-                                      })
-                                    }
-                                    placeholder="Sub-group name"
-                                    className="rounded-md border border-[#082e29]/14 px-2.5 py-1.5 text-xs font-medium text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                                  />
-                                  <input
-                                    type="text"
-                                    value={grp.description || ""}
-                                    onChange={(e) =>
-                                      updateGroup(sec.id, grp.id, {
-                                        description: e.target.value,
-                                      })
-                                    }
-                                    placeholder="Optional short note..."
-                                    className="rounded-md border border-[#082e29]/14 px-2.5 py-1.5 text-xs text-[#3b6a62] placeholder:text-[#7da39c] focus:border-[#136d5f] focus:outline-none"
-                                  />
+                                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e2f3ec] font-mono text-[10px] font-semibold text-[#136d5f]">
+                                    {gIdx + 1}
+                                  </span>
+                                  <div className="grid flex-1 grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                    <input
+                                      type="text"
+                                      value={grp.title}
+                                      onChange={(e) =>
+                                        updateGroup(sec.id, grp.id, {
+                                          title: e.target.value,
+                                        })
+                                      }
+                                      placeholder="Sub-group book title"
+                                      className="rounded-md border border-[#082e29]/14 px-2.5 py-1.5 text-xs font-medium text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                                    />
+                                    <input
+                                      type="text"
+                                      value={grp.description || ""}
+                                      onChange={(e) =>
+                                        updateGroup(sec.id, grp.id, {
+                                          description: e.target.value,
+                                        })
+                                      }
+                                      placeholder="Optional description (shown when book opens)..."
+                                      className="rounded-md border border-[#082e29]/14 px-2.5 py-1.5 text-xs text-[#3b6a62] placeholder:text-[#7da39c] focus:border-[#136d5f] focus:outline-none"
+                                    />
+                                  </div>
+
+                                  <div className="flex items-center justify-end gap-1">
+                                    <span className="mr-1 rounded-full bg-[#edf7f4] px-2 py-0.5 text-[10px] font-medium text-[#136d5f]">
+                                      {grpCount} works
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={gIdx === 0}
+                                      onClick={() => moveGroup(sec.id, gIdx, -1)}
+                                      title="Move earlier on bookshelf"
+                                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/14 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
+                                    >
+                                      <ArrowUp size={12} weight="light" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={gIdx === sec.groups.length - 1}
+                                      onClick={() => moveGroup(sec.id, gIdx, 1)}
+                                      title="Move later on bookshelf"
+                                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/14 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
+                                    >
+                                      <ArrowDown size={12} weight="light" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        removeGroup(sec.id, grp.id, grp.title)
+                                      }
+                                      title="Delete sub-group"
+                                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-red-200 bg-white text-red-700 hover:bg-red-50"
+                                    >
+                                      <Trash size={12} weight="light" />
+                                    </button>
+                                  </div>
                                 </div>
 
-                                <div className="flex items-center justify-end gap-1">
-                                  <span className="mr-1 rounded-full bg-[#edf7f4] px-2 py-0.5 text-[10px] font-medium text-[#136d5f]">
-                                    {grpCount} works
-                                  </span>
-                                  <button
-                                    type="button"
-                                    disabled={gIdx === 0}
-                                    onClick={() => moveGroup(sec.id, gIdx, -1)}
-                                    title="Move earlier in slide order"
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/14 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
-                                  >
-                                    <ArrowUp size={12} weight="light" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={gIdx === sec.groups.length - 1}
-                                    onClick={() => moveGroup(sec.id, gIdx, 1)}
-                                    title="Move later in slide order"
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/14 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
-                                  >
-                                    <ArrowDown size={12} weight="light" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      removeGroup(sec.id, grp.id, grp.title)
-                                    }
-                                    title="Delete sub-group"
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-red-200 bg-white text-red-700 hover:bg-red-50"
-                                  >
-                                    <Trash size={12} weight="light" />
-                                  </button>
+                                {/* Customizable Closed Book Cover Center Preview Image */}
+                                <div className="flex flex-wrap items-center gap-2 border-t border-[#082e29]/8 pt-2 pl-0 sm:pl-8">
+                                  <div className="book-paper-surface relative flex h-10 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-[#14554c]/35 p-0.5">
+                                    {resolvedCover ? (
+                                      // eslint-disable-next-line @next/next/no-img-element
+                                      <img
+                                        src={resolvedCover}
+                                        alt={`${grp.title} cover preview`}
+                                        className="max-h-full max-w-full object-contain mix-blend-multiply"
+                                      />
+                                    ) : (
+                                      <BookOpen
+                                        size={13}
+                                        className="text-[#136d5f]/50"
+                                      />
+                                    )}
+                                  </div>
+
+                                  <div className="min-w-[160px] flex-1">
+                                    <span className="block text-[10px] font-semibold text-[#245750]">
+                                      Book Cover Preview Image
+                                    </span>
+                                    <select
+                                      aria-label={`Cover preview image for ${grp.title}`}
+                                      value={grp.coverImage || ""}
+                                      onChange={(e) =>
+                                        updateGroup(sec.id, grp.id, {
+                                          coverImage:
+                                            e.target.value || undefined,
+                                        })
+                                      }
+                                      className="mt-0.5 w-full rounded-md border border-[#082e29]/14 bg-[#f7fcfa] px-2 py-1 text-[11px] text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                                    >
+                                      <option value="">
+                                        Auto (First artwork in {grp.title})
+                                      </option>
+                                      {grpWorks.length > 0 && (
+                                        <optgroup label={`In ${grp.title}`}>
+                                          {grpWorks.map((a) => (
+                                            <option key={a.id} value={a.image}>
+                                              {a.title}
+                                            </option>
+                                          ))}
+                                        </optgroup>
+                                      )}
+                                      <optgroup label="All Library Artworks">
+                                        {artworks.map((a) => (
+                                          <option
+                                            key={`lib-${a.id}`}
+                                            value={a.image}
+                                          >
+                                            {a.title}
+                                          </option>
+                                        ))}
+                                      </optgroup>
+                                      {grp.coverImage &&
+                                        !artworks.some(
+                                          (a) => a.image === grp.coverImage
+                                        ) && (
+                                          <option value={grp.coverImage}>
+                                            Custom Uploaded Cover
+                                          </option>
+                                        )}
+                                    </select>
+                                  </div>
+
+                                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#136d5f]/30 bg-[#edf7f4] px-2.5 py-1 text-[10px] font-semibold text-[#136d5f] hover:bg-[#dcefe9]">
+                                    <input
+                                      type="file"
+                                      accept="image/jpeg,image/png,image/webp,image/avif"
+                                      className="hidden"
+                                      disabled={isUploadingCover}
+                                      onChange={(e) => {
+                                        const f = e.target.files?.[0];
+                                        if (f) {
+                                          void handleUploadGroupCover(
+                                            sec.id,
+                                            grp.id,
+                                            f
+                                          );
+                                        }
+                                        e.target.value = "";
+                                      }}
+                                    />
+                                    {isUploadingCover ? (
+                                      <>
+                                        <SpinnerGap
+                                          size={11}
+                                          className="animate-spin"
+                                        />
+                                        <span>Uploading...</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <UploadSimple
+                                          size={11}
+                                          weight="bold"
+                                        />
+                                        <span>Upload Cover</span>
+                                      </>
+                                    )}
+                                  </label>
                                 </div>
                               </div>
                             );
@@ -1093,7 +1241,11 @@ export function SectionsManager({
                       </span>
                     </div>
 
-                    {sec.groups.length > 0 && (
+                    {sec.groups.length > 0 &&
+                      !(
+                        sec.layout === "subgroup-slider" &&
+                        (sec.artworkStage ?? "book") === "book"
+                      ) && (
                       <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
                         {sec.groups.map((g, gi) => {
                           const selected =
@@ -1130,7 +1282,51 @@ export function SectionsManager({
                       </div>
                     )}
 
-                    {shownWorks.length > 0 ? (
+                    {/* Closed Books Shelf Preview in Blueprint when in Book Mode! */}
+                    {sec.layout === "subgroup-slider" &&
+                    (sec.artworkStage ?? "book") === "book" &&
+                    sec.groups.length > 0 ? (
+                      <div className="mt-2.5 grid grid-cols-3 gap-2">
+                        {sec.groups.map((g) => {
+                          const gItems = secWorks.filter(
+                            (a) => a.groupId === g.id
+                          );
+                          const coverUrl = g.coverImage || gItems[0]?.image;
+                          return (
+                            <div
+                              key={g.id}
+                              className="flex aspect-[3/4] overflow-hidden rounded-[4px] bg-gradient-to-br from-[#14554c] to-[#0a302a] text-[#f8f4ec] shadow-md"
+                            >
+                              <div className="w-1.5 shrink-0 bg-[#07231e]" />
+                              <div className="flex flex-1 flex-col items-center justify-between p-1.5 text-center">
+                                <div>
+                                  <span className="block truncate font-mono text-[6px] uppercase tracking-wider text-[#a7d4c8]">
+                                    {sec.navLabel}
+                                  </span>
+                                  <span className="block truncate font-display text-[8px] font-medium leading-tight">
+                                    {g.title}
+                                  </span>
+                                </div>
+                                <div className="book-paper-surface my-1 flex aspect-square w-full max-w-[46px] items-center justify-center overflow-hidden rounded-[1px] border border-[#f2aa5c]/45 p-0.5">
+                                  {coverUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={coverUrl}
+                                      alt={g.title}
+                                      className="max-h-full max-w-full object-contain mix-blend-multiply"
+                                    />
+                                  ) : null}
+                                </div>
+                                <span className="font-mono text-[6px] text-[#a7d4c8]">
+                                  {gItems.length} PGS
+                                </span>
+                              </div>
+                              <div className="book-stack-right w-1 shrink-0" />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : shownWorks.length > 0 ? (
                       (sec.layout === "subgroup-slider" &&
                         (sec.artworkStage ?? "book") === "book") ||
                       sec.layout === "book-spreads" ? (

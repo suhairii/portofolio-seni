@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   Plus,
+  Minus,
   PencilSimple,
   Trash,
   ArrowUp,
@@ -31,17 +32,23 @@ import {
   Columns,
   Sparkle,
   SunHorizon,
+  TextAa,
 } from "@phosphor-icons/react";
 import {
   slugifyId,
   type Artwork,
   type HeroAlignment,
   type HeroLayoutMode,
-  type HeroSlot,
   type PortfolioCatalog,
   type PortfolioSection,
   type SiteSettings,
+  type TypographySettings,
 } from "@/data/artworks";
+import {
+  DEFAULT_TYPOGRAPHY,
+  TYPOGRAPHY_CONTROLS,
+  sanitizeTypography,
+} from "@/lib/typography";
 import { ArtworkFormModal } from "@/components/studio/ArtworkFormModal";
 import { SectionsManager } from "@/components/studio/SectionsManager";
 import { AnimationPreviewPicker } from "@/components/studio/AnimationPreviewPicker";
@@ -428,42 +435,47 @@ export function StudioDashboard({
     );
   };
 
-  const handleAssignHeroSlot = async (slot: HeroSlot, artworkId: string) => {
-    if (!catalog) return;
-    const nextArtworks = catalog.artworks.map((item) => {
-      if (item.id === artworkId) {
-        return {
-          ...item,
-          heroSlot: slot,
-          featuredInHero: slot === "poster",
-        };
-      }
-      if (item.heroSlot === slot) {
-        return {
-          ...item,
-          heroSlot: null,
-          featuredInHero: false,
-        };
-      }
-      return item;
-    });
-    await persistCatalog(
-      siteDraft ?? catalog.site,
-      catalog.sections,
-      nextArtworks,
-      [],
-      "Hero spotlight updated."
-    );
-  };
-
   const toggleHeroCollectionArtwork = (artworkId: string) => {
     if (!siteDraft) return;
     const current = siteDraft.heroArtworkIds ?? [];
     const exists = current.includes(artworkId);
     const next = exists
       ? current.filter((id) => id !== artworkId)
-      : [...current, artworkId].slice(0, 6);
-    setSiteDraft({ ...siteDraft, heroArtworkIds: next });
+      : [...current, artworkId].slice(0, 12);
+    const nextCount =
+      !exists && next.length > (siteDraft.heroArtworkCount || 3)
+        ? Math.min(12, next.length)
+        : siteDraft.heroArtworkCount || 3;
+    setSiteDraft({
+      ...siteDraft,
+      heroArtworkIds: next,
+      heroArtworkCount: nextCount,
+    });
+  };
+
+  const setHeroCount = (nextCount: number) => {
+    if (!siteDraft) return;
+    const clamped = Math.max(1, Math.min(12, Math.round(nextCount)));
+    setSiteDraft({
+      ...siteDraft,
+      heroArtworkCount: clamped,
+    });
+  };
+
+  const updateTypographyScale = (
+    key: keyof TypographySettings,
+    nextPercent: number
+  ) => {
+    if (!siteDraft) return;
+    const base = sanitizeTypography(siteDraft.typography);
+    const clamped = Math.max(70, Math.min(160, Math.round(nextPercent)));
+    setSiteDraft({
+      ...siteDraft,
+      typography: {
+        ...base,
+        [key]: clamped,
+      },
+    });
   };
 
   const handleSaveSiteSettings = async (e: React.FormEvent) => {
@@ -701,16 +713,27 @@ export function StudioDashboard({
   }
 
   const unassignedCount = catalog.artworks.filter((a) => !a.sectionId).length;
-  const posterArtworkId =
-    catalog.artworks.find((a) => a.heroSlot === "poster")?.id ?? "";
-  const studyArtworkId =
-    catalog.artworks.find((a) => a.heroSlot === "study")?.id ?? "";
-  const spreadArtworkId =
-    catalog.artworks.find((a) => a.heroSlot === "spread")?.id ?? "";
-  const heroUsesMultiArt =
-    siteDraft.heroLayout === "book-showcase" ||
-    siteDraft.heroLayout === "horizontal-carousel" ||
-    siteDraft.heroLayout === "gallery-strip";
+  const draftTypo = sanitizeTypography(siteDraft.typography);
+  const draftHeroCount = Math.max(
+    1,
+    Math.min(12, siteDraft.heroArtworkCount || 3)
+  );
+  const previewHeroWorks = (() => {
+    const byId = new Map(catalog.artworks.map((a) => [a.id, a]));
+    const picked = (siteDraft.heroArtworkIds ?? [])
+      .map((id) => byId.get(id))
+      .filter((a): a is Artwork => Boolean(a));
+    const seen = new Set(picked.map((a) => a.id));
+    const list = [...picked];
+    for (const art of catalog.artworks) {
+      if (list.length >= draftHeroCount) break;
+      if (!seen.has(art.id)) {
+        list.push(art);
+        seen.add(art.id);
+      }
+    }
+    return list.slice(0, draftHeroCount);
+  })();
 
   // Resolve live interactive book preview section, sub-group & pages
   const bookPreviewSection =
@@ -1015,6 +1038,10 @@ export function StudioDashboard({
                           bookPreviewGroup?.title || bookPreviewSection.title
                         }
                         sectionTitle={bookPreviewSection.title}
+                        coverImage={
+                          bookPreviewGroup?.coverImage ||
+                          bookPreviewItems[0]?.image
+                        }
                         items={bookPreviewItems}
                         currentPage={safePreviewPage}
                         totalPages={previewTotalPages}
@@ -1573,142 +1600,235 @@ export function StudioDashboard({
                 </div>
               </div>
 
-              {/* Hero Artworks Curator */}
+              {/* Hero Artworks Count & Curator (1 to 12 works!) */}
               {siteDraft.heroLayout !== "minimal" && (
-                <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-3">
-                  <p className="text-xs font-semibold text-[#082e29]">
-                    Featured Hero Artworks
-                  </p>
+                <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#082e29]">
+                        Hero Featured Artworks Count (1 to 12)
+                      </p>
+                      <p className="text-[11px] text-[#38665f]">
+                        Display a single bold statement piece (1) or a curated multi-work gallery board (2, 3, 4, 6+).
+                      </p>
+                    </div>
 
-                  {!heroUsesMultiArt ? (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <label className="block text-[11px] font-medium text-[#245750]">
-                          Primary Poster (Left)
-                        </label>
-                        <select
-                          value={posterArtworkId}
-                          disabled={saving}
-                          onChange={(e) =>
-                            void handleAssignHeroSlot("poster", e.target.value)
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={draftHeroCount <= 1}
+                        onClick={() => setHeroCount(draftHeroCount - 1)}
+                        aria-label="Decrease hero artwork count"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/16 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
+                      >
+                        <Minus size={12} weight="bold" />
+                      </button>
+                      <span className="min-w-[3rem] text-center font-mono text-xs font-semibold text-[#082e29]">
+                        {draftHeroCount}{" "}
+                        {draftHeroCount === 1 ? "work" : "works"}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={draftHeroCount >= 12}
+                        onClick={() => setHeroCount(draftHeroCount + 1)}
+                        aria-label="Increase hero artwork count"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/16 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
+                      >
+                        <Plus size={12} weight="bold" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Count Presets */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[1, 2, 3, 4, 6, 8].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setHeroCount(n)}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                          draftHeroCount === n
+                            ? "bg-[#136d5f] text-white"
+                            : "border border-[#082e29]/14 bg-white text-[#245750] hover:border-[#136d5f]"
+                        }`}
+                      >
+                        {n === 1 ? "1 (Single)" : `${n} Works`}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Visual Artwork Selector */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] text-[#38665f]">
+                        Click artworks in order to pin them to the Hero (leave empty to auto-curate {draftHeroCount}{" "}
+                        {draftHeroCount === 1 ? "work" : "works"}).
+                      </p>
+                      {(siteDraft.heroArtworkIds ?? []).length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSiteDraft({ ...siteDraft, heroArtworkIds: [] })
                           }
-                          className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                          className="shrink-0 text-[10px] font-semibold text-[#136d5f] hover:underline"
                         >
-                          <option value="">Auto-pick first poster</option>
-                          {catalog.artworks.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.title}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {siteDraft.heroLayout === "triptych" && (
-                        <>
-                          <div>
-                            <label className="block text-[11px] font-medium text-[#245750]">
-                              Top-Right Plate
-                            </label>
-                            <select
-                              value={studyArtworkId}
-                              disabled={saving}
-                              onChange={(e) =>
-                                void handleAssignHeroSlot(
-                                  "study",
-                                  e.target.value
-                                )
-                              }
-                              className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
-                            >
-                              <option value="">Auto-pick</option>
-                              {catalog.artworks.map((a) => (
-                                <option key={a.id} value={a.id}>
-                                  {a.title}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-medium text-[#245750]">
-                              Bottom-Right Plate
-                            </label>
-                            <select
-                              value={spreadArtworkId}
-                              disabled={saving}
-                              onChange={(e) =>
-                                void handleAssignHeroSlot(
-                                  "spread",
-                                  e.target.value
-                                )
-                              }
-                              className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
-                            >
-                              <option value="">Auto-pick</option>
-                              {catalog.artworks.map((a) => (
-                                <option key={a.id} value={a.id}>
-                                  {a.title}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </>
+                          Clear selection
+                        </button>
                       )}
                     </div>
-                  ) : (
-                    <div>
-                      <p className="text-[11px] text-[#38665f]">
-                        Select up to 6 artworks to feature in your Hero{" "}
-                        {siteDraft.heroLayout === "book-showcase"
-                          ? "Art Book"
-                          : siteDraft.heroLayout === "gallery-strip"
-                          ? "4-Plate Strip"
-                          : "Carousel"}{" "}
-                        (leave empty to auto-curate from your library).
-                      </p>
-                      <div className="mt-2.5 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
-                        {catalog.artworks.map((art) => {
-                          const selectedIdx = (
-                            siteDraft.heroArtworkIds ?? []
-                          ).indexOf(art.id);
-                          const checked = selectedIdx >= 0;
-                          return (
-                            <button
-                              key={art.id}
-                              type="button"
-                              onClick={() =>
-                                toggleHeroCollectionArtwork(art.id)
-                              }
-                              className={`flex items-center gap-2 rounded-lg border p-1.5 text-left transition-colors ${
-                                checked
-                                  ? "border-[#136d5f] bg-white shadow-xs"
-                                  : "border-[#082e29]/10 bg-white/60 hover:border-[#136d5f]/40"
-                              }`}
-                            >
-                              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded bg-[#d5ebe4]">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                  src={art.image}
-                                  alt={art.title}
-                                  className="h-full w-full object-cover"
-                                />
-                                {checked && (
-                                  <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e48a3b] font-mono text-[9px] font-bold text-white">
-                                    {selectedIdx + 1}
-                                  </span>
-                                )}
-                              </div>
-                              <span className="truncate text-[11px] font-medium text-[#082e29]">
-                                {art.title}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                    <div className="mt-2.5 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                      {catalog.artworks.map((art) => {
+                        const selectedIdx = (
+                          siteDraft.heroArtworkIds ?? []
+                        ).indexOf(art.id);
+                        const checked = selectedIdx >= 0;
+                        return (
+                          <button
+                            key={art.id}
+                            type="button"
+                            onClick={() => toggleHeroCollectionArtwork(art.id)}
+                            className={`flex items-center gap-2 rounded-lg border p-1.5 text-left transition-colors ${
+                              checked
+                                ? "border-[#136d5f] bg-white shadow-xs"
+                                : "border-[#082e29]/10 bg-white/60 hover:border-[#136d5f]/40"
+                            }`}
+                          >
+                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded bg-[#d5ebe4]">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={art.image}
+                                alt={art.title}
+                                style={getArtworkRotationStyle(art.rotation)}
+                                className="h-full w-full object-cover"
+                              />
+                              {checked && (
+                                <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e48a3b] font-mono text-[9px] font-bold text-white">
+                                  {selectedIdx + 1}
+                                </span>
+                              )}
+                            </div>
+                            <span className="truncate text-[11px] font-medium text-[#082e29]">
+                              {art.title}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+                  </div>
                 </div>
               )}
+
+              {/* Typography & Per-Element Font Size Controls */}
+              <div className="rounded-xl border border-[#082e29]/12 bg-white p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#082e29]">
+                      <TextAa
+                        size={15}
+                        weight="bold"
+                        className="text-[#136d5f]"
+                      />
+                      <span>Typography &amp; Font Size Studio</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#38665f]">
+                      Scale any heading, brand name (&ldquo;{siteDraft.brandName}&rdquo;), subtitle, or book caption smaller (70%) or larger (160%).
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSiteDraft({
+                        ...siteDraft,
+                        typography: { ...DEFAULT_TYPOGRAPHY },
+                      })
+                    }
+                    className="rounded-full border border-[#082e29]/14 bg-[#f6fbf9] px-3 py-1 text-[10px] font-semibold text-[#136d5f] hover:border-[#136d5f]"
+                  >
+                    Reset All (100%)
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {TYPOGRAPHY_CONTROLS.map((ctrl) => {
+                    const value = draftTypo[ctrl.key];
+                    const sampleText =
+                      ctrl.key === "navbarBrand"
+                        ? siteDraft.brandName || "Fina Rusmita"
+                        : ctrl.key === "navbarLinks"
+                        ? "Traditional · Digital"
+                        : ctrl.key === "heroTitle"
+                        ? `${siteDraft.heroPrefix} ${siteDraft.heroAccent} ${siteDraft.heroSuffix}`.trim()
+                        : ctrl.key === "heroSubtitle"
+                        ? siteDraft.heroSubtitle
+                        : ctrl.key === "sectionTitle"
+                        ? catalog.sections[0]?.title || "Traditional Arts"
+                        : ctrl.key === "sectionSubtitle"
+                        ? catalog.sections[0]?.subtitle ||
+                          "Hand-rendered studies on paper."
+                        : ctrl.key === "bookCoverTitle"
+                        ? catalog.sections[0]?.groups[0]?.title ||
+                          "Colored Pencil"
+                        : catalog.artworks[0]?.title || "Exhibition Artwork";
+
+                    return (
+                      <div
+                        key={ctrl.key}
+                        className="rounded-lg border border-[#082e29]/10 bg-[#f6fbf9] p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[#082e29]">
+                            {ctrl.label}
+                          </span>
+                          <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#136d5f]">
+                            {value}%
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-[10px] text-[#4d756e]">
+                          {sampleText}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateTypographyScale(ctrl.key, value - 5)
+                            }
+                            aria-label={`Decrease ${ctrl.label} size`}
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#082e29]/15 bg-white text-[#082e29] hover:border-[#136d5f]"
+                          >
+                            <Minus size={11} weight="bold" />
+                          </button>
+                          <input
+                            type="range"
+                            min={70}
+                            max={160}
+                            step={5}
+                            aria-label={`${ctrl.label} font scale percentage`}
+                            value={value}
+                            onChange={(e) =>
+                              updateTypographyScale(
+                                ctrl.key,
+                                Number(e.target.value)
+                              )
+                            }
+                            className="h-1.5 flex-1 cursor-pointer accent-[#136d5f]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateTypographyScale(ctrl.key, value + 5)
+                            }
+                            aria-label={`Increase ${ctrl.label} size`}
+                            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#082e29]/15 bg-white text-[#082e29] hover:border-[#136d5f]"
+                          >
+                            <Plus size={11} weight="bold" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* Ocean Atmosphere & Ambience Controls */}
               <div className="rounded-xl border border-[#082e29]/12 bg-white p-4">
@@ -1883,7 +2003,36 @@ export function StudioDashboard({
                       "linear-gradient(180deg, #e7f4f0 0%, #cce8df 60%, #a9d6ca 100%)",
                   }}
                 >
-                  {/* Mini Masthead */}
+                  {/* Mini Live Navbar Preview Reflecting Navbar Font Scales */}
+                  <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#082e29]/12 pb-2">
+                    <span
+                      className="truncate font-display font-medium text-[#082e29]"
+                      style={{
+                        fontSize: `${Math.round(
+                          14 * (draftTypo.navbarBrand / 100)
+                        )}px`,
+                      }}
+                    >
+                      {siteDraft.brandName || "Portofolio"}
+                    </span>
+                    <div
+                      className="flex items-center gap-2.5 text-[#245750]"
+                      style={{
+                        fontSize: `${Math.round(
+                          9.5 * (draftTypo.navbarLinks / 100)
+                        )}px`,
+                      }}
+                    >
+                      {catalog.sections
+                        .filter((s) => s.visible && s.showInNav)
+                        .slice(0, 3)
+                        .map((s) => (
+                          <span key={s.id}>{s.navLabel}</span>
+                        ))}
+                    </div>
+                  </div>
+
+                  {/* Mini Masthead Reflecting Hero Font Scales */}
                   <div
                     className={`border-b border-[#082e29]/14 pb-3 ${
                       siteDraft.heroAlignment === "center"
@@ -1893,19 +2042,33 @@ export function StudioDashboard({
                         : "text-left"
                     }`}
                   >
-                    <p className="font-display text-xl font-medium leading-none text-[#082e29]">
+                    <p
+                      className="font-display font-medium leading-none text-[#082e29]"
+                      style={{
+                        fontSize: `${Math.round(
+                          21 * (draftTypo.heroTitle / 100)
+                        )}px`,
+                      }}
+                    >
                       {siteDraft.heroPrefix || "Selected"}{" "}
                       <span className="italic text-[#136d5f]">
                         {siteDraft.heroAccent || "Art"}
                       </span>{" "}
                       {siteDraft.heroSuffix || "Works"}
                     </p>
-                    <p className="mt-1 truncate text-[9px] text-[#35635c]">
+                    <p
+                      className="mt-1 truncate text-[#35635c]"
+                      style={{
+                        fontSize: `${Math.round(
+                          9.5 * (draftTypo.heroSubtitle / 100)
+                        )}px`,
+                      }}
+                    >
                       {siteDraft.heroSubtitle}
                     </p>
                   </div>
 
-                  {/* Mini Hero Visual Wireframe */}
+                  {/* Mini Hero Visual Wireframe Reflecting Custom Image Count */}
                   <div className="mt-3">
                     {siteDraft.heroLayout === "minimal" ? (
                       <p className="py-6 text-center text-[10px] text-[#245750]">
@@ -1917,14 +2080,10 @@ export function StudioDashboard({
                           <div className="w-2 rounded-l-[2px] bg-[#104f46]" />
                           <div className="flex-1 rounded-r-[2px] bg-[#1a6b5f] p-1">
                             <div className="aspect-[3/4] overflow-hidden bg-white">
-                              {catalog.artworks[0]?.image && (
+                              {previewHeroWorks[0]?.image && (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
-                                  src={
-                                    catalog.artworks.find(
-                                      (a) => a.heroSlot === "poster"
-                                    )?.image || catalog.artworks[0].image
-                                  }
+                                  src={previewHeroWorks[0].image}
                                   alt="Hero Book"
                                   className="h-full w-full object-cover"
                                 />
@@ -1935,34 +2094,51 @@ export function StudioDashboard({
                         <div className="text-[10px] text-[#082e29]">
                           <p className="font-semibold">Interactive Art Book</p>
                           <p className="text-[9px] text-[#38665f]">
-                            Open spread &amp; turn pages
+                            {previewHeroWorks.length} curated{" "}
+                            {previewHeroWorks.length === 1 ? "page" : "pages"}
                           </p>
                         </div>
                       </div>
                     ) : siteDraft.heroLayout === "horizontal-carousel" ? (
                       <div className="space-y-2">
                         <div className="aspect-[16/9] overflow-hidden rounded-[2px] bg-white/50 shadow-sm">
-                          {catalog.artworks[0]?.image && (
+                          {previewHeroWorks[0]?.image && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={catalog.artworks[0].image}
+                              src={previewHeroWorks[0].image}
                               alt="Hero Carousel"
                               className="h-full w-full object-cover"
                             />
                           )}
                         </div>
                         <div className="flex items-center justify-between text-[9px] text-[#245750]">
-                          <span>● ○ ○ ○</span>
+                          <span>{previewHeroWorks.length} slides</span>
                           <span>Slide: {siteDraft.heroAnimation}</span>
                         </div>
                       </div>
-                    ) : siteDraft.heroLayout === "gallery-strip" ? (
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {catalog.artworks.slice(0, 4).map((a, i) => (
+                    ) : previewHeroWorks.length === 1 ? (
+                      <div className="mx-auto max-w-[160px]">
+                        <div className="aspect-[3/4] overflow-hidden rounded-[2px] bg-white/50 shadow-sm">
+                          {previewHeroWorks[0]?.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={previewHeroWorks[0].image}
+                              alt={previewHeroWorks[0].title}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </div>
+                        <p className="mt-1 truncate text-center text-[9px] font-medium text-[#082e29]">
+                          Single Hero Statement (1 work)
+                        </p>
+                      </div>
+                    ) : previewHeroWorks.length === 2 ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {previewHeroWorks.map((a, i) => (
                           <div
                             key={a.id}
                             className={`aspect-[3/4] overflow-hidden rounded-[2px] bg-white/40 ${
-                              i % 2 === 1 ? "mt-2" : ""
+                              i === 1 ? "mt-2" : ""
                             }`}
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1974,39 +2150,14 @@ export function StudioDashboard({
                           </div>
                         ))}
                       </div>
-                    ) : siteDraft.heroLayout === "split-spotlight" ? (
-                      <div className="grid grid-cols-12 items-center gap-2.5">
-                        <div className="col-span-7 aspect-[4/3] overflow-hidden rounded-[2px] bg-white/40">
-                          {catalog.artworks[0]?.image && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={
-                                catalog.artworks.find(
-                                  (a) => a.heroSlot === "poster"
-                                )?.image || catalog.artworks[0].image
-                              }
-                              alt="Spotlight"
-                              className="h-full w-full object-cover"
-                            />
-                          )}
-                        </div>
-                        <div className="col-span-5 space-y-1">
-                          <div className="h-2.5 w-4/5 rounded bg-[#082e29]/20" />
-                          <div className="h-1.5 w-full rounded bg-[#082e29]/12" />
-                          <div className="h-1.5 w-2/3 rounded bg-[#082e29]/12" />
-                        </div>
-                      </div>
-                    ) : (
+                    ) : previewHeroWorks.length === 3 &&
+                      siteDraft.heroLayout === "triptych" ? (
                       <div className="grid grid-cols-12 gap-2">
                         <div className="col-span-5 aspect-[3/4] overflow-hidden rounded-[2px] bg-white/40">
-                          {catalog.artworks[0]?.image && (
+                          {previewHeroWorks[0]?.image && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={
-                                catalog.artworks.find(
-                                  (a) => a.heroSlot === "poster"
-                                )?.image || catalog.artworks[0].image
-                              }
+                              src={previewHeroWorks[0].image}
                               alt="Hero Poster"
                               className="h-full w-full object-cover"
                             />
@@ -2014,26 +2165,44 @@ export function StudioDashboard({
                         </div>
                         <div className="col-span-7 flex flex-col gap-2">
                           <div className="aspect-[16/9] overflow-hidden rounded-[2px] bg-white/40">
-                            {catalog.artworks[1]?.image && (
+                            {previewHeroWorks[1]?.image && (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={catalog.artworks[1].image}
+                                src={previewHeroWorks[1].image}
                                 alt="Study"
                                 className="h-full w-full object-cover"
                               />
                             )}
                           </div>
                           <div className="aspect-[16/7] overflow-hidden rounded-[2px] bg-white/40">
-                            {catalog.artworks[2]?.image && (
+                            {previewHeroWorks[2]?.image && (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={catalog.artworks[2].image}
+                                src={previewHeroWorks[2].image}
                                 alt="Spread"
                                 className="h-full w-full object-cover"
                               />
                             )}
                           </div>
                         </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {previewHeroWorks.slice(0, 8).map((a, i) => (
+                          <div
+                            key={a.id}
+                            className={`aspect-[3/4] overflow-hidden rounded-[2px] bg-white/40 ${
+                              i % 2 === 1 ? "mt-1.5" : ""
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={a.image}
+                              alt={a.title}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>

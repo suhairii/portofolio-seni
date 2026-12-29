@@ -78,11 +78,11 @@ export function Navbar({
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 px-5 sm:h-16 sm:px-10"
+        className="mx-auto flex min-h-16 max-w-[1380px] items-center justify-between gap-4 px-5 py-2.5 sm:min-h-[4.5rem] sm:px-10"
       >
         <a
           href="#top"
-          className={`shrink-0 whitespace-nowrap font-display text-xl font-medium tracking-tight transition-colors duration-300 hover:opacity-75 sm:text-2xl ${
+          className={`typo-nav-brand shrink-0 whitespace-nowrap font-display font-medium tracking-tight transition-colors duration-300 hover:opacity-75 ${
             inDeepWater ? "text-[#eff8f5]" : "text-[var(--sea-ink)]"
           }`}
         >
@@ -90,7 +90,7 @@ export function Navbar({
         </a>
 
         <div
-          className={`no-scrollbar flex items-center gap-5 overflow-x-auto text-[12px] font-medium transition-colors duration-300 sm:gap-8 sm:text-[13px] ${
+          className={`typo-nav-link no-scrollbar flex items-center gap-5 overflow-x-auto font-medium transition-colors duration-300 sm:gap-8 ${
             inDeepWater ? "text-[#c4e4db]" : "text-[var(--sea-muted)]"
           }`}
         >

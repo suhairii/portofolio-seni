@@ -1,3 +1,10 @@
+import {
+  DEFAULT_TYPOGRAPHY,
+  type TypographySettings,
+} from "@/lib/typography";
+
+export type { TypographySettings };
+
 export type ArtworkCategory = "Panoramas" | "Studies" | "Bookmarks" | "Posters";
 
 export type ArtworkFormat =
@@ -68,6 +75,8 @@ export interface SectionGroup {
   id: string;
   title: string;
   description?: string;
+  /** Optional custom cover artwork URL shown on the closed hardcover book */
+  coverImage?: string;
 }
 
 export interface PortfolioSection {
@@ -128,7 +137,10 @@ export interface SiteSettings {
   heroAnimation: SlideAnimation;
   heroReveal: RevealAnimation;
   heroAutoPlaySeconds: number;
+  /** Number of featured artworks shown in the Hero showcase (1 to 12) */
+  heroArtworkCount: number;
   heroArtworkIds: string[];
+  typography: TypographySettings;
   showAtmosphere: boolean;
   showMarineLife: boolean;
   showTapBrush: boolean;
@@ -289,7 +301,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   heroAnimation: "glide",
   heroReveal: "curtain",
   heroAutoPlaySeconds: 0,
+  heroArtworkCount: 3,
   heroArtworkIds: [],
+  typography: { ...DEFAULT_TYPOGRAPHY },
   showAtmosphere: true,
   showMarineLife: true,
   showTapBrush: true,

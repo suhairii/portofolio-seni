@@ -23,6 +23,7 @@ import {
   type SiteSettings,
   type SlideAnimation,
 } from "@/data/artworks";
+import { sanitizeTypography } from "@/lib/typography";
 
 const CATALOG_PATHNAME = "catalog/portfolio-data.json";
 const VALID_CATEGORIES: ArtworkCategory[] = [
@@ -182,8 +183,13 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
   const rawHeroIds = Array.isArray(obj.heroArtworkIds)
     ? obj.heroArtworkIds
         .filter((id): id is string => typeof id === "string" && Boolean(id.trim()))
-        .slice(0, 8)
+        .slice(0, 12)
     : [];
+
+  const rawCount = Number(obj.heroArtworkCount);
+  const heroArtworkCount = Number.isFinite(rawCount)
+    ? Math.max(1, Math.min(12, Math.round(rawCount)))
+    : DEFAULT_SITE_SETTINGS.heroArtworkCount;
 
   return {
     brandName: sanitizeText(obj.brandName, DEFAULT_SITE_SETTINGS.brandName, 48),
@@ -200,7 +206,9 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
     heroAnimation,
     heroReveal,
     heroAutoPlaySeconds: sanitizeAutoPlay(obj.heroAutoPlaySeconds),
+    heroArtworkCount,
     heroArtworkIds: rawHeroIds,
+    typography: sanitizeTypography(obj.typography),
     showAtmosphere: obj.showAtmosphere !== false,
     showMarineLife: obj.showMarineLife !== false,
     showTapBrush: obj.showTapBrush !== false,
@@ -247,10 +255,15 @@ function normalizeSectionGroup(
   }
   usedIds.add(id);
 
+  const rawCover =
+    typeof obj.coverImage === "string" ? obj.coverImage.trim() : "";
+  const coverImage = rawCover && isSafeImageUrl(rawCover) ? rawCover : undefined;
+
   return {
     id,
     title,
     description: sanitizeOptionalText(obj.description, 160),
+    coverImage,
   };
 }
 

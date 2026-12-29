@@ -39,8 +39,6 @@ interface EditorialBoardHeroProps {
 export function EditorialBoardHero({
   site,
   poster,
-  study,
-  featuredSpread,
   heroArtworks,
   onInspect,
 }: EditorialBoardHeroProps) {
@@ -69,10 +67,12 @@ export function EditorialBoardHero({
   const slideAnim = site.heroAnimation ?? "glide";
   const revealStyle = site.heroReveal ?? "curtain";
 
-  const carouselItems = heroArtworks.length > 0 ? heroArtworks : poster ? [poster] : [];
+  const carouselItems =
+    heroArtworks.length > 0 ? heroArtworks : poster ? [poster] : [];
+  const leadArtwork = carouselItems[0] ?? poster;
   const safeSlideIdx =
     carouselItems.length > 0 ? slideIndex % carouselItems.length : 0;
-  const activeSlideArt = carouselItems[safeSlideIdx] ?? poster;
+  const activeSlideArt = carouselItems[safeSlideIdx] ?? leadArtwork;
 
   // Optional gentle autoplay for Hero Horizontal Carousel
   useEffect(() => {
@@ -121,22 +121,17 @@ export function EditorialBoardHero({
     }
   };
 
-  const showStudy =
-    layoutMode === "triptych" && Boolean(study && study.id !== poster?.id);
-  const showSpread =
-    layoutMode === "triptych" &&
-    Boolean(
-      featuredSpread &&
-        featuredSpread.id !== poster?.id &&
-        featuredSpread.id !== study?.id
-    );
+  const boardItems = carouselItems;
+  const boardFirst = boardItems[0];
+  const boardSecond = boardItems[1];
+  const boardThird = boardItems[2];
 
   const bookPages =
-    carouselItems.filter((a) => a.id !== poster?.id).length > 0
-      ? carouselItems.filter((a) => a.id !== poster?.id)
+    carouselItems.filter((a) => a.id !== leadArtwork?.id).length > 0
+      ? carouselItems.filter((a) => a.id !== leadArtwork?.id)
       : carouselItems;
   const activeBookSpread =
-    bookPages[bookPageIdx % Math.max(1, bookPages.length)] ?? poster;
+    bookPages[bookPageIdx % Math.max(1, bookPages.length)] ?? leadArtwork;
 
   const slideMotion = getSlideMotionConfig(slideAnim, slideDir, Boolean(reduce));
 
@@ -171,7 +166,7 @@ export function EditorialBoardHero({
                 initial={reduce ? false : { y: "105%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.95, ease: EASE_OCEAN }}
-                className="font-display text-4xl font-medium tracking-tight leading-[1.05] text-[var(--sea-ink)] sm:text-6xl lg:text-[4.25rem]"
+                className="typo-hero-title font-display font-medium tracking-tight text-[var(--sea-ink)]"
               >
                 {site.heroPrefix}{" "}
                 <span className="inline-block pb-1 italic leading-[1.12] text-[var(--sea-emerald)]">
@@ -186,7 +181,7 @@ export function EditorialBoardHero({
                 initial={reduce ? false : { y: "105%", opacity: 0 }}
                 animate={{ y: "0%", opacity: 1 }}
                 transition={{ duration: 0.85, delay: 0.14, ease: EASE_OCEAN }}
-                className="text-xs font-medium tracking-wide text-[var(--sea-muted)]"
+                className="typo-hero-sub font-medium tracking-wide text-[var(--sea-muted)]"
               >
                 {site.heroSubtitle}
               </motion.p>
@@ -506,97 +501,206 @@ export function EditorialBoardHero({
             </div>
           </div>
         ) : layoutMode === "gallery-strip" ? (
-          /* HERO MODE 5: 4-PLATE CURATED GALLERY STRIP */
-          <div className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4 lg:gap-7">
-            {carouselItems.slice(0, 4).map((art, idx) => (
+          /* HERO MODE 5: CUSTOM-COUNT GALLERY STRIP (1 to 12 works) */
+          <div
+            className={
+              boardItems.length === 1
+                ? "mx-auto max-w-2xl"
+                : boardItems.length === 2
+                ? "mx-auto grid max-w-4xl grid-cols-1 gap-7 sm:grid-cols-2"
+                : boardItems.length === 3
+                ? "grid grid-cols-1 gap-7 sm:grid-cols-3"
+                : "no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4 lg:gap-7"
+            }
+          >
+            {boardItems.map((art, idx) => (
               <div
                 key={art.id}
-                className={`w-[76vw] shrink-0 snap-start sm:w-auto sm:shrink ${
-                  idx % 2 === 1 ? "lg:mt-8" : ""
-                }`}
+                className={`${
+                  boardItems.length >= 4
+                    ? "w-[76vw] shrink-0 snap-start sm:w-auto sm:shrink"
+                    : ""
+                } ${boardItems.length >= 4 && idx % 2 === 1 ? "lg:mt-8" : ""}`}
               >
                 <ArtPlateReveal
                   src={art.image}
                   alt={art.title}
                   title={art.title}
                   meta={art.year}
-                  aspectClass="aspect-[3/4]"
+                  rotation={art.rotation}
+                  aspectClass={
+                    boardItems.length === 1
+                      ? art.aspectClass || "aspect-[4/3]"
+                      : "aspect-[3/4]"
+                  }
                   sizes="(max-width: 640px) 76vw, (max-width: 1024px) 46vw, 24vw"
                   priority={idx < 2}
                   delay={idx * 0.08}
                   revealStyle={revealStyle}
                   revealIndex={idx}
-                  titleClassName="text-lg sm:text-xl"
+                  titleClassName="typo-art-title"
                   onClick={() => onInspect(art)}
                 />
               </div>
             ))}
           </div>
         ) : (
-          /* HERO MODE 6 (DEFAULT): EDITORIAL ART-BOARD TRIPTYCH */
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            <motion.div
-              style={reduce ? undefined : { y: leftY }}
-              className={
-                showStudy || showSpread
-                  ? "lg:col-span-5"
-                  : "lg:col-span-6 lg:col-start-4"
-              }
-            >
-              <ArtPlateReveal
-                src={poster.image}
-                alt={poster.title}
-                title={poster.title}
-                meta={poster.year}
-                aspectClass="aspect-[3/4]"
-                sizes="(max-width: 1024px) 92vw, 40vw"
-                priority
-                delay={0.08}
-                revealStyle={revealStyle}
-                revealIndex={0}
-                titleClassName="text-xl sm:text-2xl"
-                onClick={() => onInspect(poster)}
-              />
-            </motion.div>
+          /* HERO MODE 6 (DEFAULT): ADAPTIVE EDITORIAL BOARD (1, 2, 3, 4, or many artworks!) */
+          boardItems.length === 1 && boardFirst ? (
+            <div className="mx-auto max-w-3xl">
+              <motion.div style={reduce ? undefined : { y: leftY }}>
+                <ArtPlateReveal
+                  src={boardFirst.image}
+                  alt={boardFirst.title}
+                  title={boardFirst.title}
+                  meta={boardFirst.year}
+                  rotation={boardFirst.rotation}
+                  aspectClass={boardFirst.aspectClass || "aspect-[4/3]"}
+                  sizes="(max-width: 1024px) 92vw, 62vw"
+                  priority
+                  delay={0.08}
+                  revealStyle={revealStyle}
+                  revealIndex={0}
+                  titleClassName="typo-art-title"
+                  onClick={() => onInspect(boardFirst)}
+                />
+              </motion.div>
+            </div>
+          ) : boardItems.length === 2 && boardFirst && boardSecond ? (
+            <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12 lg:gap-10">
+              <motion.div
+                style={reduce ? undefined : { y: leftY }}
+                className="md:col-span-6"
+              >
+                <ArtPlateReveal
+                  src={boardFirst.image}
+                  alt={boardFirst.title}
+                  title={boardFirst.title}
+                  meta={boardFirst.year}
+                  rotation={boardFirst.rotation}
+                  aspectClass="aspect-[3/4]"
+                  sizes="(max-width: 1024px) 92vw, 46vw"
+                  priority
+                  delay={0.08}
+                  revealStyle={revealStyle}
+                  revealIndex={0}
+                  titleClassName="typo-art-title"
+                  onClick={() => onInspect(boardFirst)}
+                />
+              </motion.div>
+              <motion.div
+                style={reduce ? undefined : { y: rightY }}
+                className="md:col-span-6 md:mt-10"
+              >
+                <ArtPlateReveal
+                  src={boardSecond.image}
+                  alt={boardSecond.title}
+                  title={boardSecond.title}
+                  meta={boardSecond.year}
+                  rotation={boardSecond.rotation}
+                  aspectClass="aspect-[3/4]"
+                  sizes="(max-width: 1024px) 92vw, 46vw"
+                  priority
+                  delay={0.18}
+                  revealStyle={revealStyle}
+                  revealIndex={1}
+                  titleClassName="typo-art-title"
+                  onClick={() => onInspect(boardSecond)}
+                />
+              </motion.div>
+            </div>
+          ) : boardItems.length === 3 && boardFirst && boardSecond && boardThird ? (
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+              <motion.div
+                style={reduce ? undefined : { y: leftY }}
+                className="lg:col-span-5"
+              >
+                <ArtPlateReveal
+                  src={boardFirst.image}
+                  alt={boardFirst.title}
+                  title={boardFirst.title}
+                  meta={boardFirst.year}
+                  rotation={boardFirst.rotation}
+                  aspectClass="aspect-[3/4]"
+                  sizes="(max-width: 1024px) 92vw, 40vw"
+                  priority
+                  delay={0.08}
+                  revealStyle={revealStyle}
+                  revealIndex={0}
+                  titleClassName="typo-art-title"
+                  onClick={() => onInspect(boardFirst)}
+                />
+              </motion.div>
 
-            {(showStudy || showSpread) && (
               <motion.div
                 style={reduce ? undefined : { y: rightY }}
                 className="flex flex-col gap-8 lg:col-span-7 lg:gap-10"
               >
-                {showStudy && study && (
-                  <ArtPlateReveal
-                    src={study.image}
-                    alt={study.title}
-                    title={study.title}
-                    meta={study.series}
-                    aspectClass="aspect-[16/9]"
-                    sizes="(max-width: 1024px) 92vw, 56vw"
-                    priority
-                    delay={0.18}
-                    revealStyle={revealStyle}
-                    revealIndex={1}
-                    onClick={() => onInspect(study)}
-                  />
-                )}
+                <ArtPlateReveal
+                  src={boardSecond.image}
+                  alt={boardSecond.title}
+                  title={boardSecond.title}
+                  meta={boardSecond.series}
+                  rotation={boardSecond.rotation}
+                  aspectClass="aspect-[16/9]"
+                  sizes="(max-width: 1024px) 92vw, 56vw"
+                  priority
+                  delay={0.18}
+                  revealStyle={revealStyle}
+                  revealIndex={1}
+                  titleClassName="typo-art-title"
+                  onClick={() => onInspect(boardSecond)}
+                />
 
-                {showSpread && featuredSpread && (
-                  <ArtPlateReveal
-                    src={featuredSpread.image}
-                    alt={featuredSpread.title}
-                    title={featuredSpread.title}
-                    meta={featuredSpread.year}
-                    aspectClass="aspect-[16/7]"
-                    sizes="(max-width: 1024px) 92vw, 56vw"
-                    delay={0.28}
-                    revealStyle={revealStyle}
-                    revealIndex={2}
-                    onClick={() => onInspect(featuredSpread)}
-                  />
-                )}
+                <ArtPlateReveal
+                  src={boardThird.image}
+                  alt={boardThird.title}
+                  title={boardThird.title}
+                  meta={boardThird.year}
+                  rotation={boardThird.rotation}
+                  aspectClass="aspect-[16/7]"
+                  sizes="(max-width: 1024px) 92vw, 56vw"
+                  delay={0.28}
+                  revealStyle={revealStyle}
+                  revealIndex={2}
+                  titleClassName="typo-art-title"
+                  onClick={() => onInspect(boardThird)}
+                />
               </motion.div>
-            )}
-          </div>
+            </div>
+          ) : (
+            /* 4 to 12 Hero Artworks: Curated Editorial Multi-Plate Grid */
+            <div
+              className={`grid grid-cols-1 gap-7 sm:grid-cols-2 ${
+                boardItems.length === 4 || boardItems.length >= 7
+                  ? "lg:grid-cols-4"
+                  : "lg:grid-cols-3"
+              } lg:gap-8`}
+            >
+              {boardItems.map((art, idx) => (
+                <div
+                  key={art.id}
+                  className={idx % 2 === 1 ? "lg:mt-8" : ""}
+                >
+                  <ArtPlateReveal
+                    src={art.image}
+                    alt={art.title}
+                    title={art.title}
+                    meta={art.year}
+                    rotation={art.rotation}
+                    aspectClass="aspect-[3/4]"
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 24vw"
+                    priority={idx < 3}
+                    delay={Math.min(idx * 0.06, 0.36)}
+                    revealStyle={revealStyle}
+                    revealIndex={idx}
+                    titleClassName="typo-art-title"
+                    onClick={() => onInspect(art)}
+                  />
+                </div>
+              ))}
+            </div>
+          )
         )}
       </div>
     </section>

@@ -8,6 +8,10 @@ import {
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 import { getRevealMotionProps } from "@/lib/animations";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 
 interface ArtPlateRevealProps {
   src: string;
@@ -16,6 +20,7 @@ interface ArtPlateRevealProps {
   meta?: string;
   aspectClass: string;
   sizes: string;
+  rotation?: number;
   priority?: boolean;
   delay?: number;
   titleClassName?: string;
@@ -37,9 +42,10 @@ export function ArtPlateReveal({
   meta,
   aspectClass,
   sizes,
+  rotation,
   priority = false,
   delay = 0,
-  titleClassName = "text-xl sm:text-2xl",
+  titleClassName = "typo-art-title",
   softShadow = false,
   tone = "light",
   revealStyle = "curtain",
@@ -50,6 +56,8 @@ export function ArtPlateReveal({
   const isDeep = tone === "deep";
   const reveal = getRevealMotionProps(revealStyle, revealIndex, Boolean(reduce));
   const skipMotion = Boolean(reduce) || revealStyle === "none";
+  const rotationDeg = normalizeRotationDeg(rotation);
+  const isRotated = rotationDeg !== 0;
 
   return (
     <button
@@ -90,7 +98,10 @@ export function ArtPlateReveal({
             priority={priority}
             sizes={sizes}
             unoptimized={isExternalUnoptimizedUrl(src)}
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.032]"
+            style={isRotated ? getArtworkRotationStyle(rotationDeg) : undefined}
+            className={`${
+              isRotated ? "object-contain" : "object-cover"
+            } transition-transform duration-700 ease-out group-hover:scale-[1.032]`}
           />
         </motion.div>
 
@@ -129,7 +140,7 @@ export function ArtPlateReveal({
               delay: skipMotion ? 0 : delay + 0.16,
               ease: EASE_OCEAN,
             }}
-            className={`shrink-0 text-xs ${
+            className={`typo-art-meta shrink-0 ${
               isDeep ? "text-[#c4e4db]" : "text-[var(--sea-muted)]"
             }`}
           >
