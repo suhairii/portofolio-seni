@@ -2,7 +2,12 @@
 
 import { useState, useRef, useMemo, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import {
+  motion,
+  AnimatePresence,
+  LayoutGroup,
+  useReducedMotion,
+} from "motion/react";
 import {
   CaretLeft,
   CaretRight,
@@ -31,9 +36,9 @@ import {
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 import {
+  BOOK_STAGE_HEIGHT_CLASS,
   EmbossedBookCover,
   PhysicalBookStage,
-  SUPPLE_PAPER_EASE,
 } from "@/components/ui/PhysicalBookStage";
 
 interface SubgroupSliderSectionProps {
@@ -62,6 +67,17 @@ type PendingAfterClose =
   | { kind: "shelf" }
   | { kind: "focus"; chapterIdx: number; direction: 1 | -1 };
 
+/**
+ * Critically damped velvety physical spring for shared-element book gliding
+ * (shelf <-> large closed <-> top mini dock) with ZERO overshoot or snap.
+ */
+const BOOK_MORPH_SPRING = {
+  type: "spring" as const,
+  stiffness: 185,
+  damping: 26,
+  mass: 0.95,
+};
+
 export function SubgroupSliderSection({
   section,
   artworks,
@@ -75,6 +91,7 @@ export function SubgroupSliderSection({
   const reduce = useReducedMotion();
   const isDeep = tone === "deep";
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const latchTimerRef = useRef<number | null>(null);
 
   const stageMode = section.artworkStage ?? "book";
   const isBookShelfMode = stageMode === "book";
@@ -88,7 +105,14 @@ export function SubgroupSliderSection({
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Build ordered sub-group chapters (each becomes a closed hardcover book in Book mode!)
+  useEffect(() => {
+    return () => {
+      if (latchTimerRef.current !== null) {
+        window.clearTimeout(latchTimerRef.current);
+      }
+    };
+  }, []);
+
   const chapters = useMemo<ChapterBucket[]>(() => {
     const resolveCover = (
       explicitUrl: string | undefined,
@@ -153,7 +177,6 @@ export function SubgroupSliderSection({
     return mapped;
   }, [section, artworks]);
 
-  // 3-state hardcover bookshelf state: shelf (all closed) -> focused (large closed) -> opening -> open -> closing
   const [bookViewMode, setBookViewMode] = useState<BookViewMode>("shelf");
   const [chapterIndex, setChapterIndex] = useState(0);
   const [chapterDirection, setChapterDirection] = useState<1 | -1>(1);
@@ -187,13 +210,19 @@ export function SubgroupSliderSection({
   const pageStart = currentPage * pageSize;
   const visiblePageItems = activeItems.slice(pageStart, pageStart + pageSize);
 
-  const isBookCurrentlyOpen =
-    !isBookShelfMode || bookViewMode === "open";
+  const isBookCurrentlyOpen = !isBookShelfMode || bookViewMode === "open";
   const showOpenBookControls =
     !isBookShelfMode ||
     bookViewMode === "open" ||
     bookViewMode === "opening" ||
     bookViewMode === "closing";
+
+  const clearLatchTimer = () => {
+    if (latchTimerRef.current !== null) {
+      window.clearTimeout(latchTimerRef.current);
+      latchTimerRef.current = null;
+    }
+  };
 
   // Non-book mode chapter selector (Gallery Plate Deck / Single Masterpiece)
   const selectTabChapter = (idx: number) => {
@@ -204,10 +233,12 @@ export function SubgroupSliderSection({
     setSwapDirection(1);
   };
 
-  // === BOOKSHELF INTERACTIONS (shelf -> focused large closed -> open -> close) ===
+  // === SMOOTH SHARED-ELEMENT BOOKSHELF INTERACTIONS ===
 
-  // Click any closed book on the shelf -> enlarge it in the center (still closed!)
+  // 1. Click a closed book on shelf -> smoothly morphs & scales up into center (closed)
+  //    while the other books smoothly shrink & glide up into the top mini dock!
   const handleSelectShelfBook = (idx: number) => {
+    clearLatchTimer();
     setChapterDirection(idx >= safeChapterIdx ? 1 : -1);
     setChapterIndex(idx);
     setArtOffset(0);
@@ -215,9 +246,10 @@ export function SubgroupSliderSection({
     setBookViewMode("focused");
   };
 
-  // Click the large centered closed book -> play 3D opening animation -> open!
+  // 2. Click the large centered closed book -> continuous GPU 3D cover unfold -> open!
   const handleOpenFocusedBook = () => {
     if (bookViewMode !== "focused") return;
+    clearLatchTimer();
     setArtOffset(0);
     setSwapDirection(1);
     if (reduce || activeItems.length === 0) {
@@ -227,9 +259,10 @@ export function SubgroupSliderSection({
     }
   };
 
-  // Click "Close Book" button while book is open -> close 3D cover -> return to shelf!
+  // 3. Click "Close Book" -> GPU 3D cover shuts -> brief latch -> smoothly glides back to shelf!
   const handleCloseBookToShelf = () => {
     if (bookViewMode === "shelf") return;
+    clearLatchTimer();
     if (bookViewMode === "focused" || activeItems.length === 0) {
       setBookViewMode("shelf");
       return;
@@ -242,11 +275,12 @@ export function SubgroupSliderSection({
     }
   };
 
-  // Click one of the small unopened books on top!
-  // - If another book is currently OPEN: close it FIRST, then show clicked book as LARGE CLOSED (NOT open yet!).
-  // - If currently viewing a large CLOSED book: slide directly to clicked book as LARGE CLOSED (still closed!).
+  // 4. Click a small unopened book above:
+  //    - If currently focused (closed): smoothly morphs current book UP & clicked book DOWN into center (closed)!
+  //    - If currently open: smoothly shuts open hardcover FIRST, then morphs old book UP & clicked book DOWN (still closed)!
   const handleSelectMiniBook = (targetIdx: number) => {
     if (targetIdx === safeChapterIdx) return;
+    clearLatchTimer();
     const dir: 1 | -1 = targetIdx > safeChapterIdx ? 1 : -1;
 
     if (bookViewMode === "focused" || activeItems.length === 0) {
@@ -284,6 +318,7 @@ export function SubgroupSliderSection({
     }
   };
 
+  // Fires on the EXACT animation frame the 3D cover lands open (1) or shut (0)!
   const handleCoverTransitionComplete = (phase: "opening" | "closing") => {
     if (phase === "opening") {
       setBookViewMode("open");
@@ -291,18 +326,40 @@ export function SubgroupSliderSection({
     }
 
     const next = pendingAfterCloseRef.current;
-    if (next.kind === "focus") {
-      setChapterDirection(next.direction);
-      setChapterIndex(next.chapterIdx);
-      setArtOffset(0);
-      setSwapDirection(1);
-      setBookViewMode("focused");
-    } else {
-      setBookViewMode("shelf");
+
+    if (reduce) {
+      if (next.kind === "focus") {
+        setChapterDirection(next.direction);
+        setChapterIndex(next.chapterIdx);
+        setArtOffset(0);
+        setBookViewMode("focused");
+      } else {
+        setBookViewMode("shelf");
+      }
+      return;
     }
+
+    // Step 1: Land on the pixel-exact flat centered closed book (`focused` on the just-closed chapter)
+    // so Framer Motion's `layoutId` snapshots its exact centered box without 3D distortion!
+    setBookViewMode("focused");
+
+    // Step 2: Two frames later (~45ms natural latch pause), smoothly morph via shared `layoutId`:
+    // - Either old book shrinks UP to mini dock while new book glides DOWN & grows to center
+    // - Or all 3 books glide smoothly back into their shelf spots!
+    clearLatchTimer();
+    latchTimerRef.current = window.setTimeout(() => {
+      latchTimerRef.current = null;
+      if (next.kind === "focus") {
+        setChapterDirection(next.direction);
+        setChapterIndex(next.chapterIdx);
+        setArtOffset(0);
+        setSwapDirection(1);
+      } else {
+        setBookViewMode("shelf");
+      }
+    }, 45);
   };
 
-  // Swap artwork pages strictly INSIDE the open book
   const goToPage = (targetPage: number, forcedDir?: 1 | -1) => {
     if (totalPages <= 1) return;
     const wrapped = (targetPage + totalPages) % totalPages;
@@ -311,7 +368,6 @@ export function SubgroupSliderSection({
     setArtOffset(wrapped * pageSize);
   };
 
-  // Gentle autoplay only when book is open (or non-book stage)
   useEffect(() => {
     if (
       !section.autoPlaySeconds ||
@@ -339,7 +395,6 @@ export function SubgroupSliderSection({
     isBookCurrentlyOpen,
   ]);
 
-  // Touch swipe for non-book stages
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (totalPages <= 1) return;
     const t = e.touches[0];
@@ -392,6 +447,8 @@ export function SubgroupSliderSection({
     .map((ch, idx) => ({ chapter: ch, idx }))
     .filter(({ idx }) => idx !== safeChapterIdx);
 
+  const morphTransition = reduce ? { duration: 0.01 } : BOOK_MORPH_SPRING;
+
   return (
     <section
       id={section.id}
@@ -410,7 +467,7 @@ export function SubgroupSliderSection({
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {/* Editorial Section Heading (Studio-Adjustable Typography Scale) */}
+        {/* Editorial Section Heading (Fixed-height right control bar prevents header vertical jump) */}
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
             <div className="overflow-hidden">
@@ -431,110 +488,169 @@ export function SubgroupSliderSection({
             )}
           </div>
 
-          {/* Right Header Controls: Only show page controls when book is open (or non-book mode) */}
-          {showOpenBookControls && (
-            <div className="flex flex-wrap items-center gap-3 self-end sm:self-auto">
-              {isBookShelfMode && (
-                <button
-                  type="button"
-                  onClick={handleCloseBookToShelf}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
-                    isDeep
-                      ? "border-[#f2aa5c]/55 bg-[#103833]/80 text-[#eff8f5] hover:border-[#f2aa5c] hover:bg-[#144a43]"
-                      : "border-[#082e29]/22 bg-[#f9f7f2]/92 text-[#082e29] shadow-xs hover:border-[#136d5f] hover:text-[#136d5f]"
-                  }`}
-                >
-                  <Book size={15} weight="light" />
-                  <span>Close Book</span>
-                </button>
-              )}
-
-              {totalPages > 1 && (
-                <>
-                  <span
-                    className={`inline-flex items-center gap-1.5 font-mono text-xs tabular-nums ${mutedColor}`}
-                    aria-live="polite"
+          <div className="flex min-h-[40px] flex-wrap items-center justify-end gap-3 self-end sm:self-auto">
+            {showOpenBookControls && (
+              <motion.div
+                key="open-controls"
+                initial={reduce ? false : { opacity: 0, y: 4 }}
+                animate={{
+                  opacity: bookViewMode === "closing" ? 0 : 1,
+                  y: 0,
+                }}
+                transition={{ duration: 0.3, ease: EASE_OCEAN }}
+                className="flex flex-wrap items-center gap-3"
+              >
+                {isBookShelfMode && (
+                  <button
+                    type="button"
+                    onClick={handleCloseBookToShelf}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                      isDeep
+                        ? "border-[#f2aa5c]/55 bg-[#103833]/80 text-[#eff8f5] hover:border-[#f2aa5c] hover:bg-[#144a43]"
+                        : "border-[#082e29]/22 bg-[#f9f7f2]/92 text-[#082e29] shadow-xs hover:border-[#136d5f] hover:text-[#136d5f]"
+                    }`}
                   >
-                    {stageMode === "book" && (
-                      <BookOpen size={14} weight="light" />
-                    )}
-                    <span>
-                      {stageMode === "book" && isDesktop ? "Spread " : "Page "}
-                      {String(currentPage + 1).padStart(2, "0")} /{" "}
-                      {String(totalPages).padStart(2, "0")}
-                    </span>
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => goToPage(currentPage - 1, -1)}
-                      aria-label={`Previous page in ${activeChapter?.title}`}
-                      className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
-                        isDeep
-                          ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
-                          : "border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
-                      }`}
-                    >
-                      <CaretLeft size={16} weight="light" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => goToPage(currentPage + 1, 1)}
-                      aria-label={`Next page in ${activeChapter?.title}`}
-                      className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
-                        isDeep
-                          ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
-                          : "border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
-                      }`}
-                    >
-                      <CaretRight size={16} weight="light" />
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+                    <Book size={15} weight="light" />
+                    <span>Close Book</span>
+                  </button>
+                )}
 
-          {/* Focused Large-Closed State: Clean "All Books" button */}
-          {isBookShelfMode && bookViewMode === "focused" && (
-            <button
-              type="button"
-              onClick={() => setBookViewMode("shelf")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 self-end rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 sm:self-auto ${
-                isDeep
-                  ? "border-[#eff8f5]/25 bg-[#103833]/75 text-[#eff8f5] hover:border-[#f2aa5c]"
-                  : "border-[#082e29]/20 bg-[#f9f7f2]/90 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
-              }`}
-            >
-              <Books size={15} weight="light" />
-              <span>All Books</span>
-            </button>
-          )}
+                {totalPages > 1 && (
+                  <>
+                    <span
+                      className={`inline-flex items-center gap-1.5 font-mono text-xs tabular-nums ${mutedColor}`}
+                      aria-live="polite"
+                    >
+                      {stageMode === "book" && (
+                        <BookOpen size={14} weight="light" />
+                      )}
+                      <span>
+                        {stageMode === "book" && isDesktop
+                          ? "Spread "
+                          : "Page "}
+                        {String(currentPage + 1).padStart(2, "0")} /{" "}
+                        {String(totalPages).padStart(2, "0")}
+                      </span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => goToPage(currentPage - 1, -1)}
+                        aria-label={`Previous page in ${activeChapter?.title}`}
+                        className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
+                          isDeep
+                            ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
+                            : "border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
+                        }`}
+                      >
+                        <CaretLeft size={16} weight="light" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => goToPage(currentPage + 1, 1)}
+                        aria-label={`Next page in ${activeChapter?.title}`}
+                        className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 ${
+                          isDeep
+                            ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c] hover:text-[#f2aa5c]"
+                            : "border-[#082e29]/18 bg-[#f4fbf8]/75 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
+                        }`}
+                      >
+                        <CaretRight size={16} weight="light" />
+                      </button>
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            )}
+
+            {isBookShelfMode && bookViewMode === "focused" && (
+              <motion.button
+                key="all-books-btn"
+                type="button"
+                initial={reduce ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: EASE_OCEAN }}
+                onClick={() => setBookViewMode("shelf")}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
+                  isDeep
+                    ? "border-[#eff8f5]/25 bg-[#103833]/75 text-[#eff8f5] hover:border-[#f2aa5c]"
+                    : "border-[#082e29]/20 bg-[#f9f7f2]/90 text-[#082e29] hover:border-[#136d5f] hover:text-[#136d5f]"
+                }`}
+              >
+                <Books size={15} weight="light" />
+                <span>All Books</span>
+              </motion.button>
+            )}
+          </div>
         </div>
 
         {/* ================================================================ */}
-        {/* MODE 1 (DEFAULT): CLOSED HARDCOVER BOOKSHELF EXPERIENCE          */}
-        {/* Zero text tabs! Books start closed -> click to enlarge -> click  */}
-        {/* again to open -> unopened books appear small on top!             */}
+        {/* MODE 1 (DEFAULT): SILKY SHARED-ELEMENT HARDCOVER BOOKSHELF       */}
+        {/* Continuous layoutId FLIP morphing + 0px-jump GPU cover swing!    */}
         {/* ================================================================ */}
         {isBookShelfMode ? (
-          <div className="mt-8 sm:mt-11">
-            {/* TOP MINI UNOPENED BOOKS DOCK (visible when a book is enlarged OR open) */}
-            {bookViewMode !== "shelf" && otherBooks.length > 0 && (
-              <div className="mb-7 flex flex-col items-center gap-3">
-                <span
-                  className={`font-mono text-[10px] uppercase tracking-[0.22em] ${mutedColor}`}
+          <LayoutGroup id={`bookshelf-${section.id}`}>
+            <div className="mt-8 sm:mt-11">
+              {/* TOP MINI UNOPENED BOOKS DOCK (persistent position across focused/opening/open/closing!) */}
+              {bookViewMode !== "shelf" && otherBooks.length > 0 && (
+                <div className="mb-7 flex flex-col items-center gap-2.5">
+                  <motion.span
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.35 }}
+                    className={`font-mono text-[10px] uppercase tracking-[0.22em] ${mutedColor}`}
+                  >
+                    Other Volumes (Click to Switch)
+                  </motion.span>
+                  <div className="no-scrollbar flex max-w-full items-stretch justify-start gap-4 overflow-x-auto px-2 py-1.5 sm:justify-center sm:gap-5">
+                    {otherBooks.map(({ chapter, idx }) => (
+                      <motion.button
+                        key={chapter.id}
+                        layoutId={`vol-${section.id}-${chapter.id}`}
+                        transition={morphTransition}
+                        type="button"
+                        onClick={() => handleSelectMiniBook(idx)}
+                        aria-label={`Select closed volume ${chapter.title}`}
+                        whileHover={reduce ? undefined : { y: -5 }}
+                        whileTap={reduce ? undefined : { scale: 0.97 }}
+                        className="group aspect-[4/4.85] w-[112px] shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] sm:w-[126px]"
+                      >
+                        <EmbossedBookCover
+                          sectionTitle={section.title}
+                          chapterTitle={chapter.title}
+                          coverImage={chapter.coverImage}
+                          coverRotation={chapter.coverRotation}
+                          pageCount={chapter.items.length}
+                          variant="mini"
+                        />
+                      </motion.button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* STATE A: ALL BOOKS CLOSED ON SHELF (Smooth FLIP targets!) */}
+              {bookViewMode === "shelf" && (
+                <div
+                  className={`mx-auto grid gap-7 sm:gap-9 ${
+                    chapters.length === 1
+                      ? "max-w-[340px] grid-cols-1"
+                      : chapters.length === 2
+                      ? "max-w-3xl grid-cols-1 sm:grid-cols-2"
+                      : "max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                  }`}
                 >
-                  Other Volumes (Click to Switch)
-                </span>
-                <div className="no-scrollbar flex max-w-full items-stretch justify-start gap-3.5 overflow-x-auto px-2 py-1.5 sm:justify-center sm:gap-5">
-                  {otherBooks.map(({ chapter, idx }) => (
-                    <button
+                  {chapters.map((chapter, idx) => (
+                    <motion.button
                       key={chapter.id}
+                      layoutId={`vol-${section.id}-${chapter.id}`}
+                      transition={morphTransition}
                       type="button"
-                      onClick={() => handleSelectMiniBook(idx)}
-                      aria-label={`Select closed volume ${chapter.title}`}
-                      className="group h-[152px] w-[114px] shrink-0 cursor-pointer transition-transform duration-300 ease-out hover:-translate-y-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] sm:h-[168px] sm:w-[128px]"
+                      onClick={() => handleSelectShelfBook(idx)}
+                      aria-label={`Select ${chapter.title} hardcover volume`}
+                      whileHover={reduce ? undefined : { y: -7 }}
+                      whileTap={reduce ? undefined : { scale: 0.985 }}
+                      className="group mx-auto aspect-[4/4.85] w-full max-w-[330px] cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b]"
                     >
                       <EmbossedBookCover
                         sectionTitle={section.title}
@@ -542,85 +658,27 @@ export function SubgroupSliderSection({
                         coverImage={chapter.coverImage}
                         coverRotation={chapter.coverRotation}
                         pageCount={chapter.items.length}
-                        variant="mini"
+                        variant="shelf"
+                        hintText="Select Volume"
                       />
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* STATE A: ALL BOOKS CLOSED ON SHELF (Initial Default State!) */}
-            {bookViewMode === "shelf" && (
-              <div
-                className={`mx-auto grid gap-7 sm:gap-9 ${
-                  chapters.length === 1
-                    ? "max-w-[340px] grid-cols-1"
-                    : chapters.length === 2
-                    ? "max-w-3xl grid-cols-1 sm:grid-cols-2"
-                    : "max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                }`}
-              >
-                {chapters.map((chapter, idx) => (
+              {/* STATE B: ENLARGED CLOSED BOOK (Pixel-exact width & height match with PhysicalBookStage!) */}
+              {bookViewMode === "focused" && activeChapter && (
+                <div className="mx-auto max-w-5xl">
                   <motion.button
-                    key={chapter.id}
-                    type="button"
-                    initial={reduce ? false : { opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: "some" }}
-                    transition={{
-                      duration: 0.65,
-                      delay: idx * 0.08,
-                      ease: EASE_OCEAN,
-                    }}
-                    onClick={() => handleSelectShelfBook(idx)}
-                    aria-label={`Select ${chapter.title} hardcover volume`}
-                    className="group mx-auto aspect-[3/4.1] w-full max-w-[330px] cursor-pointer text-left transition-transform duration-500 ease-out hover:-translate-y-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b]"
-                  >
-                    <EmbossedBookCover
-                      sectionTitle={section.title}
-                      chapterTitle={chapter.title}
-                      coverImage={chapter.coverImage}
-                      coverRotation={chapter.coverRotation}
-                      pageCount={chapter.items.length}
-                      variant="shelf"
-                      hintText="Select Volume"
-                    />
-                  </motion.button>
-                ))}
-              </div>
-            )}
-
-            {/* STATE B: SELECTED CLOSED BOOK ENLARGED IN CENTER (Click again to open!) */}
-            {bookViewMode === "focused" && activeChapter && (
-              <div className="mx-auto flex flex-col items-center">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.button
-                    key={`focused-cover-${activeChapter.id}`}
+                    key={activeChapter.id}
+                    layoutId={`vol-${section.id}-${activeChapter.id}`}
+                    transition={morphTransition}
                     type="button"
                     onClick={handleOpenFocusedBook}
                     aria-label={`Open ${activeChapter.title} book`}
-                    initial={
-                      reduce
-                        ? false
-                        : {
-                            opacity: 0,
-                            x: chapterDirection * 72,
-                            scale: 0.9,
-                          }
-                    }
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={
-                      reduce
-                        ? undefined
-                        : {
-                            opacity: 0,
-                            x: chapterDirection * -72,
-                            scale: 0.9,
-                          }
-                    }
-                    transition={{ duration: 0.44, ease: SUPPLE_PAPER_EASE }}
-                    className="group relative aspect-[3/4.05] w-full max-w-[390px] cursor-pointer text-left transition-transform duration-500 ease-out hover:-translate-y-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] sm:max-w-[465px]"
+                    whileHover={reduce ? undefined : { y: -5 }}
+                    whileTap={reduce ? undefined : { scale: 0.99 }}
+                    className={`group relative mx-auto block w-full cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e48a3b] md:w-1/2 ${BOOK_STAGE_HEIGHT_CLASS}`}
                   >
                     <EmbossedBookCover
                       sectionTitle={section.title}
@@ -632,164 +690,181 @@ export function SubgroupSliderSection({
                       hintText="Click Book to Open"
                     />
                   </motion.button>
-                </AnimatePresence>
-              </div>
-            )}
-
-            {/* STATE C: OPENING / OPEN / CLOSING FULL EXHIBITION BOOK */}
-            {(bookViewMode === "opening" ||
-              bookViewMode === "open" ||
-              bookViewMode === "closing") &&
-              activeChapter && (
-                <div>
-                  {/* Book Chapter Details Revealed ONLY When Opened! */}
-                  <motion.div
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
-                    animate={{
-                      opacity: bookViewMode === "closing" ? 0 : 1,
-                      y: 0,
-                    }}
-                    transition={{ duration: 0.35, ease: EASE_OCEAN }}
-                    className="mx-auto mb-5 flex max-w-5xl flex-wrap items-baseline justify-between gap-2"
-                  >
-                    <div>
-                      <h3
-                        className={`typo-book-title font-display font-medium ${headingColor}`}
-                      >
-                        {activeChapter.title}
-                      </h3>
-                      {activeChapter.description && (
-                        <p
-                          className={`typo-sec-sub mt-0.5 max-w-[58ch] ${mutedColor}`}
-                        >
-                          {activeChapter.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {totalPages > 1 && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs ${mutedColor}`}
-                      >
-                        <HandSwipeLeft size={15} weight="light" />
-                        <span>Drag or flip pages</span>
-                      </span>
-                    )}
-                  </motion.div>
-
-                  {activeItems.length === 0 ? (
-                    <div
-                      className={`mx-auto max-w-5xl rounded-sm border px-6 py-14 text-center ${
-                        isDeep
-                          ? "border-[#eff8f5]/18 bg-[#10342f]/40"
-                          : "border-[#082e29]/14 bg-[#f4fbf8]/55"
-                      }`}
-                    >
-                      <p className={`font-display text-xl ${headingColor}`}>
-                        No artworks in {activeChapter.title} yet.
-                      </p>
-                    </div>
-                  ) : (
-                    <PhysicalBookStage
-                      chapterId={`${section.id}-${activeChapter.id}`}
-                      chapterTitle={activeChapter.title}
-                      sectionTitle={section.title}
-                      coverImage={activeChapter.coverImage}
-                      coverRotation={activeChapter.coverRotation}
-                      chapterDirection={chapterDirection}
-                      coverTransition={
-                        bookViewMode === "opening"
-                          ? "opening"
-                          : bookViewMode === "closing"
-                          ? "closing"
-                          : null
-                      }
-                      onCoverTransitionComplete={handleCoverTransitionComplete}
-                      items={activeItems}
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      pageSize={pageSize}
-                      isDesktop={isDesktop}
-                      slideAnimation={section.slideAnimation ?? "book-turn"}
-                      swapDirection={swapDirection}
-                      onTurnPage={(target, dir) => goToPage(target, dir)}
-                      onInspect={onInspect}
-                    />
-                  )}
-
-                  {/* Clickable Artwork Filmstrip & Page Dots (shown when book is open) */}
-                  {bookViewMode === "open" && activeItems.length > 1 && (
-                    <div className="mx-auto mt-7 max-w-5xl space-y-4">
-                      <div className="no-scrollbar flex items-center justify-start gap-2 overflow-x-auto pb-1 sm:justify-center">
-                        {activeItems.map((art, idx) => {
-                          const isVisibleNow =
-                            idx >= pageStart && idx < pageStart + pageSize;
-                          const targetPage = Math.floor(idx / pageSize);
-                          return (
-                            <button
-                              key={art.id}
-                              type="button"
-                              onClick={() =>
-                                goToPage(
-                                  targetPage,
-                                  targetPage >= currentPage ? 1 : -1
-                                )
-                              }
-                              aria-label={`Jump to ${art.title}`}
-                              className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-[3px] transition-all duration-300 sm:h-14 sm:w-14 ${
-                                isVisibleNow
-                                  ? isDeep
-                                    ? "scale-105 ring-2 ring-[#f2aa5c] opacity-100"
-                                    : "scale-105 ring-2 ring-[#136d5f] opacity-100 shadow-sm"
-                                  : "opacity-50 hover:opacity-90"
-                              }`}
-                            >
-                              <Image
-                                src={art.image}
-                                alt={art.title}
-                                fill
-                                sizes="56px"
-                                unoptimized={isExternalUnoptimizedUrl(
-                                  art.image
-                                )}
-                                className="object-cover"
-                              />
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {totalPages > 1 && (
-                        <div className="flex items-center justify-center gap-2">
-                          {Array.from({ length: totalPages }).map((_, idx) => {
-                            const selected = idx === currentPage;
-                            return (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() =>
-                                  goToPage(idx, idx >= currentPage ? 1 : -1)
-                                }
-                                aria-label={`Go to page ${idx + 1}`}
-                                className={`h-1.5 rounded-full transition-all duration-300 ${
-                                  selected
-                                    ? isDeep
-                                      ? "w-8 bg-[#f2aa5c]"
-                                      : "w-8 bg-[#136d5f]"
-                                    : isDeep
-                                    ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
-                                    : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
-                                }`}
-                              />
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
               )}
-          </div>
+
+              {/* STATE C: CONTINUOUS GPU OPENING / OPEN / CLOSING EXHIBITION BOOK */}
+              {/* Top edge is anchored identically to Focused Closed Book (0px vertical shift!) */}
+              {(bookViewMode === "opening" ||
+                bookViewMode === "open" ||
+                bookViewMode === "closing") &&
+                activeChapter && (
+                  <div>
+                    {activeItems.length === 0 ? (
+                      <div
+                        className={`mx-auto max-w-5xl rounded-sm border px-6 py-14 text-center ${
+                          isDeep
+                            ? "border-[#eff8f5]/18 bg-[#10342f]/40"
+                            : "border-[#082e29]/14 bg-[#f4fbf8]/55"
+                        }`}
+                      >
+                        <p className={`font-display text-xl ${headingColor}`}>
+                          No artworks in {activeChapter.title} yet.
+                        </p>
+                      </div>
+                    ) : (
+                      <PhysicalBookStage
+                        chapterId={`${section.id}-${activeChapter.id}`}
+                        chapterTitle={activeChapter.title}
+                        sectionTitle={section.title}
+                        coverImage={activeChapter.coverImage}
+                        coverRotation={activeChapter.coverRotation}
+                        chapterDirection={chapterDirection}
+                        coverTransition={
+                          bookViewMode === "opening"
+                            ? "opening"
+                            : bookViewMode === "closing"
+                            ? "closing"
+                            : null
+                        }
+                        onCoverTransitionComplete={
+                          handleCoverTransitionComplete
+                        }
+                        items={activeItems}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        pageSize={pageSize}
+                        isDesktop={isDesktop}
+                        slideAnimation={section.slideAnimation ?? "book-turn"}
+                        swapDirection={swapDirection}
+                        onTurnPage={(target, dir) => goToPage(target, dir)}
+                        onInspect={onInspect}
+                      />
+                    )}
+
+                    {/* Smoothly Revealed Book Detail Plaque & Filmstrip BELOW the Book (0px top-edge jump!) */}
+                    <AnimatePresence>
+                      {bookViewMode === "open" && (
+                        <motion.div
+                          key={`open-details-${activeChapter.id}`}
+                          initial={reduce ? false : { opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduce ? undefined : { opacity: 0, y: 8 }}
+                          transition={{ duration: 0.38, ease: EASE_OCEAN }}
+                          className="mx-auto mt-6 max-w-5xl space-y-5"
+                        >
+                          {/* Open Chapter Plaque */}
+                          <div
+                            className={`flex flex-wrap items-baseline justify-between gap-2 border-b pb-4 ${borderColor}`}
+                          >
+                            <div>
+                              <h3
+                                className={`typo-book-title font-display font-medium ${headingColor}`}
+                              >
+                                {activeChapter.title}
+                              </h3>
+                              {activeChapter.description && (
+                                <p
+                                  className={`typo-sec-sub mt-0.5 max-w-[58ch] ${mutedColor}`}
+                                >
+                                  {activeChapter.description}
+                                </p>
+                              )}
+                            </div>
+
+                            {totalPages > 1 && (
+                              <span
+                                className={`inline-flex items-center gap-1.5 text-xs ${mutedColor}`}
+                              >
+                                <HandSwipeLeft size={15} weight="light" />
+                                <span>Drag or flip pages</span>
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Clickable Artwork Filmstrip & Page Dots */}
+                          {activeItems.length > 1 && (
+                            <div className="space-y-4">
+                              <div className="no-scrollbar flex items-center justify-start gap-2 overflow-x-auto pb-1 sm:justify-center">
+                                {activeItems.map((art, idx) => {
+                                  const isVisibleNow =
+                                    idx >= pageStart &&
+                                    idx < pageStart + pageSize;
+                                  const targetPage = Math.floor(idx / pageSize);
+                                  return (
+                                    <button
+                                      key={art.id}
+                                      type="button"
+                                      onClick={() =>
+                                        goToPage(
+                                          targetPage,
+                                          targetPage >= currentPage ? 1 : -1
+                                        )
+                                      }
+                                      aria-label={`Jump to ${art.title}`}
+                                      className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-[3px] transition-all duration-300 sm:h-14 sm:w-14 ${
+                                        isVisibleNow
+                                          ? isDeep
+                                            ? "scale-105 ring-2 ring-[#f2aa5c] opacity-100"
+                                            : "scale-105 ring-2 ring-[#136d5f] opacity-100 shadow-sm"
+                                          : "opacity-50 hover:opacity-90"
+                                      }`}
+                                    >
+                                      <Image
+                                        src={art.image}
+                                        alt={art.title}
+                                        fill
+                                        sizes="56px"
+                                        unoptimized={isExternalUnoptimizedUrl(
+                                          art.image
+                                        )}
+                                        className="object-cover"
+                                      />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {totalPages > 1 && (
+                                <div className="flex items-center justify-center gap-2">
+                                  {Array.from({ length: totalPages }).map(
+                                    (_, idx) => {
+                                      const selected = idx === currentPage;
+                                      return (
+                                        <button
+                                          key={idx}
+                                          type="button"
+                                          onClick={() =>
+                                            goToPage(
+                                              idx,
+                                              idx >= currentPage ? 1 : -1
+                                            )
+                                          }
+                                          aria-label={`Go to page ${idx + 1}`}
+                                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                                            selected
+                                              ? isDeep
+                                                ? "w-8 bg-[#f2aa5c]"
+                                                : "w-8 bg-[#136d5f]"
+                                              : isDeep
+                                              ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
+                                              : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                                          }`}
+                                        />
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+            </div>
+          </LayoutGroup>
         ) : (
           /* ================================================================ */
           /* MODE 2 & 3: GALLERY PLATE DECK / SINGLE MASTERPIECE              */

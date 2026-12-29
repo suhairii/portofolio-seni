@@ -29,6 +29,13 @@ import {
   normalizeRotationDeg,
 } from "@/lib/rotation";
 
+/**
+ * Shared exact book stage heights so Focused Closed Book, Opening Cover,
+ * Open Spread, and Closing Cover match pixel-for-pixel (0px height jump!).
+ */
+export const BOOK_STAGE_HEIGHT_CLASS = "h-[490px] sm:h-[560px] lg:h-[620px]";
+export const BOOK_STAGE_COMPACT_HEIGHT_CLASS = "h-[380px] sm:h-[430px]";
+
 interface PhysicalBookStageProps {
   chapterId: string;
   chapterTitle: string;
@@ -36,7 +43,7 @@ interface PhysicalBookStageProps {
   coverImage?: string;
   coverRotation?: number;
   chapterDirection?: 1 | -1;
-  /** Controlled 3D hardcover opening / closing transition driven by shelf controller */
+  /** Controlled smooth GPU 3D hardcover opening / closing transition */
   coverTransition?: "opening" | "closing" | null;
   onCoverTransitionComplete?: (phase: "opening" | "closing") => void;
   items: Artwork[];
@@ -98,7 +105,7 @@ interface PointerDragState {
 }
 
 /**
- * Supple, feather-light paper turn easing: soft lift initiation,
+ * Supple, feather-light paper & hardcover easing: soft lift initiation,
  * buoyant air-cushioned sweep, and whisper-soft settle onto the stack.
  */
 export const SUPPLE_PAPER_EASE: [number, number, number, number] = [
@@ -106,13 +113,18 @@ export const SUPPLE_PAPER_EASE: [number, number, number, number] = [
 ];
 
 /**
+ * Smooth physical book-opening / closing bezier curve (slower, weighty linen hardcover).
+ */
+export const COVER_SWING_EASE: [number, number, number, number] = [
+  0.25, 0.08, 0.18, 1,
+];
+
+/**
  * Embossed Sea-Emerald Linen Hardcover Volume:
- * - Top: Section Title (e.g. "TRADITIONAL ARTS")
- * - Beneath: Sub-Group Title (e.g. "Colored Pencil")
+ * - Top: Section Title ("TRADITIONAL ARTS")
+ * - Directly Beneath: Sub-Group Title ("Colored Pencil")
  * - Center: Customizable matted archival preview artwork frame
- * - Bottom: Page count & optional tactile cue ("Click to Open Book")
- * Supports 3 sizes: "mini" (top unopened dock), "shelf" (initial 3-book row),
- * and "large" (enlarged closed book & 3D open/close transitions).
+ * - Bottom: Page count & optional tactile cue
  */
 export function EmbossedBookCover({
   sectionTitle,
@@ -138,15 +150,13 @@ export function EmbossedBookCover({
 
   if (variant === "mini") {
     return (
-      <div className="relative flex h-full w-full overflow-hidden rounded-[4px] bg-gradient-to-br from-[#14554c] via-[#114840] to-[#0a302a] text-[#f6f1e7] shadow-[0_12px_24px_-10px_rgba(4,22,19,0.52)]">
-        {/* Left sewn cloth spine */}
+      <div className="relative flex h-full w-full overflow-hidden rounded-[5px] bg-gradient-to-br from-[#14554c] via-[#114840] to-[#0a302a] text-[#f6f1e7] shadow-[0_12px_24px_-10px_rgba(4,22,19,0.52)]">
         <div
           aria-hidden="true"
           className="w-2 shrink-0 border-r border-white/12 bg-gradient-to-r from-[#07231e] via-[#0d3a33] to-[#135249]"
         />
 
-        {/* Mini cover face */}
-        <div className="relative flex flex-1 flex-col items-center justify-between gap-1.5 px-2.5 py-2.5 text-center">
+        <div className="relative flex flex-1 flex-col items-center justify-between gap-1 px-2 py-2.5 text-center">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-1.5 rounded-[2px] border border-[#f2aa5c]/30"
@@ -156,11 +166,11 @@ export function EmbossedBookCover({
             className="pointer-events-none absolute right-2.5 top-0 h-2.5 w-1.5 rounded-b-[1px] bg-[#e48a3b]"
           />
 
-          <p className="relative z-10 line-clamp-2 pt-0.5 font-display text-xs font-medium leading-tight text-[#f8f4ec] sm:text-[13px]">
+          <p className="relative z-10 line-clamp-2 pt-0.5 font-display text-[11px] font-medium leading-tight text-[#f8f4ec] sm:text-xs">
             {chapterTitle}
           </p>
 
-          <div className="book-paper-surface isolate relative flex aspect-[4/4.2] w-full max-w-[74px] items-center justify-center overflow-hidden rounded-[2px] border border-[#f2aa5c]/40 bg-[#f9f7f2] p-1 shadow-xs">
+          <div className="book-paper-surface isolate relative flex min-h-0 w-full max-w-[74px] flex-1 items-center justify-center overflow-hidden rounded-[2px] border border-[#f2aa5c]/40 bg-[#f9f7f2] p-1 shadow-xs">
             {coverImage ? (
               <div
                 className={`relative ${
@@ -187,7 +197,6 @@ export function EmbossedBookCover({
           </span>
         </div>
 
-        {/* Mini cream page block edge */}
         <div
           aria-hidden="true"
           className="book-stack-right w-1 shrink-0 border-l border-[#07231e]/35"
@@ -199,7 +208,7 @@ export function EmbossedBookCover({
   const isShelf = variant === "shelf";
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden rounded-[6px] bg-gradient-to-br from-[#14554c] via-[#114840] to-[#0a302a] text-[#f6f1e7] shadow-[0_26px_54px_-16px_rgba(4,22,19,0.56)]">
+    <div className="relative flex h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#14554c] via-[#114840] to-[#0a302a] text-[#f6f1e7] shadow-[0_28px_58px_-18px_rgba(4,22,19,0.56)]">
       {/* Sewn linen cloth spine ridge along the left binding */}
       <div
         aria-hidden="true"
@@ -210,15 +219,14 @@ export function EmbossedBookCover({
 
       {/* Embossed Cover Face */}
       <div
-        className={`relative flex flex-1 flex-col items-center justify-between text-center ${
+        className={`relative flex min-h-0 flex-1 flex-col items-center justify-between text-center ${
           isShelf
             ? "gap-3 px-4 py-5 sm:px-5 sm:py-6"
             : compact
-            ? "gap-3 px-5 py-6 sm:px-6 sm:py-7"
+            ? "gap-2.5 px-5 py-5 sm:px-6 sm:py-6"
             : "gap-4 px-6 py-7 sm:px-8 sm:py-9"
         }`}
       >
-        {/* Delicate gilded inset frame */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute rounded-[2px] border border-[#f2aa5c]/34 ${
@@ -232,7 +240,6 @@ export function EmbossedBookCover({
           }`}
         />
 
-        {/* Subtle warm satin ribbon peeking from top-right */}
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute top-0 rounded-b-[2px] bg-[#e48a3b] shadow-xs ${
@@ -243,7 +250,7 @@ export function EmbossedBookCover({
         />
 
         {/* Top: Section Title -> Directly Beneath: Sub-Group Title */}
-        <div className="relative z-10 w-full px-2 pt-1">
+        <div className="relative z-10 w-full shrink-0 px-2 pt-1">
           <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#b9dfd5] sm:text-[10px]">
             {sectionTitle || "Exhibition Folio"}
           </span>
@@ -263,17 +270,17 @@ export function EmbossedBookCover({
 
         {/* Center: Customizable Matted Archival Preview Artwork Window */}
         <div
-          className={`relative z-10 flex w-full flex-1 items-center justify-center ${
+          className={`relative z-10 flex min-h-0 w-full flex-1 items-center justify-center ${
             isShelf ? "px-2 py-0.5" : "px-3 py-1"
           }`}
         >
           <div
-            className={`book-paper-surface isolate relative flex w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#f2aa5c]/48 bg-[#f9f7f2] shadow-[0_10px_24px_-8px_rgba(4,18,15,0.55)] ${
+            className={`book-paper-surface isolate relative flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#f2aa5c]/48 bg-[#f9f7f2] shadow-[0_10px_24px_-8px_rgba(4,18,15,0.55)] ${
               isShelf
-                ? "aspect-[4/4.3] max-w-[196px] p-2.5"
+                ? "max-h-[210px] max-w-[196px] p-2.5"
                 : compact
-                ? "aspect-[4/4.3] max-w-[200px] p-2.5"
-                : "aspect-[4/4.3] max-w-[260px] p-3 sm:p-3.5"
+                ? "max-h-[195px] max-w-[190px] p-2.5"
+                : "max-h-[300px] max-w-[275px] p-3 sm:p-3.5"
             }`}
           >
             {coverImage ? (
@@ -308,8 +315,12 @@ export function EmbossedBookCover({
           </div>
         </div>
 
-        {/* Bottom: Page Count & Action Cue */}
-        <div className="relative z-10 flex flex-col items-center gap-2 pb-0.5">
+        {/* Bottom: Page Count & Action Cue (fixed slot height prevents 1px shift on open handoff!) */}
+        <div
+          className={`relative z-10 flex shrink-0 flex-col items-center justify-start gap-2 pb-0.5 ${
+            !isShelf && !compact ? "min-h-[54px]" : ""
+          }`}
+        >
           <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#a7d4c8] sm:text-[10px]">
             {pageCount} {pageCount === 1 ? "PAGE" : "PAGES"}
           </span>
@@ -322,7 +333,7 @@ export function EmbossedBookCover({
         </div>
       </div>
 
-      {/* Layered cream page-block edge visible along outer right of closed volume */}
+      {/* Layered cream page-block edge */}
       <div
         aria-hidden="true"
         className={`book-stack-right shrink-0 border-l border-[#07231e]/35 ${
@@ -334,8 +345,7 @@ export function EmbossedBookCover({
 }
 
 /**
- * Pure blank archival cotton facing page (used on Desktop when an artwork
- * is unpaired or is the final odd page of a chapter). Zero text or clutter.
+ * Pure blank archival cotton facing page (zero text or clutter).
  */
 export function BlankCottonPage({
   side = "right",
@@ -378,8 +388,7 @@ export function BlankCottonPage({
 /**
  * Chained Flexible 3D Cotton Paper Leaf (Anti-Glitter GPU Edition):
  * - Desktop (`segments = 3`): 3 nested GPU-hinged strips bending smoothly.
- * - Mobile (`segments = 2`): exact 50% + 50% (`w-[200%]`) supple curl with
- *   zero sub-pixel seam aliasing and strict `isolation: isolate`.
+ * - Mobile (`segments = 2`): exact 50% + 50% (`w-[200%]`) supple curl.
  */
 export function FlexiblePaperLeaf({
   flipAngle,
@@ -441,7 +450,6 @@ export function FlexiblePaperLeaf({
         }}
         className={`pointer-events-none absolute inset-y-0 z-30 will-change-transform ${totalWidthClass}`}
       >
-        {/* INNER HALF (0%..50%) */}
         <div
           style={{
             backfaceVisibility: "hidden",
@@ -484,7 +492,6 @@ export function FlexiblePaperLeaf({
           />
         </div>
 
-        {/* OUTER FLEXING HALF (50%..100%) */}
         <motion.div
           style={{
             left: "calc(100% - 1px)",
@@ -550,7 +557,6 @@ export function FlexiblePaperLeaf({
       }}
       className={`pointer-events-none absolute inset-y-0 z-30 will-change-transform ${totalWidthClass}`}
     >
-      {/* SEGMENT 1 (0%..33.3%) */}
       <div
         style={{
           backfaceVisibility: "hidden",
@@ -591,7 +597,6 @@ export function FlexiblePaperLeaf({
         />
       </div>
 
-      {/* SEGMENT 2 (33.3%..66.6%) */}
       <motion.div
         style={{
           left: "calc(100% - 1px)",
@@ -645,7 +650,6 @@ export function FlexiblePaperLeaf({
           />
         </div>
 
-        {/* SEGMENT 3 (66.6%..100%) */}
         <motion.div
           style={{
             left: "calc(100% - 1px)",
@@ -705,8 +709,8 @@ export function FlexiblePaperLeaf({
 }
 
 /**
- * Single physical cotton-paper book page (clean "PAGE 01" header without year,
- * Studio-adjustable typography scale, zero mobile glitter).
+ * Single physical cotton-paper book page sized via `h-full` + `min-h-0 flex-1`
+ * so EVERY page & spread has identical pixel height (0px jump during cover open/close).
  */
 function PrintedPaperPage({
   art,
@@ -742,8 +746,8 @@ function PrintedPaperPage({
     <div
       className={`book-paper-surface isolate relative flex h-full w-full flex-col justify-between bg-[#f9f7f2] ${
         compact
-          ? "px-4 py-4 sm:px-5 sm:py-5"
-          : "px-5 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8"
+          ? "px-4 py-3.5 sm:px-5 sm:py-4"
+          : "px-5 py-5 sm:px-7 sm:py-6 lg:px-10 lg:py-7"
       } ${
         side === "left"
           ? compact
@@ -778,16 +782,17 @@ function PrintedPaperPage({
       )}
 
       <div
-        className={`relative z-10 flex items-center text-[11px] font-mono tracking-[0.18em] text-[#5c7872] ${
+        className={`relative z-10 flex shrink-0 items-center text-[11px] font-mono tracking-[0.18em] text-[#5c7872] ${
           side === "right" ? "justify-end" : "justify-start"
         }`}
       >
         <span>PAGE {String(pageNumber).padStart(2, "0")}</span>
       </div>
 
+      {/* Exact-height flex artwork frame (never overflows or shifts book height!) */}
       <div
-        className={`relative flex flex-1 items-center justify-center ${
-          compact ? "my-3" : "my-4 sm:my-5"
+        className={`relative flex min-h-0 flex-1 items-center justify-center ${
+          compact ? "my-2.5" : "my-3.5 sm:my-4"
         }`}
       >
         <button
@@ -795,7 +800,7 @@ function PrintedPaperPage({
           disabled={!interactive}
           onClick={() => interactive && onInspect(art)}
           aria-label={`Inspect ${art.title} in full Lightbox`}
-          className="group relative flex aspect-[10/11] w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
+          className="group relative flex h-full w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
         >
           <div
             className={`relative ${
@@ -824,7 +829,7 @@ function PrintedPaperPage({
         </button>
       </div>
 
-      <div className="relative z-10 flex items-end justify-between gap-3 border-t border-[#15312c]/10 pt-3">
+      <div className="relative z-10 flex shrink-0 items-end justify-between gap-3 border-t border-[#15312c]/10 pt-2.5">
         <div className="min-w-0">
           {interactive ? (
             <button
@@ -893,11 +898,12 @@ function CottonPaperReverse() {
 }
 
 /**
- * Physical 3D Exhibition Book Engine (V18):
- * - Supports explicit controlled 3D Cover Opening (`coverTransition="opening"`)
- *   and 3D Cover Closing (`coverTransition="closing"`) driven by the shelf controller.
- * - Also preserves automatic 3-phase Close -> Slide -> Open chapter swap when used
- *   standalone (e.g. Studio Live Exhibition Book Preview).
+ * Physical 3D Exhibition Book Engine (V19 - Zero-Jump Continuous GPU Motion):
+ * - Opening & closing hardcovers are driven by an exact GPU `MotionValue`
+ *   (`coverProgress`: 0 = closed centered volume, 1 = open full 2-page spread)
+ *   firing `onComplete` on the EXACT rendered frame (ZERO `setTimeout` snap!).
+ * - Pixel-exact shared height (`BOOK_STAGE_HEIGHT_CLASS`) matches the closed
+ *   focused volume 1:1 so there is zero width/height/position jump on handoff.
  */
 export function PhysicalBookStage({
   chapterId,
@@ -937,18 +943,22 @@ export function PhysicalBookStage({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const flightCounterRef = useRef(0);
   const activeFlightIdRef = useRef(0);
+  const coverRunIdRef = useRef(0);
   const swapTokenRef = useRef(0);
   const swapTimersRef = useRef<number[]>([]);
-  const coverTimerRef = useRef<number | null>(null);
   const liveCommittedRef = useRef(currentPage);
   const flipFlightRef = useRef<FlipFlight | null>(null);
   const animControlRef = useRef<ReturnType<typeof animate> | null>(null);
+  const coverAnimRef = useRef<ReturnType<typeof animate> | null>(null);
   const pointerDragRef = useRef<PointerDragState | null>(null);
   const suppressClickUntilRef = useRef(0);
   const prevPageSizeRef = useRef(pageSize);
   const displayedChapterRef = useRef<ChapterSnapshot>(displayedChapter);
   const onCoverDoneRef = useRef(onCoverTransitionComplete);
 
+  const heightClass = compact
+    ? BOOK_STAGE_COMPACT_HEIGHT_CLASS
+    : BOOK_STAGE_HEIGHT_CLASS;
   const maxAngle = isDesktop ? -180 : -168;
   const isSheetSlide = slideAnimation === "book-sheet";
   const usesHingedPaper =
@@ -957,6 +967,29 @@ export function PhysicalBookStage({
   const usesTruePaperFlip = !reduce && (usesHingedPaper || isSheetSlide);
   const flexIntensity = slideAnimation === "book-fold" ? 1.22 : 1.0;
 
+  // === GPU MOTION VALUES FOR CONTINUOUS HARDCOVER OPEN / CLOSE (0 = closed, 1 = open) ===
+  const coverProgress = useMotionValue(coverTransition === "opening" ? 0 : 1);
+  const desktopShiftX = useTransform(coverProgress, [0, 1], ["-25%", "0%"]);
+  const desktopCoverRotateY = useTransform(coverProgress, [0, 1], [180, 0]);
+  const desktopRightShadow = useTransform(
+    coverProgress,
+    [0, 0.45, 1],
+    [0.54, 0.28, 0]
+  );
+  const desktopRibbonOpacity = useTransform(coverProgress, [0.55, 1], [0, 1]);
+  const mobileCoverRotateY = useTransform(coverProgress, [0, 1], [0, -165]);
+  const mobileCoverOpacity = useTransform(
+    coverProgress,
+    [0, 0.82, 1],
+    [1, 1, 0]
+  );
+  const mobileUnderShadow = useTransform(
+    coverProgress,
+    [0, 0.55, 1],
+    [0.48, 0.22, 0]
+  );
+
+  // === GPU MOTION VALUES FOR INTRA-BOOK PAGE TURNS ===
   const flipAngle = useMotionValue(0);
   const flipDirVal = useMotionValue(1);
   const sheetProgress = useMotionValue(0);
@@ -1006,21 +1039,19 @@ export function PhysicalBookStage({
   useEffect(() => {
     return () => {
       animControlRef.current?.stop();
+      coverAnimRef.current?.stop();
       clearSwapTimers();
-      if (coverTimerRef.current !== null) {
-        window.clearTimeout(coverTimerRef.current);
-      }
     };
   }, []);
 
-  // Controlled external 3D cover opening / closing transition (from Shelf controller)
+  // Controlled GPU-exact 3D cover opening / closing driven by Shelf controller
   useEffect(() => {
-    if (coverTimerRef.current !== null) {
-      window.clearTimeout(coverTimerRef.current);
-      coverTimerRef.current = null;
-    }
+    coverAnimRef.current?.stop();
 
-    if (!coverTransition) return;
+    if (!coverTransition) {
+      coverProgress.set(1);
+      return;
+    }
 
     animControlRef.current?.stop();
     activeFlightIdRef.current += 1;
@@ -1041,22 +1072,35 @@ export function PhysicalBookStage({
       });
     }
 
-    const durationMs = reduce
-      ? 20
-      : coverTransition === "opening"
-      ? 560
-      : 480;
+    coverRunIdRef.current += 1;
+    const runId = coverRunIdRef.current;
 
-    coverTimerRef.current = window.setTimeout(() => {
-      coverTimerRef.current = null;
-      onCoverDoneRef.current?.(coverTransition);
-    }, durationMs);
+    if (reduce) {
+      coverProgress.set(coverTransition === "opening" ? 1 : 0);
+      const raf = window.requestAnimationFrame(() => {
+        if (coverRunIdRef.current === runId) {
+          onCoverDoneRef.current?.(coverTransition);
+        }
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const startVal = coverTransition === "opening" ? 0 : 1;
+    const endVal = coverTransition === "opening" ? 1 : 0;
+    const duration = coverTransition === "opening" ? 0.78 : 0.66;
+
+    coverProgress.set(startVal);
+    coverAnimRef.current = animate(coverProgress, endVal, {
+      duration,
+      ease: COVER_SWING_EASE,
+      onComplete: () => {
+        if (coverRunIdRef.current !== runId) return;
+        onCoverDoneRef.current?.(coverTransition);
+      },
+    });
 
     return () => {
-      if (coverTimerRef.current !== null) {
-        window.clearTimeout(coverTimerRef.current);
-        coverTimerRef.current = null;
-      }
+      coverAnimRef.current?.stop();
     };
   }, [
     coverTransition,
@@ -1067,9 +1111,10 @@ export function PhysicalBookStage({
     coverRotation,
     items,
     currentPage,
+    coverProgress,
   ]);
 
-  // Automatic 3-Phase Close -> Slide -> Open when chapterId changes without external coverTransition
+  // Automatic 3-Phase Close -> Slide -> Open when used standalone (Studio preview)
   useEffect(() => {
     const prevSnap = displayedChapterRef.current;
 
@@ -1096,6 +1141,7 @@ export function PhysicalBookStage({
     }
 
     animControlRef.current?.stop();
+    coverAnimRef.current?.stop();
     activeFlightIdRef.current += 1;
     setFlipFlight(null);
     clearSwapTimers();
@@ -1131,33 +1177,42 @@ export function PhysicalBookStage({
       direction: chapterDirection,
     });
     setSwapPhase("closing");
+    coverProgress.set(1);
 
-    const t1 = window.setTimeout(() => {
-      if (swapTokenRef.current !== token) return;
-      liveCommittedRef.current = 0;
-      setCommittedPage(0);
-      setDisplayedChapter({
-        chapterId,
-        chapterTitle,
-        coverImage,
-        coverRotation,
-        items,
-      });
-      setSwapPhase("swapping");
-    }, 410);
+    coverAnimRef.current = animate(coverProgress, 0, {
+      duration: 0.56,
+      ease: COVER_SWING_EASE,
+      onComplete: () => {
+        if (swapTokenRef.current !== token) return;
+        liveCommittedRef.current = 0;
+        setCommittedPage(0);
+        setDisplayedChapter({
+          chapterId,
+          chapterTitle,
+          coverImage,
+          coverRotation,
+          items,
+        });
+        setSwapPhase("swapping");
 
-    const t2 = window.setTimeout(() => {
-      if (swapTokenRef.current !== token) return;
-      setSwapPhase("opening");
-    }, 870);
+        const tOpen = window.setTimeout(() => {
+          if (swapTokenRef.current !== token) return;
+          setSwapPhase("opening");
+          coverProgress.set(0);
+          coverAnimRef.current = animate(coverProgress, 1, {
+            duration: 0.66,
+            ease: COVER_SWING_EASE,
+            onComplete: () => {
+              if (swapTokenRef.current !== token) return;
+              setSwapPhase("idle");
+              setSwapInfo(null);
+            },
+          });
+        }, 480);
 
-    const t3 = window.setTimeout(() => {
-      if (swapTokenRef.current !== token) return;
-      setSwapPhase("idle");
-      setSwapInfo(null);
-    }, 1360);
-
-    swapTimersRef.current = [t1, t2, t3];
+        swapTimersRef.current = [tOpen];
+      },
+    });
   }, [
     chapterId,
     chapterTitle,
@@ -1168,6 +1223,7 @@ export function PhysicalBookStage({
     coverTransition,
     reduce,
     currentPage,
+    coverProgress,
   ]);
 
   const safeInspect = (art: Artwork) => {
@@ -1550,7 +1606,9 @@ export function PhysicalBookStage({
   const isForward = flipFlight?.direction === 1;
 
   // =========================================================================
-  // 3D HARDCOVER OPENING / CLOSING / CHAPTER SWAP VIEW
+  // CONTINUOUS GPU 3D HARDCOVER OPENING / CLOSING / STANDALONE SWAP
+  // Uses exact heightClass (`490/560/620px`) & exact `w-1/2` Desktop closed box
+  // so handoff to/from Focused Closed Book has 0px jump!
   // =========================================================================
   const activeCoverPhase: SwapPhase = coverTransition
     ? coverTransition
@@ -1587,274 +1645,238 @@ export function PhysicalBookStage({
           : swapInfo.newCoverRotation
         : displayedChapter.coverRotation ?? displayedChapter.items[0]?.rotation;
 
-    const coverDuration = coverTransition
-      ? isClosing
-        ? 0.46
-        : 0.54
-      : isClosing
-      ? 0.4
-      : 0.48;
-
     return (
       <div
-        className={`relative mx-auto select-none ${
+        className={`relative mx-auto select-none ${heightClass} ${
           compact ? "max-w-3xl" : "max-w-5xl"
         }`}
+        style={{ perspective: isDesktop ? "2400px" : "1600px" }}
       >
-        {/* Invisible height sizer keeps exact height (CLS = 0) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none invisible p-2 sm:p-3.5"
-        >
-          <div className="rounded-[2px] border border-transparent">
-            {isDesktop
-              ? renderDesktopSpread(0, false, true)
-              : renderMobilePage(0, false, true)}
-          </div>
-        </div>
-
-        {/* Active 3D Hardcover Stage */}
-        <div
-          className="absolute inset-0 flex items-center justify-center"
-          style={{ perspective: isDesktop ? "2200px" : "1600px" }}
-        >
-          {isSwapping && swapInfo ? (
-            <div className="relative h-full w-full overflow-hidden">
-              <motion.div
-                key={`old-vol-${swapInfo.token}`}
-                initial={{ x: "0%", opacity: 1, rotateZ: 0 }}
-                animate={{
-                  x: slideDir > 0 ? "-120%" : "120%",
-                  opacity: 0,
-                  rotateZ: slideDir > 0 ? -1.8 : 1.8,
-                }}
-                transition={{ duration: 0.44, ease: SUPPLE_PAPER_EASE }}
-                className={`absolute inset-y-0 ${
-                  isDesktop ? "left-1/4 w-1/2" : "left-0 w-full"
-                }`}
-              >
-                <EmbossedBookCover
-                  sectionTitle={sectionTitle}
-                  chapterTitle={swapInfo.oldTitle}
-                  coverImage={swapInfo.oldCover}
-                  coverRotation={swapInfo.oldCoverRotation}
-                  pageCount={swapInfo.oldCount}
-                  variant="large"
-                  compact={compact}
-                />
-              </motion.div>
-
-              <motion.div
-                key={`new-vol-${swapInfo.token}`}
-                initial={{
-                  x: slideDir > 0 ? "120%" : "-120%",
-                  opacity: 0,
-                  rotateZ: slideDir > 0 ? 1.8 : -1.8,
-                }}
-                animate={{ x: "0%", opacity: 1, rotateZ: 0 }}
-                transition={{ duration: 0.44, ease: SUPPLE_PAPER_EASE }}
-                className={`absolute inset-y-0 ${
-                  isDesktop ? "left-1/4 w-1/2" : "left-0 w-full"
-                }`}
-              >
-                <EmbossedBookCover
-                  sectionTitle={sectionTitle}
-                  chapterTitle={swapInfo.newTitle}
-                  coverImage={swapInfo.newCover}
-                  coverRotation={swapInfo.newCoverRotation}
-                  pageCount={swapInfo.newCount}
-                  variant="large"
-                  compact={compact}
-                />
-              </motion.div>
-            </div>
-          ) : isDesktop ? (
-            /* DESKTOP 3D HARDCOVER OPENING / CLOSING */
+        {isSwapping && swapInfo ? (
+          <div className="relative h-full w-full overflow-hidden">
             <motion.div
-              key={`desk-cover-${chapterId}-${activeCoverPhase}-${swapInfo?.token ?? 0}`}
-              initial={{ x: isClosing ? "0%" : "-25%" }}
-              animate={{ x: isClosing ? "-25%" : "0%" }}
-              transition={{ duration: coverDuration, ease: SUPPLE_PAPER_EASE }}
-              style={{ transformStyle: "preserve-3d" }}
-              className="relative h-full w-full"
+              key={`old-vol-${swapInfo.token}`}
+              initial={{ x: "0%", opacity: 1, rotateZ: 0 }}
+              animate={{
+                x: slideDir > 0 ? "-120%" : "120%",
+                opacity: 0,
+                rotateZ: slideDir > 0 ? -1.6 : 1.6,
+              }}
+              transition={{ duration: 0.46, ease: COVER_SWING_EASE }}
+              className={`absolute inset-y-0 ${
+                isDesktop ? "left-1/4 w-1/2" : "left-0 w-full"
+              }`}
             >
-              {/* Static Right Half (Hardcover back board + Right Page) */}
-              <div className="absolute inset-y-0 left-1/2 w-1/2 rounded-r-[7px] bg-gradient-to-br from-[#14554c] to-[#0e3e37] py-2 pr-2 shadow-[0_28px_60px_-18px_rgba(5,28,24,0.48)] sm:py-3.5 sm:pr-3.5">
-                <div className="flex h-full w-full items-stretch">
-                  <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-r-[2px] border-y border-r border-[#082e29]/18">
-                    {currentPair.second ? (
-                      <PrintedPaperPage
-                        art={currentPair.second}
-                        pageNumber={currentPair.start + 2}
-                        side="right"
-                        compact={compact}
-                        interactive={false}
-                        isTurningLeaf
-                        onInspect={safeInspect}
-                      />
-                    ) : (
-                      <BlankCottonPage side="right" isTurningLeaf />
-                    )}
-                    <motion.div
-                      aria-hidden="true"
-                      initial={{ opacity: isClosing ? 0 : 0.52 }}
-                      animate={{ opacity: isClosing ? 0.52 : 0 }}
-                      transition={{
-                        duration: coverDuration,
-                        ease: SUPPLE_PAPER_EASE,
-                      }}
-                      className="pointer-events-none absolute inset-0 z-20"
-                      style={{
-                        background:
-                          "linear-gradient(90deg, rgba(10,32,28,0.55) 0%, rgba(10,32,28,0.22) 60%, transparent 100%)",
-                      }}
+              <EmbossedBookCover
+                sectionTitle={sectionTitle}
+                chapterTitle={swapInfo.oldTitle}
+                coverImage={swapInfo.oldCover}
+                coverRotation={swapInfo.oldCoverRotation}
+                pageCount={swapInfo.oldCount}
+                variant="large"
+                compact={compact}
+              />
+            </motion.div>
+
+            <motion.div
+              key={`new-vol-${swapInfo.token}`}
+              initial={{
+                x: slideDir > 0 ? "120%" : "-120%",
+                opacity: 0,
+                rotateZ: slideDir > 0 ? 1.6 : -1.6,
+              }}
+              animate={{ x: "0%", opacity: 1, rotateZ: 0 }}
+              transition={{ duration: 0.46, ease: COVER_SWING_EASE }}
+              className={`absolute inset-y-0 ${
+                isDesktop ? "left-1/4 w-1/2" : "left-0 w-full"
+              }`}
+            >
+              <EmbossedBookCover
+                sectionTitle={sectionTitle}
+                chapterTitle={swapInfo.newTitle}
+                coverImage={swapInfo.newCover}
+                coverRotation={swapInfo.newCoverRotation}
+                pageCount={swapInfo.newCount}
+                variant="large"
+                compact={compact}
+              />
+            </motion.div>
+          </div>
+        ) : isDesktop ? (
+          /* DESKTOP PIXEL-EXACT CONTINUOUS GPU COVER SWING */
+          <motion.div
+            style={{
+              x: desktopShiftX,
+              transformStyle: "preserve-3d",
+            }}
+            className="relative h-full w-full will-change-transform"
+          >
+            {/* Static Right Half (Matches exact open right board + page!) */}
+            <div className="absolute inset-y-0 left-1/2 w-1/2 rounded-r-[7px] bg-gradient-to-br from-[#14554c] via-[#176157] to-[#0e3e37] py-2 pr-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:py-3.5 sm:pr-3.5">
+              {/* Top-right silk bookmark ribbon gently appearing as cover opens */}
+              <motion.span
+                aria-hidden="true"
+                style={{ opacity: desktopRibbonOpacity }}
+                className="pointer-events-none absolute -top-0.5 right-9 z-40 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"
+              />
+              <div className="flex h-full w-full items-stretch">
+                <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-r-[2px] border-y border-r border-[#082e29]/18">
+                  {currentPair.second ? (
+                    <PrintedPaperPage
+                      art={currentPair.second}
+                      pageNumber={currentPair.start + 2}
+                      side="right"
+                      compact={compact}
+                      interactive={false}
+                      isTurningLeaf
+                      onInspect={safeInspect}
                     />
-                  </div>
+                  ) : (
+                    <BlankCottonPage side="right" isTurningLeaf />
+                  )}
+                  <motion.div
+                    aria-hidden="true"
+                    style={{
+                      opacity: desktopRightShadow,
+                      background:
+                        "linear-gradient(90deg, rgba(10,32,28,0.56) 0%, rgba(10,32,28,0.22) 58%, transparent 100%)",
+                    }}
+                    className="pointer-events-none absolute inset-0 z-20"
+                  />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#082e29]/20 sm:block"
+                />
+              </div>
+            </div>
+
+            {/* Hinged Left Cover / Page Flap driven smoothly 180deg <-> 0deg */}
+            <motion.div
+              style={{
+                rotateY: desktopCoverRotateY,
+                transformOrigin: "100% 50%",
+                transformStyle: "preserve-3d",
+              }}
+              className="pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 will-change-transform"
+            >
+              {/* INSIDE FACE (Left Open Hardcover Board + Left Page) */}
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  transform: "translateZ(2px)",
+                }}
+                className="isolate absolute inset-0 rounded-l-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] py-2 pl-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.48)] sm:py-3.5 sm:pl-3.5"
+              >
+                <div className="flex h-full w-full items-stretch">
                   <div
                     aria-hidden="true"
-                    className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#082e29]/20 sm:block"
+                    className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
                   />
-                </div>
-              </div>
-
-              {/* Hinged Left Half / Front Hardcover Flap (0deg <-> +180deg around spine) */}
-              <motion.div
-                initial={{ rotateY: isClosing ? 0 : 180 }}
-                animate={{ rotateY: isClosing ? 180 : 0 }}
-                transition={{
-                  duration: coverDuration,
-                  ease: SUPPLE_PAPER_EASE,
-                }}
-                style={{
-                  transformOrigin: "100% 50%",
-                  transformStyle: "preserve-3d",
-                }}
-                className="pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 will-change-transform"
-              >
-                {/* INSIDE FACE (Left Open Page) */}
-                <div
-                  style={{
-                    backfaceVisibility: "hidden",
-                    WebkitBackfaceVisibility: "hidden",
-                    transform: "translateZ(2px)",
-                  }}
-                  className="isolate absolute inset-0 rounded-l-[7px] bg-gradient-to-br from-[#124c44] to-[#0e3e37] py-2 pl-2 shadow-xl sm:py-3.5 sm:pl-3.5"
-                >
-                  <div className="flex h-full w-full items-stretch">
-                    <div
-                      aria-hidden="true"
-                      className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
+                  <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-l-[2px] border-y border-l border-[#082e29]/18">
+                    <PrintedPaperPage
+                      art={currentPair.first}
+                      pageNumber={currentPair.start + 1}
+                      side="left"
+                      compact={compact}
+                      interactive={false}
+                      isTurningLeaf
+                      onInspect={safeInspect}
                     />
-                    <div className="book-paper-surface isolate relative flex-1 overflow-hidden rounded-l-[2px] border-y border-l border-[#082e29]/18">
-                      <PrintedPaperPage
-                        art={currentPair.first}
-                        pageNumber={currentPair.start + 1}
-                        side="left"
-                        compact={compact}
-                        interactive={false}
-                        isTurningLeaf
-                        onInspect={safeInspect}
-                      />
-                    </div>
                   </div>
                 </div>
-
-                {/* OUTSIDE FACE (Embossed Linen Front Cover with Preview Image!) */}
-                <div
-                  style={{
-                    backfaceVisibility: "hidden",
-                    WebkitBackfaceVisibility: "hidden",
-                    transform: "rotateY(180deg) translateZ(2px)",
-                  }}
-                  className="isolate absolute inset-0 overflow-hidden rounded-[6px]"
-                >
-                  <EmbossedBookCover
-                    sectionTitle={sectionTitle}
-                    chapterTitle={coverTitleToShow}
-                    coverImage={coverImgToShow}
-                    coverRotation={coverRotToShow}
-                    pageCount={coverCountToShow}
-                    variant="large"
-                    compact={compact}
-                  />
-                </div>
-              </motion.div>
-            </motion.div>
-          ) : (
-            /* MOBILE 3D HARDCOVER OPENING / CLOSING */
-            <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-xl">
-              <div className="book-paper-surface isolate relative h-full w-full overflow-hidden rounded-[2px]">
-                {renderMobilePage(
-                  isClosing ? committedPage : currentPage,
-                  false,
-                  true
-                )}
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ opacity: isClosing ? 0 : 0.48 }}
-                  animate={{ opacity: isClosing ? 0.48 : 0 }}
-                  transition={{
-                    duration: coverDuration,
-                    ease: SUPPLE_PAPER_EASE,
-                  }}
-                  className="pointer-events-none absolute inset-0 z-20 bg-[#0b2723]"
-                />
               </div>
 
-              <motion.div
-                key={`mob-cover-${chapterId}-${activeCoverPhase}-${swapInfo?.token ?? 0}`}
-                initial={{ rotateY: isClosing ? -165 : 0 }}
-                animate={{ rotateY: isClosing ? 0 : -165 }}
-                transition={{
-                  duration: coverDuration,
-                  ease: SUPPLE_PAPER_EASE,
-                }}
+              {/* OUTSIDE FACE (Embossed Linen Front Cover matching focused book 1:1) */}
+              <div
                 style={{
-                  transformOrigin: "0% 50%",
-                  transformStyle: "preserve-3d",
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  transform: "rotateY(180deg) translateZ(2px)",
                 }}
-                className="pointer-events-none absolute inset-0 z-30 will-change-transform"
+                className="isolate absolute inset-0 overflow-hidden rounded-[7px]"
               >
-                <div
-                  style={{
-                    backfaceVisibility: "hidden",
-                    WebkitBackfaceVisibility: "hidden",
-                    transform: "translateZ(2px)",
-                  }}
-                  className="isolate absolute inset-0"
-                >
-                  <EmbossedBookCover
-                    sectionTitle={sectionTitle}
-                    chapterTitle={coverTitleToShow}
-                    coverImage={coverImgToShow}
-                    coverRotation={coverRotToShow}
-                    pageCount={coverCountToShow}
-                    variant="large"
-                    compact={compact}
-                  />
-                </div>
-                <div
-                  style={{
-                    backfaceVisibility: "hidden",
-                    WebkitBackfaceVisibility: "hidden",
-                    transform: "rotateY(180deg) translateZ(2px)",
-                  }}
-                  className="isolate absolute inset-0 rounded-[4px] bg-[#0f413a]"
+                <EmbossedBookCover
+                  sectionTitle={sectionTitle}
+                  chapterTitle={coverTitleToShow}
+                  coverImage={coverImgToShow}
+                  coverRotation={coverRotToShow}
+                  pageCount={coverCountToShow}
+                  variant="large"
+                  compact={compact}
                 />
-              </motion.div>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : (
+          /* MOBILE PIXEL-EXACT CONTINUOUS GPU COVER SWING */
+          <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)]">
+            <div className="book-paper-surface isolate relative h-full w-full overflow-hidden rounded-[2px] border border-[#082e29]/18">
+              {renderMobilePage(
+                isClosing ? committedPage : currentPage,
+                false,
+                true
+              )}
+              <motion.div
+                aria-hidden="true"
+                style={{ opacity: mobileUnderShadow }}
+                className="pointer-events-none absolute inset-0 z-20 bg-[#0b2723]"
+              />
             </div>
-          )}
-        </div>
+
+            <motion.div
+              style={{
+                rotateY: mobileCoverRotateY,
+                opacity: mobileCoverOpacity,
+                transformOrigin: "0% 50%",
+                transformStyle: "preserve-3d",
+              }}
+              className="pointer-events-none absolute inset-0 z-30 will-change-transform"
+            >
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  transform: "translateZ(2px)",
+                }}
+                className="isolate absolute inset-0"
+              >
+                <EmbossedBookCover
+                  sectionTitle={sectionTitle}
+                  chapterTitle={coverTitleToShow}
+                  coverImage={coverImgToShow}
+                  coverRotation={coverRotToShow}
+                  pageCount={coverCountToShow}
+                  variant="large"
+                  compact={compact}
+                />
+              </div>
+              <div
+                style={{
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  transform: "rotateY(180deg) translateZ(2px)",
+                }}
+                className="isolate absolute inset-0 rounded-[6px] bg-[#0f413a]"
+              />
+            </motion.div>
+          </div>
+        )}
       </div>
     );
   }
 
   // =========================================================================
-  // NORMAL OPEN INTERACTIVE COTTON-PAPER EXHIBITION BOOK
+  // NORMAL OPEN INTERACTIVE COTTON-PAPER EXHIBITION BOOK (EXACT SAME HEIGHT!)
   // =========================================================================
   return (
-    <div className={`mx-auto select-none ${compact ? "max-w-3xl" : "max-w-5xl"}`}>
-      <div className="relative rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
+    <div
+      className={`mx-auto select-none ${heightClass} ${
+        compact ? "max-w-3xl" : "max-w-5xl"
+      }`}
+    >
+      <div className="relative h-full w-full rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -top-0.5 right-9 z-40 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"
@@ -1883,7 +1905,7 @@ export function PhysicalBookStage({
           </>
         )}
 
-        <div className="relative flex items-stretch rounded-[3px] shadow-inner">
+        <div className="relative flex h-full w-full items-stretch rounded-[3px] shadow-inner">
           <div
             aria-hidden="true"
             className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
@@ -1895,7 +1917,7 @@ export function PhysicalBookStage({
             onPointerMove={handlePointerMove}
             onPointerUp={finishPointerDrag}
             onPointerCancel={finishPointerDrag}
-            className={`book-paper-surface isolate relative flex-1 touch-pan-y rounded-[2px] border border-[#082e29]/18 bg-[#f9f7f2] ${
+            className={`book-paper-surface isolate relative h-full flex-1 touch-pan-y rounded-[2px] border border-[#082e29]/18 bg-[#f9f7f2] ${
               isSheetSlide || !isDesktop
                 ? "overflow-hidden"
                 : "overflow-hidden md:overflow-visible"
@@ -1931,8 +1953,8 @@ export function PhysicalBookStage({
             )}
 
             {usesTruePaperFlip ? (
-              <div className="relative w-full">
-                <div className="relative w-full overflow-hidden rounded-[2px]">
+              <div className="relative h-full w-full">
+                <div className="relative h-full w-full overflow-hidden rounded-[2px]">
                   {!flipFlight ? (
                     isDesktop ? (
                       renderDesktopSpread(committedPage, true, false)
@@ -1940,7 +1962,7 @@ export function PhysicalBookStage({
                       renderMobilePage(committedPage, true, false)
                     )
                   ) : isSheetSlide ? (
-                    <div className="relative w-full">
+                    <div className="relative h-full w-full">
                       {isDesktop
                         ? renderDesktopSpread(
                             isForward ? flipFlight.toPage : flipFlight.fromPage,
@@ -1959,8 +1981,8 @@ export function PhysicalBookStage({
                       />
                     </div>
                   ) : isDesktop && activeFrom && activeTo ? (
-                    <div className="grid w-full grid-cols-2">
-                      <div className="relative">
+                    <div className="grid h-full w-full grid-cols-2">
+                      <div className="relative h-full">
                         <PrintedPaperPage
                           art={isForward ? activeFrom.first : activeTo.first}
                           pageNumber={
@@ -1983,7 +2005,7 @@ export function PhysicalBookStage({
                         />
                       </div>
 
-                      <div className="relative">
+                      <div className="relative h-full">
                         {(() => {
                           const target = isForward ? activeTo : activeFrom;
                           return target.second ? (
@@ -2012,7 +2034,7 @@ export function PhysicalBookStage({
                       </div>
                     </div>
                   ) : !isDesktop && activeFrom && activeTo ? (
-                    <div className="relative w-full">
+                    <div className="relative h-full w-full">
                       {renderMobilePage(
                         isForward ? flipFlight.toPage : flipFlight.fromPage,
                         false,
@@ -2116,7 +2138,7 @@ export function PhysicalBookStage({
                   ))}
               </div>
             ) : (
-              <div className="overflow-hidden rounded-[2px]">
+              <div className="h-full overflow-hidden rounded-[2px]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={`${displayedChapter.chapterId}-p-${currentPage}`}
@@ -2125,6 +2147,7 @@ export function PhysicalBookStage({
                     animate={fallbackMotion.animate}
                     exit={fallbackMotion.exit}
                     transition={fallbackMotion.transition}
+                    className="h-full w-full"
                   >
                     {isDesktop
                       ? renderDesktopSpread(currentPage, true, false)
