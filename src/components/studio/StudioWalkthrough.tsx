@@ -3,9 +3,10 @@
 import { useState } from "react";
 import {
   X,
-  UploadSimple,
-  Palette,
   Layout,
+  Slideshow,
+  UploadSimple,
+  Eye,
   SlidersHorizontal,
   ArrowLeft,
   ArrowRight,
@@ -16,107 +17,123 @@ import {
 interface StudioWalkthroughProps {
   open: boolean;
   onClose: () => void;
+  onStartSections?: () => void;
   onStartAddArtwork?: () => void;
 }
 
 const STEPS = [
   {
-    id: "upload",
-    eyebrow: "Step 1 of 4",
-    title: "Upload Artwork & Auto-Detect Palette",
+    id: "sections",
+    eyebrow: "Step 1 of 5",
+    title: "Build Unlimited Sections & Sub-Groups",
     summary:
-      "Drag and drop any JPG, PNG, WebP, or AVIF image from your computer or phone. Studio handles optimization and color analysis for you automatically.",
-    icon: UploadSimple,
-    highlights: [
-      {
-        label: "Smart Web Optimization",
-        detail:
-          "Large scans or Procreate exports are resized in-browser under 1800px so your gallery loads fast on mobile without losing painterly detail.",
-      },
-      {
-        label: "Automatic 4-Pigment Palette",
-        detail:
-          "As soon as you drop an image (or click Auto-Detect on a URL), Studio extracts Highlight, Midtone, Deep Ink, and Accent colors for the Lightbox.",
-      },
-      {
-        label: "Natural Frame Detection",
-        detail:
-          "Portrait, landscape, square, and tall bookmark aspect ratios are suggested automatically from your image dimensions.",
-      },
-    ],
-  },
-  {
-    id: "metadata",
-    eyebrow: "Step 2 of 4",
-    title: "Fill Details, Category & Frame Ratio",
-    summary:
-      "Every artwork has clean museum metadata displayed beneath each plate and inside the full-screen Inspection Lightbox.",
-    icon: Palette,
-    highlights: [
-      {
-        label: "Category Filter (Archive Tabs)",
-        detail:
-          "Choose Posters, Panoramas, Studies, or Bookmarks. Visitors use these tabs to filter your collection in the deep-ocean Archive.",
-      },
-      {
-        label: "Frame Ratio",
-        detail:
-          "Pick 3:4 Poster, 16:9 Panoramic Spread, 16:9 Study, 9:16 Vertical Bookmark, or 1:1 Square Plate to match your composition.",
-      },
-      {
-        label: "Series, Medium, Dimensions & Notes",
-        detail:
-          "Add the story behind your artwork, paper/paint medium, and size so collectors and viewers see full context on click.",
-      },
-    ],
-  },
-  {
-    id: "placement",
-    eyebrow: "Step 3 of 4",
-    title: "Choose Homepage Placements with Live Preview",
-    summary:
-      "Your portfolio descends from sunlit sky to deep seabed. Toggle checkboxes to curate where each piece appears, and watch the Live Gallery Preview update in real time.",
+      "Your homepage structure is completely dynamic. Open the Sections & Layout tab to create, rename, reorder, hide, or delete exhibition rooms anytime.",
     icon: Layout,
     highlights: [
       {
-        label: "Hero Poster (Primary Anchor)",
+        label: "Major Exhibition Sections",
         detail:
-          "Pins one signature piece to the top-left Hero Triptych and sets it as the hardcover of the interactive Printed Folio book.",
+          "Group your work into Traditional Arts, Digital Arts, Archive, or any new custom room you imagine. Top Navbar links update automatically.",
       },
       {
-        label: "Panoramic Spreads",
+        label: "Custom Sub-Groups Inside Each Section",
         detail:
-          "Places wide illustrations in the staggered 2-column Spreads gallery and adds them as turnable pages inside the Printed Folio.",
+          "Add sub-groups like Colored Pencil, Black and White Pencil, and Watercolor inside Traditional Arts, or Shirts Design, Infographic, and Buildings & Goods inside Digital Arts.",
       },
       {
-        label: "Vertical Bookmarks & Archive",
+        label: "Zero-Risk Editing",
         detail:
-          "Bookmarks appear as 9:16 vertical strips beside the Printed Folio. Every artwork always appears automatically in the Archive section.",
+          "Deleting or hiding a section never deletes your uploaded artworks. Every piece stays safe in your library so you can reassign it anytime.",
+      },
+    ],
+  },
+  {
+    id: "layouts",
+    eyebrow: "Step 2 of 5",
+    title: "Slide Sub-Groups Sideways & Choose Layouts",
+    summary:
+      "Every section has its own selectable layout engine, card ratio, column density, and automatic ocean-depth contrast.",
+    icon: Slideshow,
+    highlights: [
+      {
+        label: "Horizontal Sub-Group Deck (Default)",
+        detail:
+          "Visitors click sub-group tabs, press left/right arrows, or swipe sideways to glide smoothly between Colored Pencil, Black and White Pencil, and Watercolor.",
+      },
+      {
+        label: "Horizontal Rails per Group",
+        detail:
+          "Prefer showing every sub-group heading stacked at once? Switch to Horizontal Rails so each sub-group has its own side-scrolling artwork track.",
+      },
+      {
+        label: "Staggered Spreads, Printed Folio & Curated Grid",
+        detail:
+          "Mix layout families across sections and watch the Live Homepage Blueprint update instantly on the right before you hit Publish Layout.",
+      },
+    ],
+  },
+  {
+    id: "upload",
+    eyebrow: "Step 3 of 5",
+    title: "Upload Artworks & Auto-Detect Pigment Palette",
+    summary:
+      "Drag and drop JPG, PNG, WebP, or AVIF files from desktop or mobile. Studio optimizes size and extracts colors automatically.",
+    icon: UploadSimple,
+    highlights: [
+      {
+        label: "Automatic 4-Pigment Detection",
+        detail:
+          "Highlight, Midtone, Deep Ink, and Accent colors are sampled automatically on upload (or via Auto-Detect from Image for pasted URLs) and displayed in the Lightbox.",
+      },
+      {
+        label: "Assign Section & Create Sub-Groups Inline",
+        detail:
+          "Pick the artwork's major section and sub-group right in the modal, or click + New Sub-Group without leaving your upload flow.",
+      },
+      {
+        label: "Independent Hero Spotlight",
+        detail:
+          "Pin any work to the top Hero Board (Primary Poster, Top-Right, or Bottom-Right) while keeping it cleanly organized in its section and sub-group.",
+      },
+    ],
+  },
+  {
+    id: "preview",
+    eyebrow: "Step 4 of 5",
+    title: "Inspect with Real-Time Live Gallery Preview",
+    summary:
+      "Never guess how an artwork or layout change will look. Both the Artwork Modal and Sections & Layout Builder include real-time ocean previews.",
+    icon: Eye,
+    highlights: [
+      {
+        label: "Section, Hero & Lightbox Preview Tabs",
+        detail:
+          "Switch preview tabs inside the artwork editor to inspect how your piece sits inside its sub-group, Hero Triptych, and deep-water Lightbox card.",
+      },
+      {
+        label: "Interactive Mini Ocean Blueprint",
+        detail:
+          "In Sections & Layout, click sub-group pills right inside the blueprint preview to verify navigation labels, slide order, and ink contrast.",
       },
     ],
   },
   {
     id: "publish",
-    eyebrow: "Step 4 of 4",
-    title: "Reorder, Customize Site Copy & Publish Live",
+    eyebrow: "Step 5 of 5",
+    title: "Customize Site Copy, Backup & Instant Publish",
     summary:
-      "You control both your artworks and all editorial headings from one workspace. Every save goes live in seconds.",
+      "Use the Site & Hero tab to tune your brand name, Hero composition (3-Plate Triptych, Single Spotlight, or Minimal), and footer tagline.",
     icon: SlidersHorizontal,
     highlights: [
       {
-        label: "Reorder & Duplicate",
+        label: "Instant Live Sync via Vercel Blob",
         detail:
-          "Use the Up/Down arrow buttons on each artwork row to arrange your Archive sequence, or duplicate an item as a template for a new series.",
+          "Every publish saves straight to Vercel Blob and updates portofolio-seni.vercel.app immediately without any code deploy.",
       },
       {
-        label: "Edit Site Copy Tab",
+        label: "One-Click JSON Backup",
         detail:
-          "Switch to the Site Copy tab to customize your brand title, Hero headline (including the italic sea-green accent word), section headings, and footer tagline.",
-      },
-      {
-        label: "Instant Vercel Blob Sync",
-        detail:
-          "Every save stores your data securely in Vercel Blob and immediately refreshes portofolio-seni.vercel.app with zero rebuild wait.",
+          "Download a complete backup snapshot of your sections, settings, and artwork catalog anytime from Site & Hero.",
       },
     ],
   },
@@ -125,6 +142,7 @@ const STEPS = [
 export function StudioWalkthrough({
   open,
   onClose,
+  onStartSections,
   onStartAddArtwork,
 }: StudioWalkthroughProps) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -153,7 +171,7 @@ export function StudioWalkthrough({
         className="relative flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#082e29]/15 bg-[#f7fcfa] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Banner with Ocean Tint */}
+        {/* Header */}
         <div
           className="relative border-b border-[#082e29]/12 px-6 py-5 sm:px-7"
           style={{
@@ -187,8 +205,7 @@ export function StudioWalkthrough({
             </button>
           </div>
 
-          {/* Clickable Progress Bar */}
-          <div className="mt-4 grid grid-cols-4 gap-2">
+          <div className="mt-4 grid grid-cols-5 gap-2">
             {STEPS.map((item, idx) => (
               <button
                 key={item.id}
@@ -209,7 +226,7 @@ export function StudioWalkthrough({
           </div>
         </div>
 
-        {/* Step Content */}
+        {/* Step Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 sm:px-7">
           <p className="text-sm leading-relaxed text-[#2b5b53]">
             {step.summary}
@@ -247,7 +264,7 @@ export function StudioWalkthrough({
             Skip guide
           </button>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {!isFirst && (
               <button
                 type="button"
@@ -271,7 +288,19 @@ export function StudioWalkthrough({
                 <ArrowRight size={14} weight="bold" />
               </button>
             ) : (
-              <div className="flex items-center gap-2">
+              <>
+                {onStartSections && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleClose();
+                      onStartSections();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#136d5f]/30 bg-white px-4 py-2 text-xs font-semibold text-[#136d5f] transition-colors hover:bg-[#edf7f4]"
+                  >
+                    <span>Open Sections Builder</span>
+                  </button>
+                )}
                 {onStartAddArtwork && (
                   <button
                     type="button"
@@ -279,20 +308,20 @@ export function StudioWalkthrough({
                       handleClose();
                       onStartAddArtwork();
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#e48a3b] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#cf772b]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#e48a3b] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#cf772b]"
                   >
-                    <span>Add Artwork Now</span>
+                    <span>Add Artwork</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#136d5f] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0e574c]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#136d5f] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0e574c]"
                 >
                   <Check size={14} weight="bold" />
                   <span>Done</span>
                 </button>
-              </div>
+              </>
             )}
           </div>
         </div>

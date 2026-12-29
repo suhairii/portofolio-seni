@@ -29,7 +29,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <PortfolioGallery site={catalog.site} artworks={catalog.artworks} />
+      <PortfolioGallery
+        site={catalog.site}
+        sections={catalog.sections}
+        artworks={catalog.artworks}
+      />
       <Footer site={catalog.site} />
     </>
   );

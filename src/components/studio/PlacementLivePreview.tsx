@@ -7,24 +7,26 @@ import {
   BookOpen,
   Book,
   Sparkle,
+  CaretLeft,
+  CaretRight,
 } from "@phosphor-icons/react";
 import {
   FORMAT_ASPECT_MAP,
+  resolveCardAspectClass,
   type Artwork,
+  type PortfolioSection,
   type SiteSettings,
 } from "@/data/artworks";
 
-export type PreviewScene = "hero" | "spreads" | "edition" | "archive";
+export type PreviewTab = "section" | "hero" | "lightbox";
 
 interface PlacementLivePreviewProps {
   draft: Artwork;
   site: SiteSettings;
+  sections: PortfolioSection[];
   existingArtworks: Artwork[];
-  activeScene: PreviewScene;
-  onChangeScene: (scene: PreviewScene) => void;
-  onTogglePlacement: (
-    field: "featuredInHero" | "featuredInSpreads" | "featuredInBookmarks"
-  ) => void;
+  activeTab: PreviewTab;
+  onChangeTab: (tab: PreviewTab) => void;
 }
 
 function PreviewThumb({
@@ -73,59 +75,55 @@ function PreviewThumb({
 export function PlacementLivePreview({
   draft,
   site,
+  sections,
   existingArtworks,
-  activeScene,
-  onChangeScene,
-  onTogglePlacement,
+  activeTab,
+  onChangeTab,
 }: PlacementLivePreviewProps) {
   const [miniBookOpen, setMiniBookOpen] = useState(false);
 
   const others = existingArtworks.filter((item) => item.id !== draft.id);
-  const currentHero =
-    others.find((item) => item.featuredInHero) ?? others[0] ?? null;
+  const assignedSection =
+    sections.find((s) => s.id === draft.sectionId) ??
+    sections.find((s) => s.source === "section") ??
+    sections[0];
+  const assignedGroup = assignedSection?.groups.find(
+    (g) => g.id === draft.groupId
+  );
+
+  const peersInGroup = assignedSection
+    ? others.filter(
+        (a) =>
+          a.sectionId === assignedSection.id &&
+          (!assignedGroup || a.groupId === assignedGroup.id)
+      )
+    : [];
+
+  const currentPoster =
+    others.find((i) => i.heroSlot === "poster" || i.featuredInHero) ??
+    others[0];
   const currentStudy =
-    others.find((item) => item.format === "study" && item.id !== currentHero?.id) ??
-    others[1] ??
-    null;
-  const otherSpreads = others.filter((item) => item.featuredInSpreads);
-  const currentFeaturedSpread =
-    otherSpreads.find((item) => item.id === "current-scroll") ??
-    otherSpreads[0] ??
-    others[2] ??
-    null;
-  const otherBookmarks = others.filter((item) => item.featuredInBookmarks);
+    others.find((i) => i.heroSlot === "study" && i.id !== currentPoster?.id) ??
+    others.find((i) => i.id !== currentPoster?.id);
+  const currentSpread =
+    others.find(
+      (i) =>
+        i.heroSlot === "spread" &&
+        i.id !== currentPoster?.id &&
+        i.id !== currentStudy?.id
+    ) ??
+    others.find(
+      (i) => i.id !== currentPoster?.id && i.id !== currentStudy?.id
+    );
 
   const displayTitle = draft.title.trim() || "Untitled Artwork";
   const displayYear = draft.year.trim() || String(new Date().getFullYear());
   const displaySeries = draft.series.trim() || "Personal Series";
   const displayMedium = draft.medium.trim() || "Mixed media";
 
-  const isHeroActive = Boolean(draft.featuredInHero);
-  const isSpreadActive = Boolean(draft.featuredInSpreads);
-  const isBookmarkActive = Boolean(draft.featuredInBookmarks);
-  const isStudyInHero = !isHeroActive && draft.format === "study";
-
-  const scenes: Array<{
-    id: PreviewScene;
-    label: string;
-    active: boolean;
-  }> = [
-    { id: "hero", label: "Hero", active: isHeroActive || isStudyInHero },
-    { id: "spreads", label: "Spreads", active: isSpreadActive },
-    {
-      id: "edition",
-      label: "Folio & Marks",
-      active: isHeroActive || isSpreadActive || isBookmarkActive,
-    },
-    { id: "archive", label: "Archive", active: true },
-  ];
-
-  const coverImageForBook = isHeroActive
-    ? draft.image
-    : currentHero?.image || draft.image;
-  const spreadImageForBook = isSpreadActive
-    ? draft.image
-    : otherSpreads[0]?.image || draft.image;
+  const isPoster = draft.heroSlot === "poster";
+  const isStudy = draft.heroSlot === "study";
+  const isSpread = draft.heroSlot === "spread";
 
   return (
     <div className="flex h-full flex-col rounded-xl border border-[#082e29]/14 bg-[#edf7f4] p-4">
@@ -141,23 +139,41 @@ export function PlacementLivePreview({
         </span>
       </div>
 
-      {/* Scene Switcher Pills */}
-      <div className="mt-3 grid grid-cols-4 gap-1 rounded-lg border border-[#082e29]/10 bg-white/80 p-1">
-        {scenes.map((scene) => {
-          const selected = activeScene === scene.id;
+      {/* Preview View Tabs */}
+      <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg border border-[#082e29]/10 bg-white/85 p-1">
+        {(
+          [
+            {
+              id: "section" as const,
+              label: assignedSection?.navLabel || "Section",
+              active: Boolean(draft.sectionId),
+            },
+            {
+              id: "hero" as const,
+              label: "Hero Board",
+              active: Boolean(draft.heroSlot),
+            },
+            {
+              id: "lightbox" as const,
+              label: "Lightbox",
+              active: true,
+            },
+          ] as const
+        ).map((tab) => {
+          const selected = activeTab === tab.id;
           return (
             <button
-              key={scene.id}
+              key={tab.id}
               type="button"
-              onClick={() => onChangeScene(scene.id)}
+              onClick={() => onChangeTab(tab.id)}
               className={`relative flex items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors ${
                 selected
                   ? "bg-[#082e29] text-[#eff8f5]"
                   : "text-[#2c5c54] hover:bg-[#e5f3ee]"
               }`}
             >
-              <span className="truncate">{scene.label}</span>
-              {scene.active && (
+              <span className="truncate">{tab.label}</span>
+              {tab.active && (
                 <span
                   aria-hidden="true"
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -170,9 +186,8 @@ export function PlacementLivePreview({
         })}
       </div>
 
-      {/* Miniature Ocean Canvas Preview Window */}
+      {/* Miniature Ocean Canvas */}
       <div className="mt-3 flex-1 overflow-hidden rounded-lg border border-[#082e29]/14 shadow-inner">
-        {/* Fake subtle browser header bar */}
         <div className="flex items-center justify-between border-b border-[#082e29]/10 bg-[#f6fbf9] px-3 py-1.5 text-[10px] text-[#45726a]">
           <div className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-[#b8dad0]" />
@@ -187,8 +202,162 @@ export function PlacementLivePreview({
           </span>
         </div>
 
-        {/* SCENE 1: HERO BOARD */}
-        {activeScene === "hero" && (
+        {/* TAB 1: DYNAMIC SECTION PREVIEW */}
+        {activeTab === "section" && (
+          <div
+            className="p-4"
+            style={{
+              background:
+                "linear-gradient(180deg, #cbe6de 0%, #99cec2 100%)",
+            }}
+          >
+            {assignedSection ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display text-lg font-medium text-[#082e29]">
+                    {assignedSection.title}
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#082e29]/20 bg-white/50 text-[#082e29]">
+                      <CaretLeft size={10} />
+                    </span>
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#082e29]/20 bg-white/50 text-[#082e29]">
+                      <CaretRight size={10} />
+                    </span>
+                  </div>
+                </div>
+
+                {/* Sub-group pills inside preview */}
+                {assignedSection.groups.length > 0 && (
+                  <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto border-b border-[#082e29]/14 pb-2">
+                    {assignedSection.groups.map((g) => {
+                      const active = g.id === draft.groupId;
+                      return (
+                        <span
+                          key={g.id}
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[9px] font-medium ${
+                            active
+                              ? "bg-[#136d5f] text-white"
+                              : "bg-white/55 text-[#1d4c45]"
+                          }`}
+                        >
+                          {g.title}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {assignedSection.layout === "printed-folio" ? (
+                  <div className="mt-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-medium text-[#062420]">
+                        Printed Folio Preview
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMiniBookOpen((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2 py-0.5 text-[9px] font-medium text-[#082e29]"
+                      >
+                        {miniBookOpen ? (
+                          <>
+                            <Book size={10} /> Cover
+                          </>
+                        ) : (
+                          <>
+                            <BookOpen size={10} /> Open
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <PreviewThumb
+                      src={draft.image}
+                      alt={displayTitle}
+                      aspectClass={
+                        miniBookOpen ? "aspect-[16/9]" : "aspect-[3/4]"
+                      }
+                      highlighted
+                      badge="Your Work"
+                    />
+                  </div>
+                ) : (
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                    <div>
+                      <PreviewThumb
+                        src={draft.image}
+                        alt={displayTitle}
+                        aspectClass={resolveCardAspectClass(
+                          draft,
+                          assignedSection.cardAspect
+                        )}
+                        highlighted
+                        badge={assignedGroup?.title || "Your Work"}
+                      />
+                      <div className="mt-1 flex items-baseline justify-between gap-1">
+                        <span className="truncate font-display text-[11px] font-medium text-[#082e29]">
+                          {displayTitle}
+                        </span>
+                        <span className="text-[9px] text-[#245750]">
+                          {displayYear}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <PreviewThumb
+                        src={peersInGroup[0]?.image}
+                        alt={peersInGroup[0]?.title || "Peer artwork"}
+                        aspectClass={
+                          peersInGroup[0]
+                            ? resolveCardAspectClass(
+                                peersInGroup[0],
+                                assignedSection.cardAspect
+                              )
+                            : "aspect-[3/4]"
+                        }
+                        dimmed
+                      />
+                      <span className="mt-1 block truncate font-display text-[10px] text-[#082e29]/80">
+                        {peersInGroup[0]?.title || "Neighboring work"}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-3 rounded-md bg-white/80 px-2.5 py-2 text-[10px] text-[#082e29]">
+                  {draft.sectionId ? (
+                    <span>
+                      Placed in <strong>{assignedSection.title}</strong>
+                      {assignedGroup ? (
+                        <>
+                          {" "}
+                          / <strong>{assignedGroup.title}</strong>
+                        </>
+                      ) : null}{" "}
+                      ({assignedSection.layout === "subgroup-slider"
+                        ? "Horizontal Sub-Group Deck"
+                        : assignedSection.layout === "horizontal-shelves"
+                        ? "Horizontal Rails"
+                        : assignedSection.layout}
+                      ).
+                    </span>
+                  ) : (
+                    <span>
+                      Select a Section on the left to place this work on your homepage.
+                    </span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-[#082e29]">
+                Create a section in the Sections &amp; Layout tab to preview placement.
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: HERO BOARD PREVIEW */}
+        {activeTab === "hero" && (
           <div
             className="relative p-4"
             style={{
@@ -196,16 +365,6 @@ export function PlacementLivePreview({
                 "linear-gradient(180deg, #e7f4f0 0%, #d3ece4 52%, #b8dfd5 100%)",
             }}
           >
-            {/* Subtle backlit sun glow */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-6 top-2 h-14 w-14 rounded-full opacity-60 blur-lg"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(246,192,118,0.85) 0%, rgba(246,192,118,0) 72%)",
-              }}
-            />
-
             <div className="relative flex items-end justify-between border-b border-[#082e29]/15 pb-2">
               <p className="font-display text-lg font-medium leading-none text-[#082e29]">
                 {site.heroPrefix}{" "}
@@ -218,318 +377,65 @@ export function PlacementLivePreview({
             </div>
 
             <div className="relative mt-3 grid grid-cols-12 items-start gap-2.5">
-              {/* Left Hero Poster 3:4 */}
               <div className="col-span-5">
                 <PreviewThumb
-                  src={isHeroActive ? draft.image : currentHero?.image}
-                  alt={isHeroActive ? displayTitle : currentHero?.title || "Hero"}
+                  src={isPoster ? draft.image : currentPoster?.image}
+                  alt={isPoster ? displayTitle : currentPoster?.title || "Hero"}
                   aspectClass="aspect-[3/4]"
-                  highlighted={isHeroActive}
-                  dimmed={!isHeroActive}
-                  badge={isHeroActive ? "Your Work" : undefined}
+                  highlighted={isPoster}
+                  dimmed={!isPoster}
+                  badge={isPoster ? "Primary Poster" : undefined}
                 />
-                <div className="mt-1 flex items-baseline justify-between gap-1">
-                  <span className="truncate font-display text-[11px] font-medium text-[#082e29]">
-                    {isHeroActive ? displayTitle : currentHero?.title || "Hero Slot"}
-                  </span>
-                  <span className="text-[9px] text-[#35635c]">
-                    {isHeroActive ? displayYear : currentHero?.year || ""}
-                  </span>
-                </div>
+                <span className="mt-1 block truncate font-display text-[10px] font-medium text-[#082e29]">
+                  {isPoster ? displayTitle : currentPoster?.title || "Hero Slot"}
+                </span>
               </div>
 
-              {/* Right Column: Study + Featured Spread */}
               <div className="col-span-7 flex flex-col gap-2.5">
                 <div>
                   <PreviewThumb
-                    src={isStudyInHero ? draft.image : currentStudy?.image}
+                    src={isStudy ? draft.image : currentStudy?.image}
+                    alt={isStudy ? displayTitle : currentStudy?.title || "Study"}
+                    aspectClass="aspect-[16/9]"
+                    highlighted={isStudy}
+                    dimmed={!isStudy}
+                    badge={isStudy ? "Top-Right" : undefined}
+                  />
+                  <span className="mt-1 block truncate font-display text-[10px] text-[#082e29]">
+                    {isStudy ? displayTitle : currentStudy?.title || "Top-Right Plate"}
+                  </span>
+                </div>
+
+                <div>
+                  <PreviewThumb
+                    src={isSpread ? draft.image : currentSpread?.image}
                     alt={
-                      isStudyInHero
-                        ? displayTitle
-                        : currentStudy?.title || "Study"
+                      isSpread ? displayTitle : currentSpread?.title || "Spread"
                     }
-                    aspectClass="aspect-[16/9]"
-                    highlighted={isStudyInHero}
-                    dimmed={!isStudyInHero}
-                    badge={isStudyInHero ? "Study Slot" : undefined}
-                  />
-                  <span className="mt-1 block truncate font-display text-[10px] text-[#082e29]">
-                    {isStudyInHero
-                      ? displayTitle
-                      : currentStudy?.title || "Study Plate"}
-                  </span>
-                </div>
-
-                <div>
-                  <PreviewThumb
-                    src={currentFeaturedSpread?.image}
-                    alt={currentFeaturedSpread?.title || "Spread"}
                     aspectClass="aspect-[16/7]"
-                    dimmed
+                    highlighted={isSpread}
+                    dimmed={!isSpread}
+                    badge={isSpread ? "Bottom-Right" : undefined}
                   />
                   <span className="mt-1 block truncate font-display text-[10px] text-[#082e29]">
-                    {currentFeaturedSpread?.title || "Featured Spread"}
+                    {isSpread
+                      ? displayTitle
+                      : currentSpread?.title || "Bottom-Right Plate"}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between rounded-md bg-white/75 px-2.5 py-2 text-[10px] text-[#082e29]">
-              <span>
-                {isHeroActive
-                  ? "Pinned as Primary Hero Poster and Printed Folio Cover."
-                  : isStudyInHero
-                  ? "Appears as the top-right Study plate on the Hero Board."
-                  : "Not pinned to the Hero Poster slot yet."}
-              </span>
-              {!isHeroActive && (
-                <button
-                  type="button"
-                  onClick={() => onTogglePlacement("featuredInHero")}
-                  className="ml-2 shrink-0 rounded-full bg-[#136d5f] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#0e574c]"
-                >
-                  Enable Hero
-                </button>
-              )}
+            <div className="mt-3 rounded-md bg-white/80 px-2.5 py-2 text-[10px] text-[#082e29]">
+              {draft.heroSlot
+                ? `Pinned to Hero Board (${draft.heroSlot}) while also staying in its assigned section.`
+                : "Not pinned to the top Hero Board (optional spotlight)."}
             </div>
           </div>
         )}
 
-        {/* SCENE 2: PANORAMIC SPREADS */}
-        {activeScene === "spreads" && (
-          <div
-            className="p-4"
-            style={{
-              background:
-                "linear-gradient(180deg, #b8dfd5 0%, #99cec2 100%)",
-            }}
-          >
-            <p className="font-display text-lg font-medium text-[#082e29]">
-              {site.spreadsHeading}
-            </p>
-
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div>
-                {isSpreadActive ? (
-                  <PreviewThumb
-                    src={draft.image}
-                    alt={displayTitle}
-                    aspectClass="aspect-[16/9]"
-                    highlighted
-                    badge="Your Work"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onTogglePlacement("featuredInSpreads")}
-                    className="flex aspect-[16/9] w-full flex-col items-center justify-center rounded-[2px] border border-dashed border-[#082e29]/35 bg-white/40 px-2 text-center text-[10px] font-medium text-[#082e29] transition-colors hover:bg-white/65"
-                  >
-                    <span>+ Click to place in Spreads</span>
-                  </button>
-                )}
-                <div className="mt-1 flex items-baseline justify-between gap-1">
-                  <span className="truncate font-display text-[11px] font-medium text-[#082e29]">
-                    {isSpreadActive ? displayTitle : "Your artwork slot"}
-                  </span>
-                  <span className="text-[9px] text-[#1d4c45]">
-                    {isSpreadActive ? displayYear : ""}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <PreviewThumb
-                  src={otherSpreads[0]?.image}
-                  alt={otherSpreads[0]?.title || "Existing Spread"}
-                  aspectClass="aspect-[16/9]"
-                  dimmed
-                />
-                <span className="mt-1 block truncate font-display text-[10px] text-[#082e29]">
-                  {otherSpreads[0]?.title || "Existing Spread"}
-                </span>
-              </div>
-
-              <div>
-                <PreviewThumb
-                  src={otherSpreads[1]?.image}
-                  alt={otherSpreads[1]?.title || "Existing Spread"}
-                  aspectClass="aspect-[16/9]"
-                  dimmed
-                />
-              </div>
-
-              <div className="mt-4">
-                <PreviewThumb
-                  src={otherSpreads[2]?.image}
-                  alt={otherSpreads[2]?.title || "Existing Spread"}
-                  aspectClass="aspect-[16/9]"
-                  dimmed
-                />
-              </div>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between rounded-md bg-white/75 px-2.5 py-2 text-[10px] text-[#082e29]">
-              <span>
-                {isSpreadActive
-                  ? "Displayed in staggered 16:9 gallery and Printed Folio interior pages."
-                  : "Unchecked: hidden from Panoramic Spreads section."}
-              </span>
-              {!isSpreadActive && (
-                <button
-                  type="button"
-                  onClick={() => onTogglePlacement("featuredInSpreads")}
-                  className="ml-2 shrink-0 rounded-full bg-[#136d5f] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#0e574c]"
-                >
-                  Enable Spreads
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* SCENE 3: PRINTED FOLIO & BOOKMARKS */}
-        {activeScene === "edition" && (
-          <div
-            className="p-4"
-            style={{
-              background:
-                "linear-gradient(180deg, #86c5b8 0%, #62aa9d 100%)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <p className="font-display text-base font-medium text-[#062420]">
-                {site.editionHeading}
-              </p>
-              <button
-                type="button"
-                onClick={() => setMiniBookOpen((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-full bg-[#062420]/12 px-2 py-0.5 text-[10px] font-medium text-[#062420] hover:bg-[#062420]/20"
-              >
-                {miniBookOpen ? (
-                  <>
-                    <Book size={11} weight="light" />
-                    <span>Cover</span>
-                  </>
-                ) : (
-                  <>
-                    <BookOpen size={11} weight="light" />
-                    <span>Open Folio</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="mt-3 grid grid-cols-12 items-center gap-3">
-              {/* Left: Mini Flat-Lay Art Book */}
-              <div className="col-span-5 flex flex-col items-center">
-                {!miniBookOpen ? (
-                  <div className="flex w-[86px] items-stretch shadow-md">
-                    <div className="w-2 rounded-l-[2px] bg-[#104f46]" />
-                    <div
-                      className={`flex-1 rounded-r-[2px] bg-[#1a6b5f] p-1 ${
-                        isHeroActive ? "ring-2 ring-[#e48a3b]" : ""
-                      }`}
-                    >
-                      <div className="aspect-[3/4] w-full overflow-hidden bg-[#d5ebe4]">
-                        {coverImageForBook && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={coverImageForBook}
-                            alt="Folio cover"
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    className={`w-full rounded-[2px] bg-[#f4fbf8] p-1.5 shadow-md ${
-                      isSpreadActive ? "ring-2 ring-[#e48a3b]" : ""
-                    }`}
-                  >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#d5ebe4]">
-                      {spreadImageForBook && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={spreadImageForBook}
-                          alt="Folio spread"
-                          className="h-full w-full object-cover"
-                        />
-                      )}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 left-1/2 w-3 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#082e29]/25 to-transparent"
-                      />
-                    </div>
-                  </div>
-                )}
-                <span className="mt-1.5 text-[9px] font-medium text-[#062420]">
-                  {miniBookOpen
-                    ? isSpreadActive
-                      ? "Inside Page: Your Work"
-                      : "Inside Page: Spreads"
-                    : isHeroActive
-                    ? "Cover: Your Work"
-                    : "Cover: Hero Poster"}
-                </span>
-              </div>
-
-              {/* Right: 4 Vertical Bookmarks */}
-              <div className="col-span-7 grid grid-cols-4 gap-1.5">
-                <div>
-                  {isBookmarkActive ? (
-                    <PreviewThumb
-                      src={draft.image}
-                      alt={displayTitle}
-                      aspectClass="aspect-[9/16]"
-                      highlighted
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onTogglePlacement("featuredInBookmarks")}
-                      className="flex aspect-[9/16] w-full items-center justify-center rounded-[2px] border border-dashed border-[#062420]/40 bg-white/30 px-1 text-center text-[9px] font-semibold text-[#062420] hover:bg-white/55"
-                    >
-                      + Add
-                    </button>
-                  )}
-                </div>
-
-                {[0, 1, 2].map((idx) => (
-                  <div key={idx}>
-                    <PreviewThumb
-                      src={otherBookmarks[idx]?.image}
-                      alt={otherBookmarks[idx]?.title || "Bookmark"}
-                      aspectClass="aspect-[9/16]"
-                      dimmed
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-3 flex items-center justify-between rounded-md bg-white/80 px-2.5 py-2 text-[10px] text-[#082e29]">
-              <span>
-                {isBookmarkActive
-                  ? "Featured as a 9:16 vertical bookmark strip beside the Folio."
-                  : "Enable Vertical Bookmarks to display this piece beside the Folio."}
-              </span>
-              {!isBookmarkActive && (
-                <button
-                  type="button"
-                  onClick={() => onTogglePlacement("featuredInBookmarks")}
-                  className="ml-2 shrink-0 rounded-full bg-[#136d5f] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#0e574c]"
-                >
-                  Enable
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* SCENE 4: DEEP ARCHIVE & LIGHTBOX SWATCHES */}
-        {activeScene === "archive" && (
+        {/* TAB 3: DEEP ARCHIVE & LIGHTBOX DETAIL */}
+        {activeTab === "lightbox" && (
           <div
             className="p-4 text-[#eff8f5]"
             style={{
@@ -537,16 +443,7 @@ export function PlacementLivePreview({
                 "linear-gradient(180deg, #1f5a52 0%, #143c37 100%)",
             }}
           >
-            <div className="flex items-baseline justify-between">
-              <p className="font-display text-lg font-medium text-[#eff8f5]">
-                {site.archiveHeading}
-              </p>
-              <span className="rounded-full border border-[#eff8f5]/20 px-2 py-0.5 text-[9px] font-medium text-[#c4e4db]">
-                Filter: {draft.category}
-              </span>
-            </div>
-
-            <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
               <div
                 className={
                   draft.format === "bookmark"
@@ -562,19 +459,11 @@ export function PlacementLivePreview({
                   aspectClass={FORMAT_ASPECT_MAP[draft.format]}
                   highlighted
                 />
-                <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                  <span className="truncate font-display text-xs font-medium text-[#eff8f5]">
-                    {displayTitle}
-                  </span>
-                  <span className="shrink-0 text-[9px] text-[#c4e4db]">
-                    {displayYear}
-                  </span>
-                </div>
               </div>
 
               <div className="w-full flex-1 rounded-lg border border-[#eff8f5]/15 bg-[#0e2e2a]/65 p-3">
                 <p className="text-[10px] font-medium uppercase tracking-wider text-[#9dd4c7]">
-                  Lightbox Detail Card
+                  Lightbox Inspection Card
                 </p>
                 <p className="mt-1 font-display text-base font-medium leading-tight text-[#eff8f5]">
                   {displayTitle}
@@ -582,7 +471,7 @@ export function PlacementLivePreview({
                 <p className="mt-0.5 text-[10px] text-[#c4e4db]">
                   {displaySeries} / {displayYear}
                 </p>
-                <p className="mt-1.5 line-clamp-2 text-[10px] leading-relaxed text-[#d9efe9]/85">
+                <p className="mt-1.5 line-clamp-3 text-[10px] leading-relaxed text-[#d9efe9]/85">
                   {draft.description.trim() ||
                     "Your exhibition notes will appear here when visitors open the full-screen Lightbox."}
                 </p>
@@ -591,7 +480,6 @@ export function PlacementLivePreview({
                   {draft.dimensions.trim() ? ` · ${draft.dimensions.trim()}` : ""}
                 </p>
 
-                {/* Live Pigment Swatches */}
                 <div className="mt-2.5 flex items-center gap-1.5">
                   {draft.palette.map((hex, i) => (
                     <span
@@ -602,7 +490,7 @@ export function PlacementLivePreview({
                     />
                   ))}
                   <span className="ml-1 text-[9px] text-[#c4e4db]">
-                    Detected palette
+                    Auto-detected palette
                   </span>
                 </div>
               </div>
@@ -611,29 +499,24 @@ export function PlacementLivePreview({
         )}
       </div>
 
-      {/* Active Placements Summary */}
+      {/* Active Assignment Chips */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px]">
-        <span className="font-medium text-[#35635c]">Active slots:</span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#082e29]/10 px-2 py-0.5 font-medium text-[#082e29]">
-          <CheckCircle size={11} weight="fill" className="text-[#136d5f]" />
-          Archive
-        </span>
-        {isHeroActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#e48a3b]/15 px-2 py-0.5 font-semibold text-[#a85914]">
-            <CheckCircle size={11} weight="fill" />
-            Hero Poster
-          </span>
-        )}
-        {isSpreadActive && (
+        <span className="font-medium text-[#35635c]">Placement:</span>
+        {assignedSection && draft.sectionId ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-[#136d5f]/15 px-2 py-0.5 font-semibold text-[#136d5f]">
             <CheckCircle size={11} weight="fill" />
-            Spreads
+            {assignedSection.title}
+            {assignedGroup ? ` / ${assignedGroup.title}` : ""}
+          </span>
+        ) : (
+          <span className="rounded-full bg-[#082e29]/10 px-2 py-0.5 font-medium text-[#38665f]">
+            Unassigned
           </span>
         )}
-        {isBookmarkActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#082e29]/12 px-2 py-0.5 font-semibold text-[#082e29]">
+        {draft.heroSlot && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#e48a3b]/15 px-2 py-0.5 font-semibold text-[#a85914]">
             <CheckCircle size={11} weight="fill" />
-            Bookmarks
+            Hero ({draft.heroSlot})
           </span>
         )}
       </div>

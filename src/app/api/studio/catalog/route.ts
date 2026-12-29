@@ -43,6 +43,7 @@ export async function PUT(request: Request) {
       resetToDefaults?: boolean;
       removedImageUrls?: string[];
       site?: unknown;
+      sections?: unknown;
       artworks?: unknown;
     };
 

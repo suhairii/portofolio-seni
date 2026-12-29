@@ -41,18 +41,25 @@ export function EditorialBoardHero({
   const leftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
   const rightY = useTransform(scrollYProgress, [0, 1], [0, 18]);
 
-  const showStudy = Boolean(study && study.id !== poster?.id);
-  const showSpread = Boolean(
-    featuredSpread &&
-      featuredSpread.id !== poster?.id &&
-      featuredSpread.id !== study?.id
-  );
+  const layoutMode = site.heroLayout ?? "triptych";
+  const showStudy =
+    layoutMode === "triptych" && Boolean(study && study.id !== poster?.id);
+  const showSpread =
+    layoutMode === "triptych" &&
+    Boolean(
+      featuredSpread &&
+        featuredSpread.id !== poster?.id &&
+        featuredSpread.id !== study?.id
+    );
 
   return (
     <section
       id="top"
+      data-ocean-tone="light"
       ref={sectionRef}
-      className="relative z-10 min-h-[100dvh] overflow-hidden bg-transparent pt-28 pb-14 sm:pt-32 sm:pb-24"
+      className={`relative z-10 overflow-hidden bg-transparent pt-28 pb-14 sm:pt-32 sm:pb-24 ${
+        layoutMode === "minimal" ? "min-h-[60dvh]" : "min-h-[100dvh]"
+      }`}
     >
       {/* Sky clouds, sun filtered by clouds, calm top surface waves & underwater god rays */}
       <SurfaceAtmosphereTop />
@@ -101,61 +108,104 @@ export function EditorialBoardHero({
           />
         </div>
 
-        {/* Reference-inspired Editorial Art-Board Triptych */}
-        {poster ? (
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-            <motion.div
-              style={reduce ? undefined : { y: leftY }}
-              className={showStudy || showSpread ? "lg:col-span-5" : "lg:col-span-6 lg:col-start-4"}
-            >
-              <ArtPlateReveal
-                src={poster.image}
-                alt={poster.title}
-                title={poster.title}
-                meta={poster.year}
-                aspectClass="aspect-[3/4]"
-                sizes="(max-width: 1024px) 92vw, 40vw"
-                priority
-                delay={0.08}
-                titleClassName="text-xl sm:text-2xl"
-                onClick={() => onInspect(poster)}
-              />
-            </motion.div>
-
-            {(showStudy || showSpread) && (
+        {/* Hero Visual Board (Triptych, Single Centerpiece, or Minimal Masthead) */}
+        {layoutMode === "minimal" ? null : poster ? (
+          layoutMode === "single" ? (
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
               <motion.div
-                style={reduce ? undefined : { y: rightY }}
-                className="flex flex-col gap-8 lg:col-span-7 lg:gap-10"
+                style={reduce ? undefined : { y: leftY }}
+                className="lg:col-span-7"
               >
-                {showStudy && study && (
-                  <ArtPlateReveal
-                    src={study.image}
-                    alt={study.title}
-                    title={study.title}
-                    meta={study.series}
-                    aspectClass="aspect-[16/9]"
-                    sizes="(max-width: 1024px) 92vw, 56vw"
-                    priority
-                    delay={0.18}
-                    onClick={() => onInspect(study)}
-                  />
-                )}
-
-                {showSpread && featuredSpread && (
-                  <ArtPlateReveal
-                    src={featuredSpread.image}
-                    alt={featuredSpread.title}
-                    title={featuredSpread.title}
-                    meta={featuredSpread.year}
-                    aspectClass="aspect-[16/7]"
-                    sizes="(max-width: 1024px) 92vw, 56vw"
-                    delay={0.28}
-                    onClick={() => onInspect(featuredSpread)}
-                  />
-                )}
+                <ArtPlateReveal
+                  src={poster.image}
+                  alt={poster.title}
+                  title={poster.title}
+                  meta={poster.year}
+                  aspectClass={poster.aspectClass || "aspect-[3/4]"}
+                  sizes="(max-width: 1024px) 92vw, 56vw"
+                  priority
+                  delay={0.08}
+                  titleClassName="text-xl sm:text-2xl"
+                  onClick={() => onInspect(poster)}
+                />
               </motion.div>
-            )}
-          </div>
+
+              <div className="flex flex-col gap-4 lg:col-span-5">
+                <p className="text-xs font-medium text-[var(--sea-muted)]">
+                  {poster.series} / {poster.year}
+                </p>
+                <h2 className="font-display text-3xl font-medium leading-tight text-[var(--sea-ink)] sm:text-4xl">
+                  {poster.title}
+                </h2>
+                {poster.description && (
+                  <p className="max-w-[46ch] text-sm leading-relaxed text-[var(--sea-muted)]">
+                    {poster.description}
+                  </p>
+                )}
+                <p className="text-xs text-[var(--sea-muted)]">
+                  {poster.medium}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+              <motion.div
+                style={reduce ? undefined : { y: leftY }}
+                className={
+                  showStudy || showSpread
+                    ? "lg:col-span-5"
+                    : "lg:col-span-6 lg:col-start-4"
+                }
+              >
+                <ArtPlateReveal
+                  src={poster.image}
+                  alt={poster.title}
+                  title={poster.title}
+                  meta={poster.year}
+                  aspectClass="aspect-[3/4]"
+                  sizes="(max-width: 1024px) 92vw, 40vw"
+                  priority
+                  delay={0.08}
+                  titleClassName="text-xl sm:text-2xl"
+                  onClick={() => onInspect(poster)}
+                />
+              </motion.div>
+
+              {(showStudy || showSpread) && (
+                <motion.div
+                  style={reduce ? undefined : { y: rightY }}
+                  className="flex flex-col gap-8 lg:col-span-7 lg:gap-10"
+                >
+                  {showStudy && study && (
+                    <ArtPlateReveal
+                      src={study.image}
+                      alt={study.title}
+                      title={study.title}
+                      meta={study.series}
+                      aspectClass="aspect-[16/9]"
+                      sizes="(max-width: 1024px) 92vw, 56vw"
+                      priority
+                      delay={0.18}
+                      onClick={() => onInspect(study)}
+                    />
+                  )}
+
+                  {showSpread && featuredSpread && (
+                    <ArtPlateReveal
+                      src={featuredSpread.image}
+                      alt={featuredSpread.title}
+                      title={featuredSpread.title}
+                      meta={featuredSpread.year}
+                      aspectClass="aspect-[16/7]"
+                      sizes="(max-width: 1024px) 92vw, 56vw"
+                      delay={0.28}
+                      onClick={() => onInspect(featuredSpread)}
+                    />
+                  )}
+                </motion.div>
+              )}
+            </div>
+          )
         ) : (
           <div className="rounded-sm border border-[var(--sea-line)] bg-[#f4fbf8]/70 px-6 py-16 text-center backdrop-blur-sm">
             <p className="font-display text-2xl font-medium text-[var(--sea-ink)]">

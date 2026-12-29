@@ -3,23 +3,30 @@
 import { useEffect, useState } from "react";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
+export interface NavItem {
+  id: string;
+  label: string;
+}
+
 interface NavbarProps {
   brandName?: string;
-  hasSpreads?: boolean;
-  hasEdition?: boolean;
+  navItems?: NavItem[];
 }
 
 export function Navbar({
   brandName = "Portofolio",
-  hasSpreads = true,
-  hasEdition = true,
+  navItems = [],
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [inDeepWater, setInDeepWater] = useState(false);
 
+  const navIdsKey = navItems.map((i) => i.id).join("|");
+
   useEffect(() => {
     const sentinel = document.getElementById("nav-sentinel");
-    const deepEl = document.getElementById("index");
+    const deepSections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-ocean-tone="deep"]')
+    );
 
     const navObs = sentinel
       ? new IntersectionObserver(
@@ -28,21 +35,36 @@ export function Navbar({
         )
       : null;
 
-    const deepObs = deepEl
-      ? new IntersectionObserver(
-          ([entry]) => setInDeepWater(entry.isIntersecting),
-          { rootMargin: "-10% 0px -70% 0px", threshold: 0 }
-        )
-      : null;
+    const visibleDeep = new Set<Element>();
+    const deepObs =
+      deepSections.length > 0
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  visibleDeep.add(entry.target);
+                } else {
+                  visibleDeep.delete(entry.target);
+                }
+              }
+              setInDeepWater(visibleDeep.size > 0);
+            },
+            { rootMargin: "-10% 0px -70% 0px", threshold: 0 }
+          )
+        : null;
 
     if (sentinel && navObs) navObs.observe(sentinel);
-    if (deepEl && deepObs) deepObs.observe(deepEl);
+    if (deepObs) {
+      deepSections.forEach((el) => deepObs.observe(el));
+    }
 
     return () => {
       navObs?.disconnect();
       deepObs?.disconnect();
     };
-  }, []);
+  }, [navIdsKey]);
+
+  const cappedItems = navItems.slice(0, 6);
 
   return (
     <header
@@ -56,11 +78,11 @@ export function Navbar({
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-14 max-w-[1380px] items-center justify-between px-5 sm:h-16 sm:px-10"
+        className="mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 px-5 sm:h-16 sm:px-10"
       >
         <a
           href="#top"
-          className={`font-display text-xl font-medium tracking-tight transition-colors duration-300 hover:opacity-75 sm:text-2xl ${
+          className={`shrink-0 whitespace-nowrap font-display text-xl font-medium tracking-tight transition-colors duration-300 hover:opacity-75 sm:text-2xl ${
             inDeepWater ? "text-[#eff8f5]" : "text-[var(--sea-ink)]"
           }`}
         >
@@ -68,41 +90,26 @@ export function Navbar({
         </a>
 
         <div
-          className={`flex items-center gap-5 text-[12px] font-medium transition-colors duration-300 sm:gap-10 sm:text-[13px] ${
+          className={`no-scrollbar flex items-center gap-5 overflow-x-auto text-[12px] font-medium transition-colors duration-300 sm:gap-8 sm:text-[13px] ${
             inDeepWater ? "text-[#c4e4db]" : "text-[var(--sea-muted)]"
           }`}
         >
-          {hasSpreads && (
+          {cappedItems.map((item) => (
             <a
-              href="#spreads"
-              className={`group relative whitespace-nowrap py-1 transition-colors ${
-                inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
+              key={item.id}
+              href={`#${item.id}`}
+              className={`group relative shrink-0 whitespace-nowrap py-1 transition-colors ${
+                inDeepWater
+                  ? "hover:text-[#ffffff]"
+                  : "hover:text-[var(--sea-ink)]"
               }`}
             >
-              Spreads
-              <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
+              {item.label}
+              <SumiBrushUnderline
+                color={inDeepWater ? "#f2aa5c" : "#136d5f"}
+              />
             </a>
-          )}
-          {hasEdition && (
-            <a
-              href="#edition"
-              className={`group relative whitespace-nowrap py-1 transition-colors ${
-                inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
-              }`}
-            >
-              Edition
-              <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
-            </a>
-          )}
-          <a
-            href="#index"
-            className={`group relative whitespace-nowrap py-1 transition-colors ${
-              inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
-            }`}
-          >
-            Archive
-            <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
-          </a>
+          ))}
         </div>
       </nav>
     </header>

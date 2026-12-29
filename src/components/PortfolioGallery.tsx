@@ -1,47 +1,82 @@
 "use client";
 
-import { useState } from "react";
-import type { Artwork, SiteSettings } from "@/data/artworks";
+import { useState, useMemo } from "react";
+import {
+  getSectionArtworks,
+  type Artwork,
+  type PortfolioSection,
+  type SiteSettings,
+} from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { SeaMapContours } from "@/components/sea/SeaMapContours";
 import { TapBrushCanvas } from "@/components/sea/TapBrushCanvas";
 import { GuidingWindLayer } from "@/components/sea/GuidingWindLayer";
-import { ScrollWaveDivider } from "@/components/sea/ScrollWaveDivider";
 import { EditorialBoardHero } from "@/components/sections/EditorialBoardHero";
-import { SpreadGallery } from "@/components/sections/SpreadGallery";
-import { PrintedEditionRoom } from "@/components/sections/PrintedEditionRoom";
-import { VisualIndex } from "@/components/sections/VisualIndex";
+import { DynamicSectionRenderer } from "@/components/sections/DynamicSectionRenderer";
 import { ArtworkLightbox } from "@/components/ui/ArtworkLightbox";
 
 interface PortfolioGalleryProps {
   site: SiteSettings;
+  sections: PortfolioSection[];
   artworks: Artwork[];
 }
 
-export function PortfolioGallery({ site, artworks }: PortfolioGalleryProps) {
+export function PortfolioGallery({
+  site,
+  sections,
+  artworks,
+}: PortfolioGalleryProps) {
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
 
+  const visibleSections = useMemo(
+    () => sections.filter((s) => s.visible),
+    [sections]
+  );
+
+  const navItems = useMemo(
+    () =>
+      visibleSections
+        .filter((s) => s.showInNav)
+        .map((s) => ({
+          id: s.id,
+          label: s.navLabel || s.title,
+        })),
+    [visibleSections]
+  );
+
+  // Resolve Hero Triptych slots cleanly from explicit heroSlot, legacy flags, or smart fallback
   const heroPoster =
-    artworks.find((item) => item.featuredInHero) ?? artworks[0];
+    artworks.find((item) => item.heroSlot === "poster") ??
+    artworks.find((item) => item.featuredInHero) ??
+    artworks.find((item) => item.format === "poster") ??
+    artworks[0];
+
   const studyWork =
     artworks.find(
-      (item) => item.format === "study" && item.id !== heroPoster?.id
-    ) ?? artworks.find((item) => item.id !== heroPoster?.id);
-  const spreadWorks = artworks.filter((item) => item.featuredInSpreads);
-  const featuredSpread =
-    spreadWorks.find((item) => item.id === "current-scroll") ??
-    spreadWorks.find(
-      (item) => item.id !== heroPoster?.id && item.id !== studyWork?.id
+      (item) => item.heroSlot === "study" && item.id !== heroPoster?.id
     ) ??
-    spreadWorks[0] ??
+    artworks.find(
+      (item) => item.format === "study" && item.id !== heroPoster?.id
+    ) ??
+    artworks.find((item) => item.id !== heroPoster?.id);
+
+  const featuredSpread =
+    artworks.find(
+      (item) =>
+        item.heroSlot === "spread" &&
+        item.id !== heroPoster?.id &&
+        item.id !== studyWork?.id
+    ) ??
+    artworks.find(
+      (item) =>
+        item.format === "spread" &&
+        item.id !== heroPoster?.id &&
+        item.id !== studyWork?.id
+    ) ??
     artworks.find(
       (item) => item.id !== heroPoster?.id && item.id !== studyWork?.id
     );
-  const bookmarkWorks = artworks.filter((item) => item.featuredInBookmarks);
-
-  const hasSpreads = spreadWorks.length > 0;
-  const hasEdition = Boolean(heroPoster);
 
   return (
     <>
@@ -49,11 +84,7 @@ export function PortfolioGallery({ site, artworks }: PortfolioGalleryProps) {
       <SeaMapContours />
       <GuidingWindLayer />
       <TapBrushCanvas />
-      <Navbar
-        brandName={site.brandName}
-        hasSpreads={hasSpreads}
-        hasEdition={hasEdition}
-      />
+      <Navbar brandName={site.brandName} navItems={navItems} />
       <main className="relative z-10">
         <EditorialBoardHero
           site={site}
@@ -63,50 +94,19 @@ export function PortfolioGallery({ site, artworks }: PortfolioGalleryProps) {
           onInspect={setSelectedArtwork}
         />
 
-        {hasSpreads && (
-          <>
-            <ScrollWaveDivider
-              backColor="#89c8bc"
-              midColor="#65b3a5"
-              frontColor="#157062"
-            />
-            <SpreadGallery
-              heading={site.spreadsHeading}
-              spreads={spreadWorks}
-              onInspect={setSelectedArtwork}
-            />
-          </>
-        )}
-
-        {hasEdition && (
-          <>
-            <ScrollWaveDivider
-              backColor="#60a89c"
-              midColor="#459286"
-              frontColor="#0f5c51"
-              flip
-            />
-            <PrintedEditionRoom
-              heading={site.editionHeading}
-              coverWork={heroPoster}
-              spreadWorks={spreadWorks.length > 0 ? spreadWorks : artworks.slice(0, 4)}
-              bookmarks={bookmarkWorks}
-              onInspect={setSelectedArtwork}
-            />
-          </>
-        )}
-
-        <ScrollWaveDivider
-          backColor="#357d74"
-          midColor="#25675f"
-          frontColor="#9be2d3"
-        />
-
-        <VisualIndex
-          heading={site.archiveHeading}
-          artworks={artworks}
-          onInspect={setSelectedArtwork}
-        />
+        {visibleSections.map((section, idx) => (
+          <DynamicSectionRenderer
+            key={section.id}
+            section={section}
+            allSections={visibleSections}
+            sectionArtworks={getSectionArtworks(section, artworks)}
+            allArtworks={artworks}
+            heroCoverFallback={heroPoster}
+            sectionIndex={idx}
+            totalSections={visibleSections.length}
+            onInspect={setSelectedArtwork}
+          />
+        ))}
       </main>
       <ArtworkLightbox
         artwork={selectedArtwork}

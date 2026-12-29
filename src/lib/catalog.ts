@@ -1,12 +1,22 @@
 import { list, put, del } from "@vercel/blob";
 import {
   DEFAULT_CATALOG,
+  DEFAULT_SECTIONS,
   DEFAULT_SITE_SETTINGS,
   FORMAT_ASPECT_MAP,
+  slugifyId,
   type Artwork,
   type ArtworkCategory,
   type ArtworkFormat,
+  type CardAspectMode,
+  type HeroLayoutMode,
+  type HeroSlot,
   type PortfolioCatalog,
+  type PortfolioSection,
+  type SectionDepthTone,
+  type SectionGroup,
+  type SectionLayout,
+  type SectionSourceMode,
   type SiteSettings,
 } from "@/data/artworks";
 
@@ -24,6 +34,24 @@ const VALID_FORMATS: ArtworkFormat[] = [
   "bookmark",
   "square",
 ];
+const VALID_LAYOUTS: SectionLayout[] = [
+  "subgroup-slider",
+  "horizontal-shelves",
+  "staggered-spreads",
+  "printed-folio",
+  "curated-grid",
+];
+const VALID_ASPECTS: CardAspectMode[] = [
+  "auto",
+  "poster",
+  "spread",
+  "square",
+  "bookmark",
+];
+const VALID_TONES: SectionDepthTone[] = ["auto", "light", "deep"];
+const VALID_SOURCES: SectionSourceMode[] = ["section", "all"];
+const VALID_HERO_LAYOUTS: HeroLayoutMode[] = ["triptych", "single", "minimal"];
+const VALID_HERO_SLOTS: HeroSlot[] = ["poster", "study", "spread"];
 
 function isSafeImageUrl(url: string): boolean {
   const trimmed = url.trim();
@@ -50,11 +78,23 @@ function sanitizeText(value: unknown, fallback: string, maxLen = 280): string {
   return cleaned || fallback;
 }
 
+function sanitizeOptionalText(value: unknown, maxLen = 220): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.trim().slice(0, maxLen);
+  return cleaned || undefined;
+}
+
 export function normalizeSiteSettings(raw: unknown): SiteSettings {
   const obj = (raw && typeof raw === "object" ? raw : {}) as Record<
     string,
     unknown
   >;
+  const heroLayout: HeroLayoutMode = VALID_HERO_LAYOUTS.includes(
+    obj.heroLayout as HeroLayoutMode
+  )
+    ? (obj.heroLayout as HeroLayoutMode)
+    : DEFAULT_SITE_SETTINGS.heroLayout;
+
   return {
     brandName: sanitizeText(obj.brandName, DEFAULT_SITE_SETTINGS.brandName, 48),
     heroPrefix: sanitizeText(obj.heroPrefix, DEFAULT_SITE_SETTINGS.heroPrefix, 32),
@@ -63,8 +103,9 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
     heroSubtitle: sanitizeText(
       obj.heroSubtitle,
       DEFAULT_SITE_SETTINGS.heroSubtitle,
-      90
+      110
     ),
+    heroLayout,
     spreadsHeading: sanitizeText(
       obj.spreadsHeading,
       DEFAULT_SITE_SETTINGS.spreadsHeading,
@@ -85,6 +126,97 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
       DEFAULT_SITE_SETTINGS.footerTagline,
       80
     ),
+  };
+}
+
+function normalizeSectionGroup(
+  raw: unknown,
+  index: number,
+  usedIds: Set<string>
+): SectionGroup | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const title = sanitizeText(obj.title, `Group ${index + 1}`, 52);
+  let id = slugifyId(
+    typeof obj.id === "string" && obj.id.trim() ? obj.id : title,
+    `group-${index + 1}`
+  );
+  if (usedIds.has(id)) {
+    id = `${id}-${index + 1}`;
+  }
+  usedIds.add(id);
+
+  return {
+    id,
+    title,
+    description: sanitizeOptionalText(obj.description, 160),
+  };
+}
+
+export function normalizeSection(
+  raw: unknown,
+  index: number,
+  usedSectionIds: Set<string>
+): PortfolioSection | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const title = sanitizeText(obj.title, `Section ${index + 1}`, 64);
+
+  let id = slugifyId(
+    typeof obj.id === "string" && obj.id.trim() ? obj.id : title,
+    `section-${index + 1}`
+  );
+  if (usedSectionIds.has(id)) {
+    id = `${id}-${index + 1}`;
+  }
+  usedSectionIds.add(id);
+
+  const navLabel = sanitizeText(obj.navLabel, title.split(" ")[0] || title, 24);
+  const layout: SectionLayout = VALID_LAYOUTS.includes(
+    obj.layout as SectionLayout
+  )
+    ? (obj.layout as SectionLayout)
+    : "subgroup-slider";
+  const cardAspect: CardAspectMode = VALID_ASPECTS.includes(
+    obj.cardAspect as CardAspectMode
+  )
+    ? (obj.cardAspect as CardAspectMode)
+    : "auto";
+  const tone: SectionDepthTone = VALID_TONES.includes(
+    obj.tone as SectionDepthTone
+  )
+    ? (obj.tone as SectionDepthTone)
+    : "auto";
+  const source: SectionSourceMode = VALID_SOURCES.includes(
+    obj.source as SectionSourceMode
+  )
+    ? (obj.source as SectionSourceMode)
+    : "section";
+
+  const rawCols = Number(obj.columns);
+  const columns: 2 | 3 | 4 =
+    rawCols === 2 || rawCols === 3 || rawCols === 4 ? rawCols : 3;
+
+  const usedGroupIds = new Set<string>();
+  const rawGroups = Array.isArray(obj.groups) ? obj.groups : [];
+  const groups = rawGroups
+    .map((g, gi) => normalizeSectionGroup(g, gi, usedGroupIds))
+    .filter((g): g is SectionGroup => g !== null)
+    .slice(0, 16);
+
+  return {
+    id,
+    title,
+    navLabel,
+    subtitle: sanitizeOptionalText(obj.subtitle, 160),
+    visible: obj.visible !== false,
+    showInNav: obj.showInNav !== false,
+    source,
+    layout,
+    cardAspect,
+    columns,
+    tone,
+    groups,
   };
 }
 
@@ -124,24 +256,129 @@ export function normalizeArtwork(raw: unknown, index: number): Artwork | null {
           .slice(0, 64)
       : `artwork-${Date.now()}-${index}`;
 
+  const rawHeroSlot = obj.heroSlot;
+  const heroSlot: HeroSlot | null = VALID_HERO_SLOTS.includes(
+    rawHeroSlot as HeroSlot
+  )
+    ? (rawHeroSlot as HeroSlot)
+    : obj.featuredInHero
+    ? "poster"
+    : null;
+
+  const sectionId =
+    typeof obj.sectionId === "string" && obj.sectionId.trim()
+      ? slugifyId(obj.sectionId)
+      : undefined;
+  const groupId =
+    typeof obj.groupId === "string" && obj.groupId.trim()
+      ? slugifyId(obj.groupId)
+      : undefined;
+
   return {
     id: rawId,
     title: sanitizeText(obj.title, "Untitled Work", 96),
-    series: sanitizeText(obj.series, "Personal Series", 64),
+    series: sanitizeText(obj.series, "Personal Series", 84),
     category,
     format,
     year: sanitizeText(obj.year, String(new Date().getFullYear()), 16),
-    medium: sanitizeText(obj.medium, "Mixed media", 120),
+    medium: sanitizeText(obj.medium, "Mixed media", 140),
     dimensions: sanitizeText(obj.dimensions, "Variable", 48),
     image,
     aspectClass: FORMAT_ASPECT_MAP[format],
-    description: sanitizeText(obj.description, "", 420),
+    description: sanitizeText(obj.description, "", 480),
     palette,
-    featuredInHero: Boolean(obj.featuredInHero),
+    sectionId,
+    groupId,
+    heroSlot,
+    featuredInHero: heroSlot === "poster" || Boolean(obj.featuredInHero),
     featuredInSpreads: Boolean(obj.featuredInSpreads),
     featuredInBookmarks: Boolean(obj.featuredInBookmarks),
     featuredInBook: Boolean(obj.featuredInBook),
   };
+}
+
+/**
+ * Smart zero-data-loss auto-mapper for V1 artworks into the V2
+ * Traditional Arts / Digital Arts sub-group structure.
+ */
+export function inferDefaultPlacement(art: Artwork): {
+  sectionId: string;
+  groupId: string;
+} {
+  const haystack = `${art.title} ${art.series} ${art.medium} ${art.description}`.toLowerCase();
+
+  // Traditional Arts detection
+  if (
+    haystack.includes("colored pencil") ||
+    haystack.includes("colour pencil") ||
+    haystack.includes("pensil warna")
+  ) {
+    return { sectionId: "traditional-arts", groupId: "colored-pencil" };
+  }
+  if (
+    haystack.includes("graphite") ||
+    haystack.includes("black & white") ||
+    haystack.includes("black and white") ||
+    haystack.includes("charcoal") ||
+    haystack.includes("sketchbook pencil")
+  ) {
+    return { sectionId: "traditional-arts", groupId: "black-and-white-pencil" };
+  }
+  if (
+    haystack.includes("watercolor") ||
+    haystack.includes("watercolour") ||
+    haystack.includes("gouache") ||
+    haystack.includes("cat air")
+  ) {
+    return { sectionId: "traditional-arts", groupId: "watercolor" };
+  }
+
+  // Digital Arts detection
+  if (
+    haystack.includes("apparel") ||
+    haystack.includes("shirt") ||
+    haystack.includes("t-shirt") ||
+    haystack.includes("merch") ||
+    haystack.includes("garment")
+  ) {
+    return { sectionId: "digital-arts", groupId: "shirts-design" };
+  }
+  if (
+    haystack.includes("infographic") ||
+    haystack.includes("siklus") ||
+    haystack.includes("siak hijau") ||
+    haystack.includes("kabupaten hijau") ||
+    haystack.includes("visual narrative") ||
+    haystack.includes("editorial illustration series") ||
+    haystack.includes("perencanaan")
+  ) {
+    return { sectionId: "digital-arts", groupId: "infographic" };
+  }
+  if (
+    haystack.includes("digital") ||
+    haystack.includes("istana") ||
+    haystack.includes("klenteng") ||
+    haystack.includes("architectural") ||
+    haystack.includes("heritage") ||
+    haystack.includes("building") ||
+    haystack.includes("boat") ||
+    haystack.includes("pavilion")
+  ) {
+    return { sectionId: "digital-arts", groupId: "buildings-and-goods" };
+  }
+
+  // Fallback by V1 category/format
+  if (art.category === "Bookmarks" || art.category === "Posters") {
+    return { sectionId: "traditional-arts", groupId: "colored-pencil" };
+  }
+  return { sectionId: "digital-arts", groupId: "buildings-and-goods" };
+}
+
+function cloneDefaultSections(): PortfolioSection[] {
+  return DEFAULT_SECTIONS.map((sec) => ({
+    ...sec,
+    groups: sec.groups.map((g) => ({ ...g })),
+  }));
 }
 
 export function normalizeCatalog(raw: unknown): PortfolioCatalog {
@@ -151,15 +388,81 @@ export function normalizeCatalog(raw: unknown): PortfolioCatalog {
   >;
   const site = normalizeSiteSettings(obj.site);
   const rawArtworks = Array.isArray(obj.artworks) ? obj.artworks : [];
-  const artworks = rawArtworks
+  let artworks = rawArtworks
     .map((item, i) => normalizeArtwork(item, i))
     .filter((item): item is Artwork => item !== null)
-    .slice(0, 120);
+    .slice(0, 160);
+
+  const hasExplicitSections = Array.isArray(obj.sections);
+  const usedSectionIds = new Set<string>();
+  let sections: PortfolioSection[];
+
+  if (hasExplicitSections) {
+    sections = (obj.sections as unknown[])
+      .map((s, idx) => normalizeSection(s, idx, usedSectionIds))
+      .filter((s): s is PortfolioSection => s !== null)
+      .slice(0, 12);
+  } else {
+    // Seamless V1 -> V2 migration preserving every existing artwork
+    sections = cloneDefaultSections();
+    // Respect custom archive heading from V1 site settings
+    const archiveSec = sections.find((s) => s.source === "all");
+    if (archiveSec && site.archiveHeading) {
+      archiveSec.title = site.archiveHeading;
+    }
+
+    artworks = artworks.map((art) => {
+      if (art.sectionId) return art;
+      const inferred = inferDefaultPlacement(art);
+      return {
+        ...art,
+        sectionId: inferred.sectionId,
+        groupId: inferred.groupId,
+      };
+    });
+  }
+
+  // Ensure every artwork referencing a deleted section/group fails gracefully without crash
+  const sectionMap = new Map(sections.map((s) => [s.id, s]));
+  artworks = artworks.map((art) => {
+    if (!art.sectionId) return art;
+    const sec = sectionMap.get(art.sectionId);
+    if (!sec) {
+      return { ...art, sectionId: undefined, groupId: undefined };
+    }
+    if (
+      art.groupId &&
+      sec.groups.length > 0 &&
+      !sec.groups.some((g) => g.id === art.groupId)
+    ) {
+      return { ...art, groupId: undefined };
+    }
+    return art;
+  });
+
+  // Preserve Hero slot consistency: keep at most one artwork per heroSlot
+  const seenSlots = new Set<HeroSlot>();
+  artworks = artworks.map((art) => {
+    if (!art.heroSlot) return art;
+    if (seenSlots.has(art.heroSlot)) {
+      return {
+        ...art,
+        heroSlot: null,
+        featuredInHero: false,
+      };
+    }
+    seenSlots.add(art.heroSlot);
+    return {
+      ...art,
+      featuredInHero: art.heroSlot === "poster",
+    };
+  });
 
   return {
-    version: 1,
+    version: 2,
     updatedAt: new Date().toISOString(),
     site,
+    sections,
     artworks,
   };
 }
@@ -197,7 +500,6 @@ export async function getPortfolioCatalog(): Promise<PortfolioCatalog> {
 
     const data = (await res.json()) as unknown;
     const normalized = normalizeCatalog(data);
-    // Preserve stored updatedAt timestamp if valid
     if (
       data &&
       typeof data === "object" &&

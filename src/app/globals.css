@@ -61,6 +61,16 @@ body {
   color: #f8fcfa;
 }
 
+/* Hide scrollbars cleanly for tactile horizontal art rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Museum archival print elevation */
 .art-plate {
   box-shadow:

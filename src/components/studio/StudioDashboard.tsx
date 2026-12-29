@@ -20,15 +20,20 @@ import {
   SlidersHorizontal,
   Images,
   Compass,
+  Layout,
+  DownloadSimple,
 } from "@phosphor-icons/react";
 import {
-  ARTWORK_CATEGORIES,
+  slugifyId,
   type Artwork,
-  type ArtworkCategory,
+  type HeroLayoutMode,
+  type HeroSlot,
   type PortfolioCatalog,
+  type PortfolioSection,
   type SiteSettings,
 } from "@/data/artworks";
 import { ArtworkFormModal } from "@/components/studio/ArtworkFormModal";
+import { SectionsManager } from "@/components/studio/SectionsManager";
 import { StudioWalkthrough } from "@/components/studio/StudioWalkthrough";
 
 interface StudioDashboardProps {
@@ -38,9 +43,7 @@ interface StudioDashboardProps {
   initialCatalog: PortfolioCatalog | null;
 }
 
-const WALKTHROUGH_STORAGE_KEY = "portofolio_studio_walkthrough_seen_v1";
-
-type PlacementFilter = "all" | "hero" | "spreads" | "bookmarks";
+const WALKTHROUGH_STORAGE_KEY = "portofolio_studio_walkthrough_seen_v2";
 
 export function StudioDashboard({
   initialConfigured,
@@ -61,11 +64,12 @@ export function StudioDashboard({
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
 
-  // Dashboard state
-  const [activeTab, setActiveTab] = useState<"artworks" | "site">("artworks");
-  const [filterCat, setFilterCat] = useState<"All" | ArtworkCategory>("All");
-  const [placementFilter, setPlacementFilter] =
-    useState<PlacementFilter>("all");
+  // Dashboard tabs & filters
+  const [activeTab, setActiveTab] = useState<"artworks" | "sections" | "site">(
+    "artworks"
+  );
+  const [sectionFilter, setSectionFilter] = useState<string>("all");
+  const [groupFilter, setGroupFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{
@@ -83,7 +87,6 @@ export function StudioDashboard({
     initialCatalog?.site ?? null
   );
 
-  // Show interactive walkthrough automatically once on first authenticated visit
   useEffect(() => {
     if (!authenticated) return;
     try {
@@ -157,6 +160,7 @@ export function StudioDashboard({
 
   const persistCatalog = async (
     nextSite: SiteSettings,
+    nextSections: PortfolioSection[],
     nextArtworks: Artwork[],
     removedImageUrls: string[] = [],
     successText = "Changes saved and published live."
@@ -168,6 +172,7 @@ export function StudioDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           site: nextSite,
+          sections: nextSections,
           artworks: nextArtworks,
           removedImageUrls,
         }),
@@ -186,6 +191,7 @@ export function StudioDashboard({
       setCatalog(data.catalog);
       setSiteDraft(data.catalog.site);
       showToast("ok", successText);
+      return data.catalog;
     } catch (err) {
       showToast(
         "error",
@@ -204,19 +210,24 @@ export function StudioDashboard({
     const removedUrls =
       oldItem && oldItem.image !== art.image ? [oldItem.image] : [];
 
-    // Ensure only one artwork holds primary Hero Poster flag when enabled
     let updatedList = exists
       ? catalog.artworks.map((item) => (item.id === art.id ? art : item))
       : [art, ...catalog.artworks];
 
-    if (art.featuredInHero) {
-      updatedList = updatedList.map((item) =>
-        item.id === art.id ? item : { ...item, featuredInHero: false }
-      );
+    // Keep each heroSlot unique
+    if (art.heroSlot) {
+      updatedList = updatedList.map((item) => {
+        if (item.id === art.id) return item;
+        if (item.heroSlot === art.heroSlot) {
+          return { ...item, heroSlot: null, featuredInHero: false };
+        }
+        return item;
+      });
     }
 
     await persistCatalog(
       catalog.site,
+      catalog.sections,
       updatedList,
       removedUrls,
       exists
@@ -225,6 +236,50 @@ export function StudioDashboard({
     );
     setModalOpen(false);
     setEditingArtwork(null);
+  };
+
+  const handleQuickAddGroup = async (
+    sectionId: string,
+    groupTitle: string
+  ): Promise<string | null> => {
+    if (!catalog) return null;
+    const targetSec = catalog.sections.find((s) => s.id === sectionId);
+    if (!targetSec) return null;
+
+    const usedIds = new Set(targetSec.groups.map((g) => g.id));
+    let newId = slugifyId(groupTitle, "group");
+    if (usedIds.has(newId)) {
+      newId = `${newId}-${String(Date.now()).slice(-3)}`;
+    }
+
+    const nextSections = catalog.sections.map((s) =>
+      s.id === sectionId
+        ? { ...s, groups: [...s.groups, { id: newId, title: groupTitle }] }
+        : s
+    );
+
+    await persistCatalog(
+      catalog.site,
+      nextSections,
+      catalog.artworks,
+      [],
+      `Sub-group "${groupTitle}" created in ${targetSec.title}.`
+    );
+    return newId;
+  };
+
+  const handleSaveSections = async (
+    nextSections: PortfolioSection[],
+    nextArtworks?: Artwork[]
+  ) => {
+    if (!catalog) return;
+    await persistCatalog(
+      catalog.site,
+      nextSections,
+      nextArtworks ?? catalog.artworks,
+      [],
+      "Sections, sub-groups, and layout published live."
+    );
   };
 
   const handleDeleteArtwork = async (art: Artwork) => {
@@ -236,6 +291,7 @@ export function StudioDashboard({
     const nextList = catalog.artworks.filter((item) => item.id !== art.id);
     await persistCatalog(
       catalog.site,
+      catalog.sections,
       nextList,
       [art.image],
       `"${art.title}" removed.`
@@ -248,6 +304,7 @@ export function StudioDashboard({
       ...art,
       id: `${art.id}-copy-${String(Date.now()).slice(-4)}`,
       title: `${art.title} (Copy)`,
+      heroSlot: null,
       featuredInHero: false,
     };
     const idx = catalog.artworks.findIndex((item) => item.id === art.id);
@@ -255,6 +312,7 @@ export function StudioDashboard({
     nextList.splice(idx + 1, 0, copy);
     await persistCatalog(
       catalog.site,
+      catalog.sections,
       nextList,
       [],
       `"${art.title}" duplicated.`
@@ -269,7 +327,41 @@ export function StudioDashboard({
     const nextList = [...catalog.artworks];
     const [moved] = nextList.splice(idx, 1);
     nextList.splice(target, 0, moved);
-    await persistCatalog(catalog.site, nextList, [], "Artwork order updated.");
+    await persistCatalog(
+      catalog.site,
+      catalog.sections,
+      nextList,
+      [],
+      "Artwork order updated."
+    );
+  };
+
+  const handleAssignHeroSlot = async (slot: HeroSlot, artworkId: string) => {
+    if (!catalog) return;
+    const nextArtworks = catalog.artworks.map((item) => {
+      if (item.id === artworkId) {
+        return {
+          ...item,
+          heroSlot: slot,
+          featuredInHero: slot === "poster",
+        };
+      }
+      if (item.heroSlot === slot) {
+        return {
+          ...item,
+          heroSlot: null,
+          featuredInHero: false,
+        };
+      }
+      return item;
+    });
+    await persistCatalog(
+      catalog.site,
+      catalog.sections,
+      nextArtworks,
+      [],
+      "Hero Board spotlight updated."
+    );
   };
 
   const handleSaveSiteSettings = async (e: React.FormEvent) => {
@@ -277,15 +369,29 @@ export function StudioDashboard({
     if (!catalog || !siteDraft) return;
     await persistCatalog(
       siteDraft,
+      catalog.sections,
       catalog.artworks,
       [],
-      "Gallery copy and headings saved live."
+      "Site copy and Hero settings saved live."
     );
+  };
+
+  const handleExportBackup = () => {
+    if (!catalog) return;
+    const blob = new Blob([JSON.stringify(catalog, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `portfolio-catalog-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleResetDefaults = async () => {
     const confirmed = window.confirm(
-      "Restore all 10 default artworks and original gallery headings?"
+      "Restore the starter collection and original sample headings? This will replace your current saved artworks."
     );
     if (!confirmed) return;
     setSaving(true);
@@ -300,11 +406,11 @@ export function StudioDashboard({
         error?: string;
       };
       if (!res.ok || !data.catalog) {
-        throw new Error(data.error || "Failed to restore default collection.");
+        throw new Error(data.error || "Failed to restore starter collection.");
       }
       setCatalog(data.catalog);
       setSiteDraft(data.catalog.site);
-      showToast("ok", "Restored original default collection.");
+      showToast("ok", "Starter collection restored.");
     } catch (err) {
       showToast(
         "error",
@@ -315,25 +421,27 @@ export function StudioDashboard({
     }
   };
 
-  const placementCounts = useMemo(() => {
-    const list = catalog?.artworks ?? [];
-    return {
-      total: list.length,
-      hero: list.filter((i) => i.featuredInHero).length,
-      spreads: list.filter((i) => i.featuredInSpreads).length,
-      bookmarks: list.filter((i) => i.featuredInBookmarks).length,
-    };
-  }, [catalog]);
+  const contentSections = useMemo(
+    () => (catalog?.sections ?? []).filter((s) => s.source === "section"),
+    [catalog]
+  );
+
+  const activeSectionObj = useMemo(
+    () => contentSections.find((s) => s.id === sectionFilter),
+    [contentSections, sectionFilter]
+  );
 
   const visibleArtworks = useMemo(() => {
     if (!catalog) return [];
     return catalog.artworks.filter((item) => {
-      const catOk = filterCat === "All" || item.category === filterCat;
-      const placeOk =
-        placementFilter === "all" ||
-        (placementFilter === "hero" && Boolean(item.featuredInHero)) ||
-        (placementFilter === "spreads" && Boolean(item.featuredInSpreads)) ||
-        (placementFilter === "bookmarks" && Boolean(item.featuredInBookmarks));
+      const secOk =
+        sectionFilter === "all"
+          ? true
+          : sectionFilter === "unassigned"
+          ? !item.sectionId
+          : item.sectionId === sectionFilter;
+      const grpOk =
+        groupFilter === "all" || item.groupId === groupFilter;
       const q = searchQuery.trim().toLowerCase();
       const queryOk =
         !q ||
@@ -341,11 +449,25 @@ export function StudioDashboard({
         item.series.toLowerCase().includes(q) ||
         item.medium.toLowerCase().includes(q) ||
         item.year.includes(q);
-      return catOk && placeOk && queryOk;
+      return secOk && grpOk && queryOk;
     });
-  }, [catalog, filterCat, placementFilter, searchQuery]);
+  }, [catalog, sectionFilter, groupFilter, searchQuery]);
 
-  // 1. Passcode not configured yet -> Guided Setup Screen
+  const sectionLookup = useMemo(() => {
+    const map = new Map<
+      string,
+      { title: string; groups: Map<string, string> }
+    >();
+    for (const s of catalog?.sections ?? []) {
+      map.set(s.id, {
+        title: s.title,
+        groups: new Map(s.groups.map((g) => [g.id, g.title])),
+      });
+    }
+    return map;
+  }, [catalog]);
+
+  // 1. Passcode not configured -> Guided Setup Screen
   if (!configured) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-[#e5f3ee] px-5 py-12">
@@ -377,7 +499,7 @@ export function StudioDashboard({
               </a>
             </li>
             <li>
-              2. Add <code className="font-mono font-semibold">STUDIO_PASSCODE</code> with your chosen secret passcode (select Production, Preview, and Development).
+              2. Add <code className="font-mono font-semibold">STUDIO_PASSCODE</code> with your chosen secret passcode (Production, Preview, Development).
             </li>
             <li>
               3. Trigger a <strong>Redeploy</strong>, then refresh this page to sign in.
@@ -412,7 +534,7 @@ export function StudioDashboard({
             Portofolio Studio
           </h1>
           <p className="mt-2 text-sm text-[#38665f]">
-            Enter your Studio passcode to upload artworks, curate homepage placements, and update gallery copy.
+            Enter your Studio passcode to manage sections, sub-groups, layouts, artworks, and gallery copy.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -476,6 +598,14 @@ export function StudioDashboard({
       </div>
     );
   }
+
+  const unassignedCount = catalog.artworks.filter((a) => !a.sectionId).length;
+  const posterArtworkId =
+    catalog.artworks.find((a) => a.heroSlot === "poster")?.id ?? "";
+  const studyArtworkId =
+    catalog.artworks.find((a) => a.heroSlot === "study")?.id ?? "";
+  const spreadArtworkId =
+    catalog.artworks.find((a) => a.heroSlot === "spread")?.id ?? "";
 
   // 3. Authenticated Studio CMS Dashboard
   return (
@@ -545,14 +675,14 @@ export function StudioDashboard({
       )}
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-        {/* Sub-header & Navigation Tabs */}
-        <div className="flex flex-col items-start justify-between gap-4 border-b border-[#082e29]/12 pb-6 sm:flex-row sm:items-end">
+        {/* Sub-header & 3 Navigation Tabs */}
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-[#082e29]/12 pb-6 md:flex-row md:items-end">
           <div>
             <h1 className="font-display text-3xl font-medium text-[#082e29] sm:text-4xl">
-              Curate Artworks &amp; Gallery
+              Curate Artworks, Sections &amp; Layout
             </h1>
             <p className="mt-1 text-xs text-[#38665f]">
-              Every edit saves directly to Vercel Blob and updates{" "}
+              Every change saves to Vercel Blob and updates{" "}
               <span className="font-medium text-[#082e29]">
                 portofolio-seni.vercel.app
               </span>{" "}
@@ -560,11 +690,11 @@ export function StudioDashboard({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-[#082e29]/12 bg-[#f8fcfa] p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#082e29]/12 bg-[#f8fcfa] p-1">
             <button
               type="button"
               onClick={() => setActiveTab("artworks")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
                 activeTab === "artworks"
                   ? "bg-[#136d5f] text-white"
                   : "text-[#245750] hover:text-[#082e29]"
@@ -575,106 +705,155 @@ export function StudioDashboard({
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("sections")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                activeTab === "sections"
+                  ? "bg-[#136d5f] text-white"
+                  : "text-[#245750] hover:text-[#082e29]"
+              }`}
+            >
+              <Layout size={15} weight="light" />
+              <span>Sections &amp; Layout ({catalog.sections.length})</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("site")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
                 activeTab === "site"
                   ? "bg-[#136d5f] text-white"
                   : "text-[#245750] hover:text-[#082e29]"
               }`}
             >
               <SlidersHorizontal size={15} weight="light" />
-              <span>Site Copy</span>
+              <span>Site &amp; Hero</span>
             </button>
           </div>
         </div>
 
-        {activeTab === "artworks" ? (
+        {/* TAB 1: ARTWORKS */}
+        {activeTab === "artworks" && (
           <div className="mt-7 space-y-6">
-            {/* Homepage Placement Summary Strip */}
+            {/* Dynamic Section Summary Cards */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {(
-                [
-                  {
-                    id: "all" as const,
-                    label: "Total Archive",
-                    count: placementCounts.total,
-                    hint: "All published plates",
-                  },
-                  {
-                    id: "hero" as const,
-                    label: "Hero Poster",
-                    count: placementCounts.hero,
-                    hint: "Top board & Folio cover",
-                  },
-                  {
-                    id: "spreads" as const,
-                    label: "Panoramic Spreads",
-                    count: placementCounts.spreads,
-                    hint: "Staggered gallery & pages",
-                  },
-                  {
-                    id: "bookmarks" as const,
-                    label: "Vertical Bookmarks",
-                    count: placementCounts.bookmarks,
-                    hint: "9:16 strips beside Folio",
-                  },
-                ] as const
-              ).map((slot) => {
-                const selected = placementFilter === slot.id;
+              <button
+                type="button"
+                onClick={() => {
+                  setSectionFilter("all");
+                  setGroupFilter("all");
+                }}
+                className={`rounded-xl border p-3.5 text-left transition-colors ${
+                  sectionFilter === "all"
+                    ? "border-[#136d5f] bg-[#f8fcfa] shadow-xs"
+                    : "border-[#082e29]/10 bg-[#f4fbf8]/80 hover:border-[#136d5f]/40"
+                }`}
+              >
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[11px] font-semibold text-[#245750]">
+                    All Artworks
+                  </span>
+                  <span className="font-display text-2xl font-medium text-[#082e29]">
+                    {catalog.artworks.length}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[10px] text-[#45726a]">
+                  Complete live library
+                </p>
+              </button>
+
+              {contentSections.slice(0, 3).map((sec) => {
+                const count = catalog.artworks.filter(
+                  (a) => a.sectionId === sec.id
+                ).length;
+                const selected = sectionFilter === sec.id;
                 return (
                   <button
-                    key={slot.id}
+                    key={sec.id}
                     type="button"
-                    onClick={() => setPlacementFilter(slot.id)}
+                    onClick={() => {
+                      setSectionFilter(sec.id);
+                      setGroupFilter("all");
+                    }}
                     className={`rounded-xl border p-3.5 text-left transition-colors ${
                       selected
                         ? "border-[#136d5f] bg-[#f8fcfa] shadow-xs"
                         : "border-[#082e29]/10 bg-[#f4fbf8]/80 hover:border-[#136d5f]/40"
                     }`}
                   >
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-[11px] font-semibold text-[#245750]">
-                        {slot.label}
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="truncate text-[11px] font-semibold text-[#245750]">
+                        {sec.title}
                       </span>
                       <span className="font-display text-2xl font-medium text-[#082e29]">
-                        {slot.count}
+                        {count}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[10px] text-[#45726a]">
-                      {slot.hint}
+                    <p className="mt-0.5 truncate text-[10px] text-[#45726a]">
+                      {sec.groups.length > 0
+                        ? `${sec.groups.length} sub-groups`
+                        : sec.layout}
                     </p>
                   </button>
                 );
               })}
             </div>
 
-            {/* Toolbar: Search + Category Filter + Add Button */}
+            {/* Toolbar: Search + Dynamic Sub-Group Pills + Add Button */}
             <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search title, series, medium..."
-                  className="w-full rounded-full border border-[#082e29]/16 bg-[#f8fcfa] px-4 py-2 text-xs text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none sm:w-60"
+                  className="w-full rounded-full border border-[#082e29]/16 bg-[#f8fcfa] px-4 py-2 text-xs text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none sm:w-56"
                 />
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {ARTWORK_CATEGORIES.map((cat) => (
+                {activeSectionObj && activeSectionObj.groups.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
-                      key={cat}
                       type="button"
-                      onClick={() => setFilterCat(cat)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                        filterCat === cat
+                      onClick={() => setGroupFilter("all")}
+                      className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                        groupFilter === "all"
                           ? "bg-[#082e29] text-[#f8fcfa]"
                           : "bg-[#f8fcfa] text-[#245750] hover:bg-[#d7ede6]"
                       }`}
                     >
-                      {cat}
+                      All Groups
                     </button>
-                  ))}
-                </div>
+                    {activeSectionObj.groups.map((grp) => (
+                      <button
+                        key={grp.id}
+                        type="button"
+                        onClick={() => setGroupFilter(grp.id)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                          groupFilter === grp.id
+                            ? "bg-[#082e29] text-[#f8fcfa]"
+                            : "bg-[#f8fcfa] text-[#245750] hover:bg-[#d7ede6]"
+                        }`}
+                      >
+                        {grp.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {unassignedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSectionFilter("unassigned");
+                      setGroupFilter("all");
+                    }}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                      sectionFilter === "unassigned"
+                        ? "bg-[#e48a3b] text-white"
+                        : "bg-[#fff4e6] text-[#9e5311] hover:bg-[#fde7cc]"
+                    }`}
+                  >
+                    Unassigned ({unassignedCount})
+                  </button>
+                )}
               </div>
 
               <button
@@ -706,6 +885,14 @@ export function StudioDashboard({
                   const fullIndex = catalog.artworks.findIndex(
                     (i) => i.id === art.id
                   );
+                  const secMeta = art.sectionId
+                    ? sectionLookup.get(art.sectionId)
+                    : undefined;
+                  const grpTitle =
+                    secMeta && art.groupId
+                      ? secMeta.groups.get(art.groupId)
+                      : undefined;
+
                   return (
                     <div
                       key={art.id}
@@ -731,23 +918,23 @@ export function StudioDashboard({
                             </span>
                           </div>
                           <p className="mt-0.5 text-xs text-[#38665f]">
-                            {art.series} · {art.category} · {art.medium}
+                            {art.series} · {art.medium}
                           </p>
 
                           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            {art.featuredInHero && (
-                              <span className="rounded-full bg-[#e48a3b]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#a85914]">
-                                Hero Poster
-                              </span>
-                            )}
-                            {art.featuredInSpreads && (
+                            {secMeta ? (
                               <span className="rounded-full bg-[#136d5f]/12 px-2.5 py-0.5 text-[10px] font-semibold text-[#136d5f]">
-                                Spreads
+                                {secMeta.title}
+                                {grpTitle ? ` / ${grpTitle}` : ""}
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-[#082e29]/10 px-2.5 py-0.5 text-[10px] font-medium text-[#38665f]">
+                                Unassigned
                               </span>
                             )}
-                            {art.featuredInBookmarks && (
-                              <span className="rounded-full bg-[#082e29]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#082e29]">
-                                Bookmarks
+                            {art.heroSlot && (
+                              <span className="rounded-full bg-[#e48a3b]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#a85914]">
+                                Hero ({art.heroSlot})
                               </span>
                             )}
                             <span className="ml-1 inline-flex items-center gap-1">
@@ -827,13 +1014,26 @@ export function StudioDashboard({
               </div>
             )}
           </div>
-        ) : (
-          /* Tab 2: Editable Site Copy & Live Masthead Preview */
+        )}
+
+        {/* TAB 2: SECTIONS & LAYOUT BUILDER */}
+        {activeTab === "sections" && (
+          <SectionsManager
+            site={catalog.site}
+            sections={catalog.sections}
+            artworks={catalog.artworks}
+            saving={saving}
+            onSaveSections={handleSaveSections}
+          />
+        )}
+
+        {/* TAB 3: SITE & HERO SETTINGS */}
+        {activeTab === "site" && (
           <form
             onSubmit={handleSaveSiteSettings}
             className="mt-7 max-w-3xl space-y-6 rounded-2xl border border-[#082e29]/12 bg-[#f8fcfa] p-6 sm:p-8"
           >
-            {/* Live Masthead Typography Preview */}
+            {/* Live Masthead Preview */}
             <div
               className="rounded-xl border border-[#082e29]/12 px-5 py-4"
               style={{
@@ -848,7 +1048,7 @@ export function StudioDashboard({
                 <p className="font-display text-3xl font-medium leading-none text-[#082e29] sm:text-4xl">
                   {siteDraft.heroPrefix || "Selected"}{" "}
                   <span className="italic text-[#136d5f]">
-                    {siteDraft.heroAccent || "Sea"}
+                    {siteDraft.heroAccent || "Art"}
                   </span>{" "}
                   {siteDraft.heroSuffix || "Works"}
                 </p>
@@ -900,7 +1100,7 @@ export function StudioDashboard({
                   htmlFor="site-hero-accent"
                   className="block text-xs font-semibold text-[#082e29]"
                 >
-                  Hero Headline (Italic Sea-Green Accent)
+                  Hero Headline (Italic Sea-Green Word)
                 </label>
                 <input
                   id="site-hero-accent"
@@ -933,6 +1133,30 @@ export function StudioDashboard({
 
               <div>
                 <label
+                  htmlFor="site-hero-layout"
+                  className="block text-xs font-semibold text-[#082e29]"
+                >
+                  Hero Board Composition
+                </label>
+                <select
+                  id="site-hero-layout"
+                  value={siteDraft.heroLayout}
+                  onChange={(e) =>
+                    setSiteDraft({
+                      ...siteDraft,
+                      heroLayout: e.target.value as HeroLayoutMode,
+                    })
+                  }
+                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                >
+                  <option value="triptych">3-Plate Editorial Triptych</option>
+                  <option value="single">Single Centerpiece Spotlight</option>
+                  <option value="minimal">Minimal Sky &amp; Masthead Only</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
                   htmlFor="site-hero-sub"
                   className="block text-xs font-semibold text-[#082e29]"
                 >
@@ -949,70 +1173,7 @@ export function StudioDashboard({
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="site-spreads"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Panoramic Spreads Heading
-                </label>
-                <input
-                  id="site-spreads"
-                  type="text"
-                  value={siteDraft.spreadsHeading}
-                  onChange={(e) =>
-                    setSiteDraft({
-                      ...siteDraft,
-                      spreadsHeading: e.target.value,
-                    })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="site-edition"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Printed Folio &amp; Bookmarks Heading
-                </label>
-                <input
-                  id="site-edition"
-                  type="text"
-                  value={siteDraft.editionHeading}
-                  onChange={(e) =>
-                    setSiteDraft({
-                      ...siteDraft,
-                      editionHeading: e.target.value,
-                    })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="site-archive"
-                  className="block text-xs font-semibold text-[#082e29]"
-                >
-                  Archive Section Heading
-                </label>
-                <input
-                  id="site-archive"
-                  type="text"
-                  value={siteDraft.archiveHeading}
-                  onChange={(e) =>
-                    setSiteDraft({
-                      ...siteDraft,
-                      archiveHeading: e.target.value,
-                    })
-                  }
-                  className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2.5 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                />
-              </div>
-
-              <div>
+              <div className="sm:col-span-2">
                 <label
                   htmlFor="site-footer"
                   className="block text-xs font-semibold text-[#082e29]"
@@ -1034,23 +1195,110 @@ export function StudioDashboard({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#082e29]/12 pt-5">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleResetDefaults()}
-                className="inline-flex items-center gap-2 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-[#082e29]/40 hover:text-[#082e29]"
-              >
-                <ArrowCounterClockwise size={14} weight="light" />
-                <span>Restore Default Collection</span>
-              </button>
+            {/* Quick Hero Slot Pickers */}
+            {siteDraft.heroLayout !== "minimal" && (
+              <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-3">
+                <p className="text-xs font-semibold text-[#082e29]">
+                  Hero Board Featured Artworks
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#245750]">
+                      Primary Poster (Left)
+                    </label>
+                    <select
+                      value={posterArtworkId}
+                      disabled={saving}
+                      onChange={(e) =>
+                        void handleAssignHeroSlot("poster", e.target.value)
+                      }
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                    >
+                      <option value="">Auto-pick first poster</option>
+                      {catalog.artworks.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {siteDraft.heroLayout === "triptych" && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] font-medium text-[#245750]">
+                          Top-Right Plate
+                        </label>
+                        <select
+                          value={studyArtworkId}
+                          disabled={saving}
+                          onChange={(e) =>
+                            void handleAssignHeroSlot("study", e.target.value)
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                        >
+                          <option value="">Auto-pick</option>
+                          {catalog.artworks.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-medium text-[#245750]">
+                          Bottom-Right Plate
+                        </label>
+                        <select
+                          value={spreadArtworkId}
+                          disabled={saving}
+                          onChange={(e) =>
+                            void handleAssignHeroSlot("spread", e.target.value)
+                          }
+                          className="mt-1 w-full rounded-lg border border-[#082e29]/16 bg-white px-2.5 py-2 text-xs text-[#082e29]"
+                        >
+                          <option value="">Auto-pick</option>
+                          {catalog.artworks.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#082e29]/12 pt-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportBackup}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-[#136d5f] hover:text-[#082e29]"
+                >
+                  <DownloadSimple size={14} weight="light" />
+                  <span>Export JSON Backup</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void handleResetDefaults()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/18 bg-white px-4 py-2 text-xs font-medium text-[#245750] hover:border-red-300 hover:text-red-700"
+                >
+                  <ArrowCounterClockwise size={14} weight="light" />
+                  <span>Reset Starter Data</span>
+                </button>
+              </div>
 
               <button
                 type="submit"
                 disabled={saving}
                 className="rounded-full bg-[#136d5f] px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0e574c] disabled:opacity-60"
               >
-                {saving ? "Saving..." : "Save Site Copy"}
+                {saving ? "Saving..." : "Save Site & Hero"}
               </button>
             </div>
           </form>
@@ -1061,6 +1309,7 @@ export function StudioDashboard({
         open={modalOpen}
         initialArtwork={editingArtwork}
         site={catalog.site}
+        sections={catalog.sections}
         existingArtworks={catalog.artworks}
         saving={saving}
         onClose={() => {
@@ -1068,12 +1317,14 @@ export function StudioDashboard({
           setEditingArtwork(null);
         }}
         onOpenWalkthrough={() => setWalkthroughOpen(true)}
+        onQuickAddGroup={handleQuickAddGroup}
         onSubmit={handleSaveArtwork}
       />
 
       <StudioWalkthrough
         open={walkthroughOpen}
         onClose={closeWalkthrough}
+        onStartSections={() => setActiveTab("sections")}
         onStartAddArtwork={() => {
           setActiveTab("artworks");
           setEditingArtwork(null);

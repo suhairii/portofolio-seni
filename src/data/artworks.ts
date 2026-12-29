@@ -1,6 +1,54 @@
 export type ArtworkCategory = "Panoramas" | "Studies" | "Bookmarks" | "Posters";
 
-export type ArtworkFormat = "poster" | "spread" | "study" | "bookmark" | "square";
+export type ArtworkFormat =
+  | "poster"
+  | "spread"
+  | "study"
+  | "bookmark"
+  | "square";
+
+export type HeroSlot = "poster" | "study" | "spread";
+
+export type HeroLayoutMode = "triptych" | "single" | "minimal";
+
+export type SectionLayout =
+  | "subgroup-slider"
+  | "horizontal-shelves"
+  | "staggered-spreads"
+  | "printed-folio"
+  | "curated-grid";
+
+export type CardAspectMode =
+  | "auto"
+  | "poster"
+  | "spread"
+  | "square"
+  | "bookmark";
+
+export type SectionDepthTone = "auto" | "light" | "deep";
+
+export type SectionSourceMode = "section" | "all";
+
+export interface SectionGroup {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+export interface PortfolioSection {
+  id: string;
+  title: string;
+  navLabel: string;
+  subtitle?: string;
+  visible: boolean;
+  showInNav: boolean;
+  source: SectionSourceMode;
+  layout: SectionLayout;
+  cardAspect: CardAspectMode;
+  columns: 2 | 3 | 4;
+  tone: SectionDepthTone;
+  groups: SectionGroup[];
+}
 
 export interface Artwork {
   id: string;
@@ -15,6 +63,12 @@ export interface Artwork {
   aspectClass: string;
   description: string;
   palette: [string, string, string, string];
+  /** V2 dynamic section & sub-group placement */
+  sectionId?: string;
+  groupId?: string;
+  /** Optional spotlight position in the top Hero Board */
+  heroSlot?: HeroSlot | null;
+  /** Legacy V1 flags kept for smooth backward compatibility */
   featuredInHero?: boolean;
   featuredInSpreads?: boolean;
   featuredInBookmarks?: boolean;
@@ -27,6 +81,7 @@ export interface SiteSettings {
   heroAccent: string;
   heroSuffix: string;
   heroSubtitle: string;
+  heroLayout: HeroLayoutMode;
   spreadsHeading: string;
   editionHeading: string;
   archiveHeading: string;
@@ -37,6 +92,7 @@ export interface PortfolioCatalog {
   version: number;
   updatedAt: string;
   site: SiteSettings;
+  sections: PortfolioSection[];
   artworks: Artwork[];
 }
 
@@ -48,12 +104,110 @@ export const FORMAT_ASPECT_MAP: Record<ArtworkFormat, string> = {
   square: "aspect-square",
 };
 
+export const CARD_ASPECT_CLASS_MAP: Record<
+  Exclude<CardAspectMode, "auto">,
+  string
+> = {
+  poster: "aspect-[3/4]",
+  spread: "aspect-[16/9]",
+  square: "aspect-square",
+  bookmark: "aspect-[9/16]",
+};
+
+export function resolveCardAspectClass(
+  artwork: Artwork,
+  mode: CardAspectMode
+): string {
+  if (mode === "auto") {
+    return artwork.aspectClass || FORMAT_ASPECT_MAP[artwork.format] || "aspect-[3/4]";
+  }
+  return CARD_ASPECT_CLASS_MAP[mode];
+}
+
+export const DEFAULT_SECTIONS: PortfolioSection[] = [
+  {
+    id: "traditional-arts",
+    title: "Traditional Arts",
+    navLabel: "Traditional",
+    subtitle: "Hand-rendered studies in colored pencil, graphite, and watercolor wash.",
+    visible: true,
+    showInNav: true,
+    source: "section",
+    layout: "subgroup-slider",
+    cardAspect: "auto",
+    columns: 3,
+    tone: "auto",
+    groups: [
+      {
+        id: "colored-pencil",
+        title: "Colored Pencil",
+        description: "Layered pigment realism and portrait character studies on paper.",
+      },
+      {
+        id: "black-and-white-pencil",
+        title: "Black and White Pencil",
+        description: "Tonal graphite sketches exploring light, texture, and quiet expression.",
+      },
+      {
+        id: "watercolor",
+        title: "Watercolor",
+        description: "Translucent mineral washes, culinary plates, and quiet sunlit scenes.",
+      },
+    ],
+  },
+  {
+    id: "digital-arts",
+    title: "Digital Arts",
+    navLabel: "Digital",
+    subtitle: "Editorial illustrations, apparel graphics, infographics, and heritage architecture.",
+    visible: true,
+    showInNav: true,
+    source: "section",
+    layout: "subgroup-slider",
+    cardAspect: "auto",
+    columns: 3,
+    tone: "auto",
+    groups: [
+      {
+        id: "shirts-design",
+        title: "Shirts Design",
+        description: "Wearable graphic artwork and heritage apparel compositions.",
+      },
+      {
+        id: "infographic",
+        title: "Infographic",
+        description: "Visual storytelling and structured editorial narrative maps.",
+      },
+      {
+        id: "buildings-and-goods",
+        title: "Buildings & Goods",
+        description: "Architectural landmarks, cultural vessels, and illustrated objects.",
+      },
+    ],
+  },
+  {
+    id: "archive",
+    title: "Archive",
+    navLabel: "Archive",
+    subtitle: "Complete exhibition index across all rooms and mediums.",
+    visible: true,
+    showInNav: true,
+    source: "all",
+    layout: "curated-grid",
+    cardAspect: "auto",
+    columns: 4,
+    tone: "deep",
+    groups: [],
+  },
+];
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: "Portofolio",
   heroPrefix: "Selected",
   heroAccent: "Sea",
   heroSuffix: "Works",
   heroSubtitle: "Watercolor & Printed Editions, 2025-2026",
+  heroLayout: "triptych",
   spreadsHeading: "Panoramic Spreads",
   editionHeading: "Printed Folio and Bookmarks",
   archiveHeading: "Archive",
@@ -75,6 +229,9 @@ export const ARTWORKS: Artwork[] = [
     description:
       "Two figures meet above swirling celadon swells while a pale amber sun drifts through sea mist.",
     palette: ["#D2E0E3", "#6FAAB0", "#1E5966", "#DF8334"],
+    sectionId: "traditional-arts",
+    groupId: "watercolor",
+    heroSlot: "poster",
     featuredInHero: true,
     featuredInBook: true,
   },
@@ -92,6 +249,8 @@ export const ARTWORKS: Artwork[] = [
     description:
       "A stone stair rises out of breaking turquoise waves toward quiet pale fog and warm horizon light.",
     palette: ["#DDE8EA", "#7EC2BC", "#286C78", "#E3C08D"],
+    sectionId: "digital-arts",
+    groupId: "buildings-and-goods",
     featuredInSpreads: true,
     featuredInBook: true,
   },
@@ -109,6 +268,8 @@ export const ARTWORKS: Artwork[] = [
     description:
       "A solitary traveler glides above sunlit sea-glass currents and distant mist-wrapped islets.",
     palette: ["#D5E4E4", "#6BB2AC", "#2A727E", "#D9A45B"],
+    sectionId: "digital-arts",
+    groupId: "infographic",
     featuredInSpreads: true,
     featuredInBook: true,
   },
@@ -126,6 +287,9 @@ export const ARTWORKS: Artwork[] = [
     description:
       "Layered silk currents sweep across pale seafoam paper beneath soaring cranes and gilded spray.",
     palette: ["#CFE0E2", "#75B9B4", "#1F5D6B", "#DF8334"],
+    sectionId: "digital-arts",
+    groupId: "infographic",
+    heroSlot: "spread",
     featuredInSpreads: true,
     featuredInBook: true,
   },
@@ -143,6 +307,8 @@ export const ARTWORKS: Artwork[] = [
     description:
       "Warm paper lanterns reflect across deep marine water inside a quiet harbor veiled in celadon mist.",
     palette: ["#0E2A33", "#245D68", "#7AB8B2", "#E59244"],
+    sectionId: "digital-arts",
+    groupId: "buildings-and-goods",
     featuredInSpreads: true,
     featuredInBook: true,
   },
@@ -160,6 +326,9 @@ export const ARTWORKS: Artwork[] = [
     description:
       "Color and drapery study exploring four states of the sea: mist, shallow reef, deep trench, and sunset swell.",
     palette: ["#DCE7E8", "#88BEB9", "#1B3B48", "#D99C54"],
+    sectionId: "digital-arts",
+    groupId: "shirts-design",
+    heroSlot: "study",
   },
   {
     id: "bookmark-mist-skiff",
@@ -175,6 +344,8 @@ export const ARTWORKS: Artwork[] = [
     description:
       "A small wooden boat glides gently through swirling celadon mist and floating white petals.",
     palette: ["#D7E4E5", "#7FC0BA", "#2B6D78", "#E6EEEB"],
+    sectionId: "traditional-arts",
+    groupId: "watercolor",
     featuredInBookmarks: true,
   },
   {
@@ -191,6 +362,8 @@ export const ARTWORKS: Artwork[] = [
     description:
       "Warm horizon sun suspended over layered cerulean ocean swells as two white cranes rise into sea fog.",
     palette: ["#DF8334", "#E6B882", "#347A86", "#11323D"],
+    sectionId: "traditional-arts",
+    groupId: "colored-pencil",
     featuredInBookmarks: true,
   },
   {
@@ -207,6 +380,8 @@ export const ARTWORKS: Artwork[] = [
     description:
       "A tranquil stone arch spans luminous sea-glass water wrapped in rising ribbons of teal silk.",
     palette: ["#CFE1E1", "#6DB5AE", "#22636F", "#E0A45A"],
+    sectionId: "traditional-arts",
+    groupId: "colored-pencil",
     featuredInBookmarks: true,
   },
   {
@@ -223,14 +398,17 @@ export const ARTWORKS: Artwork[] = [
     description:
       "Shafts of ocean sunlight descend from bright surface ripples into peaceful abyssal marine blue.",
     palette: ["#75C1BC", "#287280", "#113744", "#091E27"],
+    sectionId: "traditional-arts",
+    groupId: "black-and-white-pencil",
     featuredInBookmarks: true,
   },
 ];
 
 export const DEFAULT_CATALOG: PortfolioCatalog = {
-  version: 1,
-  updatedAt: "2026-12-28T00:00:00.000Z",
+  version: 2,
+  updatedAt: "2026-12-29T00:00:00.000Z",
   site: DEFAULT_SITE_SETTINGS,
+  sections: DEFAULT_SECTIONS,
   artworks: ARTWORKS,
 };
 
@@ -250,4 +428,33 @@ export function isExternalUnoptimizedUrl(src: string): boolean {
   } catch {
     return true;
   }
+}
+
+export function slugifyId(input: string, fallback = "item"): string {
+  const cleaned = input
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return cleaned || fallback;
+}
+
+export function getSectionArtworks(
+  section: PortfolioSection,
+  artworks: Artwork[]
+): Artwork[] {
+  if (section.source === "all") return artworks;
+  return artworks.filter((item) => item.sectionId === section.id);
+}
+
+export function getGroupArtworks(
+  sectionId: string,
+  groupId: string,
+  artworks: Artwork[]
+): Artwork[] {
+  return artworks.filter(
+    (item) => item.sectionId === sectionId && item.groupId === groupId
+  );
 }

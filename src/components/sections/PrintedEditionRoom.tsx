@@ -6,29 +6,48 @@ import { BookOpen, Book, ArrowsClockwise } from "@phosphor-icons/react";
 import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
-import { MarineLifeLayer } from "@/components/sea/MarineLifeLayer";
-import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
+import {
+  MarineLifeLayer,
+  type MarineZone,
+} from "@/components/sea/MarineLifeLayer";
+import {
+  BrushPaintedBackground,
+  type PaintedRegionVariant,
+} from "@/components/sea/BrushPaintedBackground";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface PrintedEditionRoomProps {
+  id?: string;
   heading: string;
+  subtitle?: string;
   coverWork?: Artwork;
   spreadWorks: Artwork[];
   bookmarks: Artwork[];
+  tone?: "light" | "deep";
+  marineZone?: MarineZone;
+  brushVariant?: PaintedRegionVariant;
+  brushDirection?: "ltr" | "rtl";
   onInspect: (art: Artwork) => void;
 }
 
 export function PrintedEditionRoom({
+  id = "edition",
   heading,
+  subtitle,
   coverWork,
   spreadWorks,
   bookmarks,
+  tone = "light",
+  marineZone = "edition",
+  brushVariant = "edition",
+  brushDirection = "rtl",
   onInspect,
 }: PrintedEditionRoomProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [spreadIndex, setSpreadIndex] = useState(0);
   const reduce = useReducedMotion();
+  const isDeep = tone === "deep";
 
   if (!coverWork) return null;
 
@@ -41,13 +60,21 @@ export function PrintedEditionRoom({
     setSpreadIndex((prev) => (prev + 1) % safeSpreads.length);
   };
 
+  const headingColor = isDeep ? "text-[#eff8f5]" : "text-[#062420]";
+  const mutedColor = isDeep ? "text-[#c4e4db]" : "text-[#113f39]";
+  const borderClass = isDeep ? "border-[#eff8f5]/20" : "border-[#062420]/18";
+
   return (
     <section
-      id="edition"
+      id={id}
+      data-ocean-tone={tone}
       className="relative z-10 scroll-mt-16 overflow-hidden bg-transparent py-16 sm:py-24"
     >
-      <BrushPaintedBackground variant="edition" direction="rtl" />
-      <MarineLifeLayer zone="edition" />
+      <BrushPaintedBackground
+        variant={brushVariant}
+        direction={brushDirection}
+      />
+      <MarineLifeLayer zone={marineZone} />
 
       <div className="relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10">
         <div className="overflow-hidden">
@@ -56,11 +83,16 @@ export function PrintedEditionRoom({
             whileInView={{ y: "0%", opacity: 1 }}
             viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.8, ease: EASE_OCEAN }}
-            className="font-display text-3xl font-medium tracking-tight text-[#062420] sm:text-5xl"
+            className={`font-display text-3xl font-medium tracking-tight sm:text-5xl ${headingColor}`}
           >
             {heading}
           </motion.h2>
         </div>
+        {subtitle && (
+          <p className={`mt-2 max-w-[60ch] text-xs sm:text-sm ${mutedColor}`}>
+            {subtitle}
+          </p>
+        )}
 
         <div className="mt-8 grid grid-cols-1 items-center gap-10 sm:mt-10 lg:grid-cols-12 lg:gap-10">
           <div
@@ -80,12 +112,14 @@ export function PrintedEditionRoom({
               onToggleOpen={() => setIsOpen((v) => !v)}
             />
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#062420]/18 pt-4">
+            <div
+              className={`mt-4 flex flex-wrap items-center justify-between gap-4 border-t pt-4 ${borderClass}`}
+            >
               <div className="flex items-center gap-6">
                 <button
                   type="button"
                   onClick={() => setIsOpen((v) => !v)}
-                  className="group relative inline-flex items-center gap-2 py-1 text-xs font-medium text-[#062420] transition-opacity hover:opacity-80"
+                  className={`group relative inline-flex items-center gap-2 py-1 text-xs font-medium transition-opacity hover:opacity-80 ${headingColor}`}
                 >
                   {isOpen ? (
                     <>
@@ -98,23 +132,28 @@ export function PrintedEditionRoom({
                       <span>Open Spread</span>
                     </>
                   )}
-                  <SumiBrushUnderline active color="#e48a3b" />
+                  <SumiBrushUnderline
+                    active
+                    color={isDeep ? "#f2aa5c" : "#e48a3b"}
+                  />
                 </button>
 
                 {safeSpreads.length > 1 && (
                   <button
                     type="button"
                     onClick={turnPage}
-                    className="group relative inline-flex items-center gap-2 py-1 text-xs font-medium text-[#113f39] transition-colors hover:text-[#062420]"
+                    className={`group relative inline-flex items-center gap-2 py-1 text-xs font-medium transition-colors ${mutedColor} hover:${headingColor}`}
                   >
                     <ArrowsClockwise size={14} weight="light" />
                     <span>Turn Page</span>
-                    <SumiBrushUnderline color="#0c4f45" />
+                    <SumiBrushUnderline
+                      color={isDeep ? "#a8e6d8" : "#0c4f45"}
+                    />
                   </button>
                 )}
               </div>
 
-              <span className="text-xs text-[#113f39]">
+              <span className={`text-xs ${mutedColor}`}>
                 {isOpen ? activeSpread.title : "Select folio to open"}
               </span>
             </div>
@@ -123,7 +162,7 @@ export function PrintedEditionRoom({
           {bookmarks.length > 0 && (
             <div className="lg:col-span-6">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
-                {bookmarks.map((mark, idx) => (
+                {bookmarks.slice(0, 4).map((mark, idx) => (
                   <motion.div
                     key={mark.id}
                     whileHover={reduce ? undefined : { y: -10 }}
@@ -138,6 +177,7 @@ export function PrintedEditionRoom({
                       delay={idx * 0.07}
                       titleClassName="text-base sm:text-lg"
                       softShadow
+                      tone={tone}
                       onClick={() => onInspect(mark)}
                     />
                   </motion.div>

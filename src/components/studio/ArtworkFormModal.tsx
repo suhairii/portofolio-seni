@@ -11,12 +11,15 @@ import {
   Question,
   Eye,
   PencilSimple,
+  Plus,
 } from "@phosphor-icons/react";
 import {
   FORMAT_ASPECT_MAP,
+  slugifyId,
   type Artwork,
-  type ArtworkCategory,
   type ArtworkFormat,
+  type HeroSlot,
+  type PortfolioSection,
   type SiteSettings,
 } from "@/data/artworks";
 import {
@@ -25,42 +28,48 @@ import {
 } from "@/lib/image-client";
 import {
   PlacementLivePreview,
-  type PreviewScene,
+  type PreviewTab,
 } from "@/components/studio/PlacementLivePreview";
 
 interface ArtworkFormModalProps {
   open: boolean;
   initialArtwork: Artwork | null;
   site: SiteSettings;
+  sections: PortfolioSection[];
   existingArtworks: Artwork[];
   saving: boolean;
   onClose: () => void;
   onOpenWalkthrough: () => void;
+  onQuickAddGroup: (sectionId: string, groupTitle: string) => Promise<string | null>;
   onSubmit: (artwork: Artwork) => Promise<void>;
 }
-
-const CATEGORIES: ArtworkCategory[] = [
-  "Posters",
-  "Panoramas",
-  "Studies",
-  "Bookmarks",
-];
 
 const FORMATS: Array<{ value: ArtworkFormat; label: string }> = [
   { value: "poster", label: "Portrait Poster (3:4)" },
   { value: "spread", label: "Panoramic Spread (16:9)" },
   { value: "study", label: "Study Sheet (16:9)" },
-  { value: "bookmark", label: "Vertical Bookmark (9:16)" },
+  { value: "bookmark", label: "Vertical Strip (9:16)" },
   { value: "square", label: "Square Plate (1:1)" },
+];
+
+const HERO_SLOTS: Array<{ value: "" | HeroSlot; label: string }> = [
+  { value: "", label: "Not pinned in Hero" },
+  { value: "poster", label: "Hero Primary Poster (Left)" },
+  { value: "study", label: "Hero Top-Right Plate" },
+  { value: "spread", label: "Hero Bottom-Right Plate" },
 ];
 
 const SWATCH_ROLES = ["Highlight", "Midtone", "Deep Ink", "Accent"];
 
-function createBlankArtwork(): Artwork {
+function createBlankArtwork(sections: PortfolioSection[]): Artwork {
+  const defaultSec =
+    sections.find((s) => s.source === "section") ?? sections[0];
+  const defaultGrp = defaultSec?.groups[0];
+
   return {
     id: `work-${Date.now()}`,
     title: "",
-    series: "",
+    series: defaultGrp?.title || "",
     category: "Posters",
     format: "poster",
     year: String(new Date().getFullYear()),
@@ -70,6 +79,9 @@ function createBlankArtwork(): Artwork {
     aspectClass: FORMAT_ASPECT_MAP.poster,
     description: "",
     palette: ["#D2E0E3", "#6FAAB0", "#1E5966", "#DF8334"],
+    sectionId: defaultSec?.id,
+    groupId: defaultGrp?.id,
+    heroSlot: null,
     featuredInHero: false,
     featuredInSpreads: false,
     featuredInBookmarks: false,
@@ -77,34 +89,34 @@ function createBlankArtwork(): Artwork {
   };
 }
 
-function getDefaultSceneForArtwork(art: Artwork | null): PreviewScene {
-  if (!art) return "hero";
-  if (art.featuredInHero) return "hero";
-  if (art.featuredInSpreads) return "spreads";
-  if (art.featuredInBookmarks) return "edition";
-  return "archive";
-}
-
 export function ArtworkFormModal({
   open,
   initialArtwork,
   site,
+  sections,
   existingArtworks,
   saving,
   onClose,
   onOpenWalkthrough,
+  onQuickAddGroup,
   onSubmit,
 }: ArtworkFormModalProps) {
-  const [form, setForm] = useState<Artwork>(createBlankArtwork());
+  const [form, setForm] = useState<Artwork>(() => createBlankArtwork(sections));
   const [uploading, setUploading] = useState(false);
   const [detectingPalette, setDetectingPalette] = useState(false);
   const [paletteStatus, setPaletteStatus] = useState<string>("");
   const [uploadInfo, setUploadInfo] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [dragOver, setDragOver] = useState(false);
-  const [previewScene, setPreviewScene] = useState<PreviewScene>("hero");
+  const [previewTab, setPreviewTab] = useState<PreviewTab>("section");
   const [mobilePane, setMobilePane] = useState<"form" | "preview">("form");
+  const [inlineGroupOpen, setInlineGroupOpen] = useState(false);
+  const [inlineGroupName, setInlineGroupName] = useState("");
+  const [creatingGroup, setCreatingGroup] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const contentSections = sections.filter((s) => s.source === "section");
+  const selectedSection = contentSections.find((s) => s.id === form.sectionId);
 
   useEffect(() => {
     if (!open) return;
@@ -118,14 +130,16 @@ export function ArtworkFormModal({
             string
           ],
         }
-      : createBlankArtwork();
+      : createBlankArtwork(sections);
     setForm(next);
-    setPreviewScene(getDefaultSceneForArtwork(initialArtwork));
+    setPreviewTab("section");
     setMobilePane("form");
+    setInlineGroupOpen(false);
+    setInlineGroupName("");
     setError("");
     setUploadInfo("");
     setPaletteStatus(initialArtwork ? "" : "Auto-detects on image upload");
-  }, [open, initialArtwork]);
+  }, [open, initialArtwork, sections]);
 
   if (!open) return null;
 
@@ -138,7 +152,6 @@ export function ArtworkFormModal({
     try {
       const prepared = await prepareArtworkImage(file);
 
-      // Immediately reflect auto-detected palette and format before upload completes
       setForm((prev) => {
         const nextFormat = prev.image ? prev.format : prepared.suggestedFormat;
         return {
@@ -214,22 +227,21 @@ export function ArtworkFormModal({
     setPaletteStatus("Custom tuned");
   };
 
-  const handleTogglePlacement = (
-    field: "featuredInHero" | "featuredInSpreads" | "featuredInBookmarks",
-    explicitValue?: boolean
-  ) => {
-    setForm((prev) => {
-      const nextVal =
-        typeof explicitValue === "boolean" ? explicitValue : !prev[field];
-      return { ...prev, [field]: nextVal };
-    });
-
-    const willEnable =
-      typeof explicitValue === "boolean" ? explicitValue : !form[field];
-    if (willEnable) {
-      if (field === "featuredInHero") setPreviewScene("hero");
-      if (field === "featuredInSpreads") setPreviewScene("spreads");
-      if (field === "featuredInBookmarks") setPreviewScene("edition");
+  const handleCreateInlineGroup = async () => {
+    if (!form.sectionId || !inlineGroupName.trim()) return;
+    setCreatingGroup(true);
+    try {
+      const newGroupId = await onQuickAddGroup(
+        form.sectionId,
+        inlineGroupName.trim()
+      );
+      if (newGroupId) {
+        setForm((prev) => ({ ...prev, groupId: newGroupId }));
+        setInlineGroupName("");
+        setInlineGroupOpen(false);
+      }
+    } finally {
+      setCreatingGroup(false);
     }
   };
 
@@ -250,18 +262,13 @@ export function ArtworkFormModal({
 
     const slugId =
       initialArtwork?.id ||
-      form.title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 42) +
-        "-" +
-        String(Date.now()).slice(-4);
+      `${slugifyId(form.title, "work")}-${String(Date.now()).slice(-4)}`;
 
     await onSubmit({
       ...form,
       id: slugId,
       aspectClass: FORMAT_ASPECT_MAP[form.format],
+      featuredInHero: form.heroSlot === "poster",
     });
   };
 
@@ -284,7 +291,7 @@ export function ArtworkFormModal({
               {isEdit ? "Edit Artwork" : "Add New Artwork"}
             </h2>
             <p className="text-xs text-[#3b6a62]">
-              Upload your image, choose placements, and preview how it looks live before publishing.
+              Upload your image, assign a section &amp; sub-group, and preview live before publishing.
             </p>
           </div>
 
@@ -339,7 +346,7 @@ export function ArtworkFormModal({
           </div>
         </div>
 
-        {/* Split Body: Form Left (7 cols) + Sticky Live Preview Right (5 cols) */}
+        {/* Split Body */}
         <form
           onSubmit={handleSubmit}
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
@@ -395,7 +402,7 @@ export function ArtworkFormModal({
                       Drop artwork here or browse your device
                     </p>
                     <p className="mt-1 text-xs text-[#3b6a62]">
-                      JPG, PNG, WebP, or AVIF. Automatically optimized and extracts your 4 dominant pigments on upload.
+                      JPG, PNG, WebP, or AVIF. Automatically optimized and detects 4 dominant pigments on upload.
                     </p>
 
                     <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -447,7 +454,7 @@ export function ArtworkFormModal({
                     htmlFor="artwork-image-url"
                     className="block text-[11px] font-medium text-[#3b6a62]"
                   >
-                    Or paste a direct image URL (palette auto-detects when you leave the field)
+                    Or paste a direct image URL (palette auto-detects when leaving the field)
                   </label>
                   <input
                     id="artwork-image-url"
@@ -469,101 +476,142 @@ export function ArtworkFormModal({
                 </div>
               </div>
 
-              {/* Placement Toggles (Positioned prominently so user previews live!) */}
-              <div className="rounded-xl border border-[#082e29]/14 bg-[#edf7f4] p-4">
+              {/* Dynamic Section, Sub-Group & Hero Spotlight Placement */}
+              <div className="rounded-xl border border-[#082e29]/14 bg-[#edf7f4] p-4 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-[#082e29]">
-                    Homepage Placement
+                    Section &amp; Sub-Group Placement
                   </p>
                   <span className="text-[11px] text-[#3b6a62]">
-                    Toggle any slot to preview live
+                    Updates live preview on the right
                   </span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  <label
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-xs transition-colors ${
-                      form.featuredInHero
-                        ? "border-[#e48a3b] bg-[#fffaf3]"
-                        : "border-[#082e29]/10 bg-white hover:border-[#136d5f]/40"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={Boolean(form.featuredInHero)}
-                      onChange={(e) =>
-                        handleTogglePlacement(
-                          "featuredInHero",
-                          e.target.checked
-                        )
-                      }
-                      className="mt-0.5 h-4 w-4 accent-[#136d5f]"
-                    />
-                    <span>
-                      <strong className="block font-semibold text-[#082e29]">
-                        Hero Poster
-                      </strong>
-                      <span className="text-[11px] text-[#3b6a62]">
-                        Top-left Hero &amp; Folio cover
-                      </span>
-                    </span>
-                  </label>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="artwork-section"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Major Section
+                    </label>
+                    <select
+                      id="artwork-section"
+                      value={form.sectionId || ""}
+                      onChange={(e) => {
+                        const nextSecId = e.target.value || undefined;
+                        const nextSec = contentSections.find(
+                          (s) => s.id === nextSecId
+                        );
+                        setForm((prev) => ({
+                          ...prev,
+                          sectionId: nextSecId,
+                          groupId: nextSec?.groups[0]?.id,
+                        }));
+                        setPreviewTab("section");
+                      }}
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-white px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                    >
+                      <option value="">Unassigned (Archive only)</option>
+                      {contentSections.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                  <label
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-xs transition-colors ${
-                      form.featuredInSpreads
-                        ? "border-[#136d5f] bg-[#f1faf7]"
-                        : "border-[#082e29]/10 bg-white hover:border-[#136d5f]/40"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={Boolean(form.featuredInSpreads)}
-                      onChange={(e) =>
-                        handleTogglePlacement(
-                          "featuredInSpreads",
-                          e.target.checked
-                        )
-                      }
-                      className="mt-0.5 h-4 w-4 accent-[#136d5f]"
-                    />
-                    <span>
-                      <strong className="block font-semibold text-[#082e29]">
-                        Panoramic Spreads
-                      </strong>
-                      <span className="text-[11px] text-[#3b6a62]">
-                        Wide gallery &amp; Folio pages
-                      </span>
-                    </span>
-                  </label>
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="artwork-group"
+                        className="block text-[11px] font-semibold text-[#082e29]"
+                      >
+                        Sub-Group (Horizontal Slide)
+                      </label>
+                      {selectedSection && (
+                        <button
+                          type="button"
+                          onClick={() => setInlineGroupOpen((v) => !v)}
+                          className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#136d5f] hover:underline"
+                        >
+                          <Plus size={10} weight="bold" />
+                          <span>New Sub-Group</span>
+                        </button>
+                      )}
+                    </div>
+                    <select
+                      id="artwork-group"
+                      disabled={!selectedSection}
+                      value={form.groupId || ""}
+                      onChange={(e) => {
+                        setForm((prev) => ({
+                          ...prev,
+                          groupId: e.target.value || undefined,
+                        }));
+                        setPreviewTab("section");
+                      }}
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-white px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:outline-none disabled:opacity-50"
+                    >
+                      <option value="">No specific sub-group</option>
+                      {(selectedSection?.groups ?? []).map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-                  <label
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-xs transition-colors ${
-                      form.featuredInBookmarks
-                        ? "border-[#136d5f] bg-[#f1faf7]"
-                        : "border-[#082e29]/10 bg-white hover:border-[#136d5f]/40"
-                    }`}
-                  >
+                {/* Quick Inline Sub-Group Creator */}
+                {inlineGroupOpen && selectedSection && (
+                  <div className="flex items-center gap-2 rounded-lg border border-[#136d5f]/25 bg-white p-2.5">
                     <input
-                      type="checkbox"
-                      checked={Boolean(form.featuredInBookmarks)}
-                      onChange={(e) =>
-                        handleTogglePlacement(
-                          "featuredInBookmarks",
-                          e.target.checked
-                        )
-                      }
-                      className="mt-0.5 h-4 w-4 accent-[#136d5f]"
+                      type="text"
+                      value={inlineGroupName}
+                      onChange={(e) => setInlineGroupName(e.target.value)}
+                      placeholder={`New sub-group inside ${selectedSection.title}...`}
+                      className="flex-1 rounded-md border border-[#082e29]/16 px-2.5 py-1.5 text-xs text-[#082e29] focus:border-[#136d5f] focus:outline-none"
                     />
-                    <span>
-                      <strong className="block font-semibold text-[#082e29]">
-                        Vertical Bookmarks
-                      </strong>
-                      <span className="text-[11px] text-[#3b6a62]">
-                        9:16 strips beside Folio
-                      </span>
-                    </span>
+                    <button
+                      type="button"
+                      disabled={creatingGroup || !inlineGroupName.trim()}
+                      onClick={() => void handleCreateInlineGroup()}
+                      className="rounded-full bg-[#136d5f] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0e574c] disabled:opacity-50"
+                    >
+                      {creatingGroup ? "Adding..." : "Add & Select"}
+                    </button>
+                  </div>
+                )}
+
+                {/* Optional Hero Spotlight Slot */}
+                <div>
+                  <label
+                    htmlFor="artwork-hero-slot"
+                    className="block text-[11px] font-semibold text-[#082e29]"
+                  >
+                    Hero Board Spotlight (Optional)
                   </label>
+                  <select
+                    id="artwork-hero-slot"
+                    value={form.heroSlot || ""}
+                    onChange={(e) => {
+                      const val = (e.target.value || null) as HeroSlot | null;
+                      setForm((prev) => ({
+                        ...prev,
+                        heroSlot: val,
+                        featuredInHero: val === "poster",
+                      }));
+                      if (val) setPreviewTab("hero");
+                    }}
+                    className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-white px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:outline-none"
+                  >
+                    {HERO_SLOTS.map((slot) => (
+                      <option key={slot.value || "none"} value={slot.value}>
+                        {slot.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -584,7 +632,7 @@ export function ArtworkFormModal({
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, title: e.target.value }))
                     }
-                    placeholder="e.g. Harbor of Still Water"
+                    placeholder="e.g. River Otter Study"
                     className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
                   />
                 </div>
@@ -594,7 +642,7 @@ export function ArtworkFormModal({
                     htmlFor="artwork-series"
                     className="block text-xs font-semibold text-[#082e29]"
                   >
-                    Series / Collection
+                    Series / Subtitle Label
                   </label>
                   <input
                     id="artwork-series"
@@ -603,35 +651,9 @@ export function ArtworkFormModal({
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, series: e.target.value }))
                     }
-                    placeholder="e.g. Coastal Passages"
+                    placeholder="e.g. Fauna Realism Studies"
                     className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
                   />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="artwork-category"
-                    className="block text-xs font-semibold text-[#082e29]"
-                  >
-                    Archive Category Filter
-                  </label>
-                  <select
-                    id="artwork-category"
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        category: e.target.value as ArtworkCategory,
-                      }))
-                    }
-                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] focus:border-[#136d5f] focus:outline-none"
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 <div>
@@ -639,7 +661,7 @@ export function ArtworkFormModal({
                     htmlFor="artwork-format"
                     className="block text-xs font-semibold text-[#082e29]"
                   >
-                    Frame Aspect Ratio
+                    Natural Frame Aspect Ratio
                   </label>
                   <select
                     id="artwork-format"
@@ -683,6 +705,25 @@ export function ArtworkFormModal({
 
                 <div>
                   <label
+                    htmlFor="artwork-medium"
+                    className="block text-xs font-semibold text-[#082e29]"
+                  >
+                    Medium &amp; Surface
+                  </label>
+                  <input
+                    id="artwork-medium"
+                    type="text"
+                    value={form.medium}
+                    onChange={(e) =>
+                      setForm((prev) => ({ ...prev, medium: e.target.value }))
+                    }
+                    placeholder="Colored pencil on cotton paper"
+                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
                     htmlFor="artwork-dimensions"
                     className="block text-xs font-semibold text-[#082e29]"
                   >
@@ -698,26 +739,7 @@ export function ArtworkFormModal({
                         dimensions: e.target.value,
                       }))
                     }
-                    placeholder="60 x 80 cm"
-                    className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="artwork-medium"
-                    className="block text-xs font-semibold text-[#082e29]"
-                  >
-                    Medium &amp; Paper
-                  </label>
-                  <input
-                    id="artwork-medium"
-                    type="text"
-                    value={form.medium}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, medium: e.target.value }))
-                    }
-                    placeholder="Mineral watercolor and gouache on cotton paper"
+                    placeholder="A4 / 30 x 40 cm"
                     className="mt-1.5 w-full rounded-lg border border-[#082e29]/18 bg-white px-3.5 py-2 text-sm text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
                   />
                 </div>
@@ -813,10 +835,10 @@ export function ArtworkFormModal({
               <PlacementLivePreview
                 draft={form}
                 site={site}
+                sections={sections}
                 existingArtworks={existingArtworks}
-                activeScene={previewScene}
-                onChangeScene={setPreviewScene}
-                onTogglePlacement={(field) => handleTogglePlacement(field)}
+                activeTab={previewTab}
+                onChangeTab={setPreviewTab}
               />
             </div>
           </div>
