@@ -59,6 +59,51 @@ export function SoftCloud({
 }
 
 /**
+ * Broad painterly watercolor cloud bank filling mid-sky negative space with gentle
+ * fine-art depth (zero harsh contours, soft celadon-ivory translucency).
+ */
+function PainterlyMistBank({
+  idPrefix,
+  flip = false,
+  className = "",
+}: {
+  idPrefix: string;
+  flip?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 640 320"
+      fill="none"
+      className={`${flip ? "-scale-x-100" : ""} ${className}`}
+    >
+      <defs>
+        <linearGradient id={`${idPrefix}-top`} x1="30%" y1="0%" x2="70%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.62" />
+          <stop offset="48%" stopColor="#e5f5f0" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#bce3d9" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-low`} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#d7f0e9" stopOpacity="0.46" />
+          <stop offset="62%" stopColor="#a9dcd0" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#9cd6c9" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Billowing watercolor cloud ridge */}
+      <path
+        d="M20 260 C55 210, 118 190, 174 202 C205 142, 274 102, 356 116 C402 68, 488 64, 548 112 C594 114, 624 148, 634 196 L634 316 L20 316 Z"
+        fill={`url(#${idPrefix}-top)`}
+      />
+      {/* Secondary lower mist billow */}
+      <path
+        d="M0 292 C86 244, 178 232, 266 254 C330 206, 428 194, 512 228 C568 224, 610 246, 640 278 L640 320 L0 320 Z"
+        fill={`url(#${idPrefix}-low)`}
+      />
+    </svg>
+  );
+}
+
+/**
  * Detailed Layered Watercolor Coastal Seabird (Art-Book Quality):
  * Articulated primary wingtip feathers, sunlit golden-ivory leading rim,
  * translucent sea-emerald plumage, forked tail, and warm amber beak.
@@ -176,14 +221,11 @@ function WatercolorSeabird({
 }
 
 /**
- * V24 Zoom-Locked Rigid-Body Hero Sky Atmosphere:
- * - Sun Orb, Concentric Corona Halo, 4 Diagonal Crepuscular Sunbeams, and 3 Veiling
- *   Cloud Layers are ALL locked to ONE single rigid-body SunAnchor origin (0, 0) inside
- *   the Hero's max-w-[1380px] coordinate frame -> mathematically guaranteed 0.00px drift
- *   across ANY browser zoom (25% to 400%) or monitor width!
- * - Outer wrappers hold fixed translation/rotation while inner elements run gentle GPU
- *   breathing/sway animations so CSS transforms never clobber alignment.
- * - Preserves ~65% revealed warm golden sun & 3 detailed watercolor coastal seabirds.
+ * V25 Zoom-Locked Hero Sky Atmosphere + Painterly Mid-Sky Mist Depth:
+ * - Preserves 100% of V24's Rigid-Body Sun Anchor (0.00px zoom drift across 25%-400% zoom).
+ * - Adds 3 layered painterly watercolor sky-mist cloud banks across the open side flanks
+ *   so the Hero sky feels lush, dimensional, and atmospheric (never sparse/empty).
+ * - Preserves all 3 detailed watercolor coastal seabirds soaring cleanly in open sky pockets.
  */
 export function SurfaceAtmosphereTop() {
   const ref = useRef<HTMLDivElement>(null);
@@ -201,6 +243,7 @@ export function SurfaceAtmosphereTop() {
   });
 
   const skyY = useTransform(smooth, [0, 1], [0, 44]);
+  const mistY = useTransform(smooth, [0, 1], [0, 22]);
   const birdsY = useTransform(smooth, [0, 1], [0, 28]);
   const raysOpacity = useTransform(smooth, [0, 0.85], [1, 0.2]);
 
@@ -208,9 +251,35 @@ export function SurfaceAtmosphereTop() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[1040px] overflow-x-clip overflow-y-hidden sm:h-[1260px]"
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[1120px] overflow-x-clip overflow-y-hidden sm:h-[1360px]"
     >
-      {/* Unified max-w-[1380px] Sky Coordinate Frame matching Hero content alignment */}
+      {/* 0. PAINTERLY ATMOSPHERIC MID-SKY CLOUD BANKS (Fills side flanks with quiet depth!) */}
+      <motion.div
+        style={reduce ? undefined : { y: mistY }}
+        className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full w-full max-w-[1440px] will-change-transform"
+      >
+        {/* Mid-right sunlit cloud billow softly framing the space behind the 2 seabirds */}
+        <div className="absolute top-[250px] -right-12 w-[380px] opacity-60 sm:top-[300px] sm:-right-8 sm:w-[620px]">
+          <PainterlyMistBank idPrefix="v25-mist-mr" className="h-auto w-full" />
+        </div>
+
+        {/* Mid-left airy pastel cloud billow filling the left sky behind Segments 3-4 */}
+        <div className="absolute top-[360px] -left-16 w-[340px] opacity-52 sm:top-[420px] sm:-left-10 sm:w-[540px]">
+          <PainterlyMistBank idPrefix="v25-mist-ml" flip className="h-auto w-full" />
+        </div>
+
+        {/* Lower-left coastal sea-mist billow bridging the lower sky toward the curled waves */}
+        <div className="absolute top-[660px] -left-14 w-[380px] opacity-48 sm:top-[790px] sm:-left-6 sm:w-[600px]">
+          <PainterlyMistBank idPrefix="v25-mist-ll" className="h-auto w-full" />
+        </div>
+
+        {/* Lower-right delicate horizon cloud wisp softly cradling Segments 6-7 */}
+        <div className="absolute top-[740px] -right-16 hidden w-[460px] opacity-42 sm:block sm:top-[840px]">
+          <PainterlyMistBank idPrefix="v25-mist-lr" flip className="h-auto w-full" />
+        </div>
+      </motion.div>
+
+      {/* 1. UNIFIED max-w-[1380px] UPPER SKY & RIGID-BODY SUN ANCHOR */}
       <motion.div
         style={reduce ? undefined : { y: skyY }}
         className="relative mx-auto h-full w-full max-w-[1380px] will-change-transform"
@@ -227,15 +296,12 @@ export function SurfaceAtmosphereTop() {
           <SoftCloud idPrefix="cl-mid" className="h-auto w-full" />
         </div>
 
-        {/* ===================================================================== */}
         {/* SINGLE RIGID-BODY CELESTIAL SUN ANCHOR (Origin 0,0 = Exact Sun Center) */}
-        {/* Zero drift between Sun, Corona, Beams, & Clouds at ANY browser zoom!  */}
-        {/* ===================================================================== */}
         <div
           data-sun-anchor="true"
           className="absolute top-[74px] right-[18%] h-0 w-0 sm:top-[96px] sm:right-[18.5%]"
         >
-          {/* 1. CONCENTRIC GOLDEN CORONA HALO (Mathematically dead-centered at 0,0!) */}
+          {/* Concentric Golden Corona Halo (dead-centered at 0,0) */}
           <motion.div
             data-sun-corona="true"
             style={reduce ? undefined : { opacity: raysOpacity }}
@@ -250,12 +316,11 @@ export function SurfaceAtmosphereTop() {
             />
           </motion.div>
 
-          {/* 2. ALL 4 CREPUSCULAR SUNBEAMS ANCHORED AT SUN CENTER (0,0) */}
+          {/* 4 Crepuscular Sunbeams anchored strictly at (0,0) */}
           <motion.div
             style={reduce ? undefined : { opacity: raysOpacity }}
             className="pointer-events-none absolute top-0 left-0 h-0 w-0"
           >
-            {/* Beam 1: Primary warm beam fanning down-left toward Silk Flow */}
             <div
               className="absolute top-0 left-0 h-[760px] w-[220px] -translate-x-1/2 origin-top rotate-[24deg] sm:w-[290px]"
               style={{
@@ -274,7 +339,6 @@ export function SurfaceAtmosphereTop() {
               />
             </div>
 
-            {/* Beam 2: Warm-gold beam angling gently down-right */}
             <div
               className="absolute top-0 left-0 h-[690px] w-[160px] -translate-x-1/2 origin-top rotate-[6deg] sm:w-[220px]"
               style={{
@@ -293,7 +357,6 @@ export function SurfaceAtmosphereTop() {
               />
             </div>
 
-            {/* Beam 3: Wide translucent aqua-cream shaft angling across open sky */}
             <div
               className="absolute top-0 left-0 h-[720px] w-[185px] -translate-x-1/2 origin-top rotate-[36deg] sm:w-[250px]"
               style={{
@@ -313,7 +376,6 @@ export function SurfaceAtmosphereTop() {
               />
             </div>
 
-            {/* Beam 4: Delicate wide shaft fanning toward the upper silk curves */}
             <div
               className="absolute top-0 left-0 hidden h-[650px] w-[180px] -translate-x-1/2 origin-top rotate-[48deg] sm:block"
               style={{
@@ -334,14 +396,14 @@ export function SurfaceAtmosphereTop() {
             </div>
           </motion.div>
 
-          {/* 3. BACK HAZE CLOUD (Fixed px offset relative to Sun Center) */}
+          {/* Back Haze Cloud locked at fixed px offset */}
           <div className="absolute top-[-34px] left-[-108px] w-[260px] opacity-68 sm:top-[-44px] sm:left-[-130px] sm:w-[355px]">
             <div className="animate-cloud-b h-full w-full" style={{ animationDuration: "38s" }}>
               <SoftCloud idPrefix="cl-sun-back" backlit className="h-auto w-full" />
             </div>
           </div>
 
-          {/* 4. LUMINOUS GOLDEN SUN ORB (Dead-centered at 0,0, ~65% cleanly revealed!) */}
+          {/* Luminous Golden Sun Orb dead-centered at (0,0) (~65% revealed!) */}
           <div
             data-sun-orb="true"
             className="absolute top-0 left-0 h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 sm:h-[144px] sm:w-[144px]"
@@ -355,14 +417,14 @@ export function SurfaceAtmosphereTop() {
             />
           </div>
 
-          {/* 5. MAIN VEILING CLOUD (Fixed px offset cradling only bottom-right ~35% of Sun!) */}
+          {/* Main Veiling Cloud locked at fixed px offset cradling bottom-right ~35% */}
           <div className="absolute top-[6px] left-[-72px] w-[285px] sm:top-[10px] sm:left-[-96px] sm:w-[390px]">
             <div className="animate-cloud-a h-full w-full">
               <SoftCloud idPrefix="cl-sun-veil" backlit className="h-auto w-full" />
             </div>
           </div>
 
-          {/* 6. FINE TRANSLUCENT CIRRUS WISP (Fixed px offset kissing bottom-left rim) */}
+          {/* Fine Translucent Cirrus Wisp locked at fixed px offset */}
           <div className="absolute top-[-2px] left-[-146px] w-[190px] opacity-42 sm:top-[4px] sm:left-[-194px] sm:w-[260px]">
             <div
               className="animate-cloud-b h-full w-full"
@@ -374,27 +436,25 @@ export function SurfaceAtmosphereTop() {
         </div>
       </motion.div>
 
-      {/* 3. DETAILED LAYERED WATERCOLOR COASTAL SEABIRDS (Inside matching max-w-[1380px] frame) */}
+      {/* 2. DETAILED LAYERED WATERCOLOR COASTAL SEABIRDS */}
       <motion.div
         style={reduce ? undefined : { y: birdsY }}
         className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full w-full max-w-[1380px] will-change-transform"
       >
-        {/* Main sunlit coastal seabird pair soaring in open right-mid sky */}
         <div
-          className="animate-seabird-soar absolute top-[290px] right-[5%] w-18 opacity-86 sm:top-[335px] sm:right-[10%] sm:w-28 lg:right-[12%] lg:w-32"
+          className="animate-seabird-soar absolute top-[285px] right-[5%] w-18 opacity-86 sm:top-[335px] sm:right-[10%] sm:w-28 lg:right-[12%] lg:w-32"
           style={{ animationDuration: "13s" }}
         >
           <WatercolorSeabird idSuffix="wb-r1" flip flapDur="3.4s" />
         </div>
 
         <div
-          className="animate-seabird-soar absolute top-[350px] right-[16%] w-12 opacity-64 sm:top-[415px] sm:right-[20%] sm:w-18 lg:right-[22%] lg:w-21"
+          className="animate-seabird-soar absolute top-[345px] right-[16%] w-12 opacity-64 sm:top-[415px] sm:right-[20%] sm:w-18 lg:right-[22%] lg:w-21"
           style={{ animationDuration: "15.5s", animationDelay: "1.8s" }}
         >
           <WatercolorSeabird idSuffix="wb-r2" flip flapDur="3.0s" flapDelay="0.65s" />
         </div>
 
-        {/* Distant quiet watercolor seabird gliding across open lower-left sea sky */}
         <div
           className="animate-seabird-soar absolute top-[690px] left-[4%] hidden w-14 opacity-54 sm:block sm:top-[840px] sm:left-[8%] sm:w-18 lg:top-[920px] lg:left-[10%] lg:w-20"
           style={{ animationDuration: "16.5s", animationDelay: "3.2s" }}
