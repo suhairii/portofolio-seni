@@ -204,10 +204,10 @@ export function SilkFilmstripHero({
             ))}
 
             {/* 2. DIRECTIONAL PERPENDICULAR SILK-FADE MASKS */}
-            <linearGradient id="v25-g1-v" gradientUnits="userSpaceOnUse" x1="286" y1="20" x2="286" y2="206">
+            <linearGradient id="v25-g1-v" gradientUnits="userSpaceOnUse" x1="286" y1="20" x2="286" y2="212">
               <stop offset="0%" stopColor="white" stopOpacity="1" />
-              <stop offset="44%" stopColor="white" stopOpacity="0.98" />
-              <stop offset="72%" stopColor="white" stopOpacity="0.48" />
+              <stop offset="54%" stopColor="white" stopOpacity="0.98" />
+              <stop offset="80%" stopColor="white" stopOpacity="0.46" />
               <stop offset="100%" stopColor="white" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="v25-g1-h" gradientUnits="userSpaceOnUse" x1="80" y1="100" x2="215" y2="100">
@@ -388,7 +388,7 @@ export function SilkFilmstripHero({
                   y="4"
                   width="414"
                   height="216"
-                  preserveAspectRatio="xMidYMin slice"
+                  preserveAspectRatio="xMidYMid slice"
                   opacity={hovered?.art.id === seg1.id ? 1 : 0.94}
                   className="transition-opacity duration-300"
                 />
