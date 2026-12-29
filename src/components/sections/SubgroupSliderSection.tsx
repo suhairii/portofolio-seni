@@ -518,13 +518,19 @@ export function SubgroupSliderSection({
   );
   const revealStyle = section.revealAnimation ?? "curtain";
 
-  const headingColor = isDeep ? "text-[#eef7fc]" : "text-[var(--sea-ink)]";
-  const mutedColor = isDeep ? "text-[#bddced]" : "text-[var(--sea-muted)]";
+  // Underwater sections sit below OceanSurfaceHorizon over vibrant Tropical-to-Abyssal Ocean Blue;
+  // use luminous sunlit sea-foam ink so headings & subtitles maintain crisp WCAG AA contrast at every depth.
+  const headingColor = isDeep
+    ? "text-[#eef7fc]"
+    : "text-[#f5fbff] drop-shadow-[0_1px_12px_rgba(6,36,58,0.22)]";
+  const mutedColor = isDeep
+    ? "text-[#c4e2f2]"
+    : "text-[#daf0fa] drop-shadow-[0_1px_8px_rgba(6,36,58,0.18)]";
   const borderColor = isDeep
     ? "border-[#eef7fc]/18"
-    : "border-[var(--sea-line)]";
-  const activeUnderline = isDeep ? "#f2aa5c" : "#0e6e85";
-  const hoverUnderline = isDeep ? "#96e0ec" : "#0e6e85";
+    : "border-[#eef7fc]/24";
+  const activeUnderline = isDeep ? "#f2aa5c" : "#f2aa5c";
+  const hoverUnderline = isDeep ? "#96e0ec" : "#c6f2f6";
 
   const otherBooks = chapters
     .map((ch, idx) => ({ chapter: ch, idx }))
