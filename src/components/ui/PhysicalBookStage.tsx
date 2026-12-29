@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -9,11 +9,11 @@ import {
   useMotionValue,
   useTransform,
   animate,
+  type MotionValue,
 } from "motion/react";
 import {
   CaretLeft,
   CaretRight,
-  ArrowRight,
   MagnifyingGlassPlus,
 } from "@phosphor-icons/react";
 import {
@@ -22,6 +22,10 @@ import {
   type SlideAnimation,
 } from "@/data/artworks";
 import { getSlideMotionConfig } from "@/lib/animations";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 
 interface PhysicalBookStageProps {
   chapterId: string;
@@ -33,6 +37,7 @@ interface PhysicalBookStageProps {
   isDesktop: boolean;
   slideAnimation: SlideAnimation;
   swapDirection: 1 | -1;
+  compact?: boolean;
   onTurnPage: (targetPage: number, dir: 1 | -1) => void;
   onInspect: (art: Artwork) => void;
 }
@@ -60,139 +65,326 @@ interface PointerDragState {
   toPage: number;
 }
 
-const PAPER_EASE: [number, number, number, number] = [0.28, 0.08, 0.22, 1];
+/**
+ * Supple, feather-light paper turn easing: soft lift initiation,
+ * buoyant air-cushioned sweep, and whisper-soft settle onto the stack.
+ */
+export const SUPPLE_PAPER_EASE: [number, number, number, number] = [
+  0.22, 0.06, 0.14, 1,
+];
+
+/**
+ * Pure blank archival cotton facing page (used on Desktop when an artwork
+ * is unpaired or is the final odd page of a chapter). Zero text or clutter.
+ */
+export function BlankCottonPage({ side = "right" }: { side?: "left" | "right" }) {
+  return (
+    <div className="book-paper-surface relative h-full w-full overflow-hidden">
+      {side === "right" ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-11"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(12,38,34,0.20) 0%, rgba(255,255,255,0.24) 18%, rgba(12,38,34,0.04) 44%, transparent 100%)",
+          }}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12"
+          style={{
+            background:
+              "linear-gradient(270deg, rgba(12,38,34,0.22) 0%, rgba(12,38,34,0.07) 36%, transparent 100%)",
+          }}
+        />
+      )}
+      <div
+        aria-hidden="true"
+        className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.075] mix-blend-multiply"
+      />
+    </div>
+  );
+}
+
+/**
+ * 3-Segment Chained Flexible 3D Cotton Paper Leaf:
+ * Instead of turning like a rigid flat board, the paper bends smoothly across
+ * 3 nested GPU-hinged vertical strips (total supple arc up to 36-44 deg in
+ * mid-air) with real-time air-drag curvature, gentle corner flutter, and
+ * phased gallery lighting across the curve.
+ */
+export function FlexiblePaperLeaf({
+  flipAngle,
+  flipDir,
+  maxAngle,
+  anchorLeft,
+  totalWidthClass,
+  flexIntensity = 1,
+  frontFace,
+  backFace,
+}: {
+  flipAngle: MotionValue<number>;
+  flipDir: MotionValue<number>;
+  maxAngle: number;
+  anchorLeft: string;
+  totalWidthClass: string;
+  flexIntensity?: number;
+  frontFace: ReactNode;
+  backFace: ReactNode;
+}) {
+  // Smooth bell curve peaking mid-air (0 at flat rest & touchdown)
+  const seg2Curl = useTransform([flipAngle, flipDir], (vals) => {
+    const angle = Number(vals[0]);
+    const dir = Number(vals[1]);
+    const p = Math.max(0, Math.min(1, Math.abs(angle / maxAngle)));
+    const bell = Math.pow(Math.sin(p * Math.PI), 0.85);
+    return dir * 19 * flexIntensity * bell;
+  });
+
+  const seg3Curl = useTransform([flipAngle, flipDir], (vals) => {
+    const angle = Number(vals[0]);
+    const dir = Number(vals[1]);
+    const p = Math.max(0, Math.min(1, Math.abs(angle / maxAngle)));
+    const bell = Math.pow(Math.sin(p * Math.PI), 0.82);
+    return dir * 17 * flexIntensity * bell;
+  });
+
+  const organicRotateX = useTransform([flipAngle, flipDir], (vals) => {
+    const angle = Number(vals[0]);
+    const dir = Number(vals[1]);
+    const p = Math.max(0, Math.min(1, Math.abs(angle / maxAngle)));
+    return dir * 1.9 * flexIntensity * Math.sin(p * Math.PI);
+  });
+
+  const organicSkewY = useTransform([flipAngle, flipDir], (vals) => {
+    const angle = Number(vals[0]);
+    const dir = Number(vals[1]);
+    const p = Math.max(0, Math.min(1, Math.abs(angle / maxAngle)));
+    return -dir * 1.4 * flexIntensity * Math.sin(p * Math.PI);
+  });
+
+  const frontCrestOpacity = useTransform(
+    flipAngle,
+    [-92, -55, -18, 0],
+    [0.42, 0.25, 0.08, 0]
+  );
+  const backCrestOpacity = useTransform(
+    flipAngle,
+    [maxAngle, maxAngle + 18, maxAngle + 55, -90],
+    [0, 0.08, 0.25, 0.42]
+  );
+
+  return (
+    <motion.div
+      style={{
+        left: anchorLeft,
+        rotateY: flipAngle,
+        rotateX: organicRotateX,
+        skewY: organicSkewY,
+        transformOrigin: "0% 50%",
+        transformStyle: "preserve-3d",
+      }}
+      className={`pointer-events-none absolute inset-y-0 z-30 will-change-transform ${totalWidthClass}`}
+    >
+      {/* SEGMENT 1 (Inner third attached to spine: 0%..33.3%) */}
+      <div
+        style={{
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          transform: "translateZ(0.6px)",
+        }}
+        className="absolute inset-0 overflow-hidden shadow-[0_8px_28px_rgba(8,32,28,0.18)]"
+      >
+        <div className="absolute inset-y-0 left-0 w-[300%]">{frontFace}</div>
+        <motion.div
+          aria-hidden="true"
+          style={{
+            opacity: frontCrestOpacity,
+            background:
+              "linear-gradient(90deg, rgba(10,32,28,0.34) 0%, rgba(10,32,28,0.08) 70%, rgba(255,253,246,0.16) 100%)",
+          }}
+          className="pointer-events-none absolute inset-0 z-30"
+        />
+      </div>
+
+      <div
+        style={{
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          transform: "rotateY(180deg) translateZ(0.6px)",
+        }}
+        className="absolute inset-0 overflow-hidden shadow-[0_8px_28px_rgba(8,32,28,0.18)]"
+      >
+        <div className="absolute inset-y-0 -left-[200%] w-[300%]">{backFace}</div>
+        <motion.div
+          aria-hidden="true"
+          style={{
+            opacity: backCrestOpacity,
+            background:
+              "linear-gradient(270deg, rgba(10,32,28,0.34) 0%, rgba(10,32,28,0.08) 70%, rgba(255,253,246,0.16) 100%)",
+          }}
+          className="pointer-events-none absolute inset-0 z-30"
+        />
+      </div>
+
+      {/* SEGMENT 2 (Middle flexible third: 33.3%..66.6%, hinged at Seg 1 right edge) */}
+      <motion.div
+        style={{
+          left: "calc(100% - 0.6px)",
+          rotateY: seg2Curl,
+          transformOrigin: "0% 50%",
+          transformStyle: "preserve-3d",
+        }}
+        className="absolute inset-y-0 w-full will-change-transform"
+      >
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "translateZ(0.6px)",
+          }}
+          className="absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute inset-y-0 -left-[100%] w-[300%]">
+            {frontFace}
+          </div>
+          <motion.div
+            aria-hidden="true"
+            style={{
+              opacity: frontCrestOpacity,
+              background:
+                "linear-gradient(90deg, rgba(255,253,246,0.28) 0%, rgba(255,253,246,0.18) 45%, rgba(10,32,28,0.14) 100%)",
+            }}
+            className="pointer-events-none absolute inset-0 z-30"
+          />
+        </div>
+
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(180deg) translateZ(0.6px)",
+          }}
+          className="absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute inset-y-0 -left-[100%] w-[300%]">
+            {backFace}
+          </div>
+          <motion.div
+            aria-hidden="true"
+            style={{
+              opacity: backCrestOpacity,
+              background:
+                "linear-gradient(270deg, rgba(255,253,246,0.26) 0%, rgba(255,253,246,0.16) 45%, rgba(10,32,28,0.14) 100%)",
+            }}
+            className="pointer-events-none absolute inset-0 z-30"
+          />
+        </div>
+
+        {/* SEGMENT 3 (Outer trailing third: 66.6%..100%, whispers flat last!) */}
+        <motion.div
+          style={{
+            left: "calc(100% - 0.6px)",
+            rotateY: seg3Curl,
+            transformOrigin: "0% 50%",
+            transformStyle: "preserve-3d",
+          }}
+          className="absolute inset-y-0 w-full will-change-transform"
+        >
+          <div
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "translateZ(0.6px)",
+            }}
+            className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-[8px_6px_26px_rgba(8,32,28,0.22)]"
+          >
+            <div className="absolute inset-y-0 -left-[200%] w-[300%]">
+              {frontFace}
+            </div>
+            <motion.div
+              aria-hidden="true"
+              style={{
+                opacity: frontCrestOpacity,
+                background:
+                  "linear-gradient(90deg, rgba(10,32,28,0.14) 0%, rgba(10,32,28,0.24) 78%, rgba(255,253,246,0.22) 100%)",
+              }}
+              className="pointer-events-none absolute inset-0 z-30"
+            />
+          </div>
+
+          <div
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(180deg) translateZ(0.6px)",
+            }}
+            className="absolute inset-0 overflow-hidden border-l border-[#dfd8c9] shadow-[-8px_6px_26px_rgba(8,32,28,0.22)]"
+          >
+            <div className="absolute inset-y-0 left-0 w-[300%]">
+              {backFace}
+            </div>
+            <motion.div
+              aria-hidden="true"
+              style={{
+                opacity: backCrestOpacity,
+                background:
+                  "linear-gradient(270deg, rgba(10,32,28,0.14) 0%, rgba(10,32,28,0.24) 78%, rgba(255,253,246,0.22) 100%)",
+              }}
+              className="pointer-events-none absolute inset-0 z-30"
+            />
+          </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 /**
  * Single physical cotton-paper book page where the artwork is printed/painted
  * directly onto archival cotton rag paper (zero digital card border,
- * mix-blend-multiply ink bond, continuous cotton fiber grain, and spine curl shadow).
+ * mix-blend-multiply ink bond, continuous cotton fiber grain, spine curl shadow,
+ * PAGE numbering, and live rotation support).
  */
 function PrintedPaperPage({
   art,
   pageNumber,
   side,
-  chapterTitle,
-  totalInChapter,
-  isNotesOnly = false,
+  compact = false,
   interactive = true,
   onInspect,
 }: {
   art?: Artwork;
   pageNumber: number;
   side: "left" | "right" | "single";
-  chapterTitle: string;
-  totalInChapter: number;
-  isNotesOnly?: boolean;
+  compact?: boolean;
   interactive?: boolean;
   onInspect: (art: Artwork) => void;
 }) {
   if (!art) {
-    return (
-      <div className="book-paper-surface relative flex h-full w-full flex-col items-center justify-center p-8 text-center">
-        <div
-          aria-hidden="true"
-          className="book-paper-grain pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-multiply"
-        />
-        <span className="font-display text-lg italic text-[#5c7872]">
-          End of {chapterTitle}
-        </span>
-      </div>
-    );
+    return <BlankCottonPage side={side === "left" ? "left" : "right"} />;
   }
 
-  // Right-side monograph curatorial page when an odd artwork is the final plate on desktop
-  if (isNotesOnly) {
-    return (
-      <div className="book-paper-surface relative flex h-full w-full flex-col justify-between overflow-hidden px-6 py-6 sm:px-8 sm:py-7 lg:px-11 lg:py-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(16,44,39,0.18) 0%, rgba(16,44,39,0.05) 45%, transparent 100%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.07] mix-blend-multiply"
-        />
-
-        <div className="relative z-10 pl-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#4e6f68]">
-            {chapterTitle} · {totalInChapter}{" "}
-            {totalInChapter === 1 ? "Plate" : "Plates"}
-          </span>
-
-          <h4 className="mt-5 font-display text-3xl font-medium leading-[1.1] text-[#15312c] sm:text-4xl">
-            {art.title}
-          </h4>
-
-          <p className="mt-2 text-xs font-medium text-[#3c635b]">
-            {art.series} / {art.year}
-          </p>
-
-          {art.description && (
-            <p className="mt-4 line-clamp-5 max-w-[38ch] text-sm leading-relaxed text-[#2b524b]">
-              {art.description}
-            </p>
-          )}
-        </div>
-
-        <div className="relative z-10 mt-6 space-y-4 border-t border-[#15312c]/12 pl-2 pt-4">
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <span className="block text-[10px] uppercase tracking-wider text-[#5a7c74]">
-                Medium
-              </span>
-              <span className="mt-0.5 block truncate font-medium text-[#15312c]">
-                {art.medium}
-              </span>
-            </div>
-            <div>
-              <span className="block text-[10px] uppercase tracking-wider text-[#5a7c74]">
-                Dimensions
-              </span>
-              <span className="mt-0.5 block truncate font-medium text-[#15312c]">
-                {art.dimensions}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-2">
-              {art.palette.map((hex, i) => (
-                <span
-                  key={`${hex}-${i}`}
-                  className="h-4 w-4 rounded-full border border-[#15312c]/15"
-                  style={{ backgroundColor: hex }}
-                  title={hex}
-                />
-              ))}
-            </div>
-            {interactive && (
-              <button
-                type="button"
-                data-book-control="true"
-                onClick={() => onInspect(art)}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#136d5f] transition-opacity hover:opacity-75"
-              >
-                <span>Inspect Plate</span>
-                <ArrowRight size={13} weight="light" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const rotationDeg = normalizeRotationDeg(art.rotation);
+  const rotationStyle = getArtworkRotationStyle(rotationDeg);
+  const isRotated = rotationDeg !== 0;
 
   return (
     <div
-      className={`book-paper-surface relative flex h-full w-full flex-col justify-between px-5 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8 ${
+      className={`book-paper-surface relative flex h-full w-full flex-col justify-between ${
+        compact
+          ? "px-4 py-4 sm:px-5 sm:py-5"
+          : "px-5 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8"
+      } ${
         side === "left"
-          ? "md:pr-9 lg:pr-11"
+          ? compact
+            ? "md:pr-6"
+            : "md:pr-9 lg:pr-11"
           : side === "right"
-          ? "md:pl-9 lg:pl-11"
+          ? compact
+            ? "md:pl-6"
+            : "md:pl-9 lg:pl-11"
           : "pl-6 pr-5"
       }`}
     >
@@ -218,30 +410,39 @@ function PrintedPaperPage({
         />
       )}
 
-      {/* Subtle Monograph Page Header */}
+      {/* Subtle Monograph Page Header (PAGE 01, PAGE 02, ...) */}
       <div className="relative z-10 flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
         <span>
           {side === "right"
             ? art.year
-            : `PLATE ${String(pageNumber).padStart(2, "0")}`}
+            : `PAGE ${String(pageNumber).padStart(2, "0")}`}
         </span>
         <span>
           {side === "right"
-            ? `PLATE ${String(pageNumber).padStart(2, "0")}`
+            ? `PAGE ${String(pageNumber).padStart(2, "0")}`
             : art.year}
         </span>
       </div>
 
       {/* Artwork Directly Bonded Onto Archival Cotton Paper (zero card box, mix-blend-multiply) */}
-      <div className="relative my-4 flex flex-1 items-center justify-center sm:my-5">
+      <div
+        className={`relative flex flex-1 items-center justify-center ${
+          compact ? "my-3" : "my-4 sm:my-5"
+        }`}
+      >
         <button
           type="button"
           disabled={!interactive}
           onClick={() => interactive && onInspect(art)}
           aria-label={`Inspect ${art.title} in full Lightbox`}
-          className="group relative block aspect-[10/11] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
+          className="group relative flex aspect-[10/11] w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
         >
-          <div className="relative h-full w-full">
+          <div
+            className={`relative ${
+              isRotated ? "aspect-square max-h-full w-full" : "h-full w-full"
+            }`}
+            style={isRotated ? rotationStyle : undefined}
+          >
             <Image
               src={art.image}
               alt={art.title}
@@ -271,12 +472,18 @@ function PrintedPaperPage({
               type="button"
               data-book-control="true"
               onClick={() => onInspect(art)}
-              className="block max-w-full cursor-pointer truncate text-left font-display text-lg font-medium leading-snug text-[#15312c] transition-colors hover:text-[#136d5f] sm:text-xl"
+              className={`block max-w-full cursor-pointer truncate text-left font-display font-medium leading-snug text-[#15312c] transition-colors hover:text-[#136d5f] ${
+                compact ? "text-base sm:text-lg" : "text-lg sm:text-xl"
+              }`}
             >
               {art.title}
             </button>
           ) : (
-            <p className="truncate font-display text-lg font-medium leading-snug text-[#15312c] sm:text-xl">
+            <p
+              className={`truncate font-display font-medium leading-snug text-[#15312c] ${
+                compact ? "text-base sm:text-lg" : "text-lg sm:text-xl"
+              }`}
+            >
               {art.title}
             </p>
           )}
@@ -330,15 +537,12 @@ function CottonPaperReverse() {
 }
 
 /**
- * Physical 3D Exhibition Book Engine (V15):
- * - For "book-turn" & "book-fold": true double-sided 3D hinged paper leaf
- *   driven by GPU MotionValues (supports BOTH real-time finger/mouse drag-to-turn
- *   AND crisp 1-click/arrow flips) over 100% solid under-pages with physically
- *   accurate cast shadows and dynamic paper-bend sheen (ZERO fade-in/out!).
- * - For "book-sheet": physical cotton sheet glides cleanly off/onto the stack
- *   (with live pointer drag support) over the full solid next spread underneath.
- * - For other 9 creative slide models: renders directly on bonded cotton pages
- *   using the chosen GPU transition plus horizontal swipe support.
+ * Physical 3D Exhibition Book Engine (V16):
+ * - For "book-turn" & "book-fold": supple 3-segment chained 3D flexible cotton
+ *   paper leaf driven by GPU MotionValues (real-time finger/mouse drag-to-turn
+ *   AND smooth 1-click flips) over 100% solid under-pages (ZERO fade-in/out!).
+ * - Unpaired final odd artworks on Desktop face a pure blank archival cotton page.
+ * - Uses "PAGE 01", "PAGE 02" monograph numbering & respects per-artwork rotation.
  */
 export function PhysicalBookStage({
   chapterId,
@@ -350,6 +554,7 @@ export function PhysicalBookStage({
   isDesktop,
   slideAnimation,
   swapDirection,
+  compact = false,
   onTurnPage,
   onInspect,
 }: PhysicalBookStageProps) {
@@ -374,44 +579,28 @@ export function PhysicalBookStage({
     !reduce &&
     (slideAnimation === "book-turn" || slideAnimation === "book-fold");
   const usesTruePaperFlip = !reduce && (usesHingedPaper || isSheetSlide);
+  const flexIntensity = slideAnimation === "book-fold" ? 1.25 : 1.0;
 
   // Unified GPU MotionValues (0% React re-renders during drag or 60fps flip!)
   const flipAngle = useMotionValue(0);
-  const sheetProgress = useMotionValue(0); // 0 = flat on stack, 1 = slid completely off left
-
-  const leafSkewY = useTransform(
-    flipAngle,
-    [maxAngle, maxAngle / 2, 0],
-    [0, slideAnimation === "book-fold" ? -2.4 : -1.0, 0]
-  );
+  const flipDirVal = useMotionValue(1);
+  const sheetProgress = useMotionValue(0);
 
   // Physically accurate cast shadows: right shadow recedes 0 -> -90, left shadow deepens -90 -> -180
   const leftUnderlayShadowOpacity = useTransform(
     flipAngle,
     [-180, -135, -90, 0],
-    [0.54, 0.36, 0, 0]
+    [0.52, 0.34, 0, 0]
   );
   const rightUnderlayShadowOpacity = useTransform(
     flipAngle,
     [-180, -90, -45, 0],
-    [0, 0, 0.36, 0.54]
+    [0, 0, 0.34, 0.52]
   );
   const mobileUnderlayShadowOpacity = useTransform(
     flipAngle,
     [-168, -95, -35, 0],
     [0, 0.12, 0.36, 0.52]
-  );
-
-  // Dynamic convex paper curvature lighting across front & back of turning leaf
-  const frontBendOpacity = useTransform(
-    flipAngle,
-    [-90, -52, -16, 0],
-    [0.44, 0.26, 0.08, 0]
-  );
-  const backBendOpacity = useTransform(
-    flipAngle,
-    [-180, -164, -128, -90],
-    [0, 0.08, 0.26, 0.44]
   );
 
   // Physical cotton sheet lift transforms for "book-sheet"
@@ -439,8 +628,7 @@ export function PhysicalBookStage({
     onInspect(art);
   };
 
-  // Trigger programmatic 3D paper turn when parent changes currentPage
-  // (arrow buttons, corner peel, keyboard, filmstrip click, autoplay)
+  // Trigger programmatic supple 3D paper turn when parent updates currentPage
   useEffect(() => {
     if (
       prevChapterRef.current !== chapterId ||
@@ -467,7 +655,6 @@ export function PhysicalBookStage({
       return;
     }
 
-    // Stop any previous mid-flight animation cleanly so rapid clicks never stall
     animControlRef.current?.stop();
     const existing = flipFlightRef.current;
     const fromPage =
@@ -486,21 +673,21 @@ export function PhysicalBookStage({
     flightCounterRef.current += 1;
     const id = flightCounterRef.current;
     activeFlightIdRef.current = id;
+    flipDirVal.set(dir);
 
-    const nextFlight: FlipFlight = {
+    setFlipFlight({
       id,
       fromPage,
       toPage: currentPage,
       direction: dir,
       isDragging: false,
-    };
-    setFlipFlight(nextFlight);
+    });
 
     if (isSheetSlide) {
       sheetProgress.set(dir === 1 ? 0 : 1);
       animControlRef.current = animate(sheetProgress, dir === 1 ? 1 : 0, {
-        duration: 0.58,
-        ease: PAPER_EASE,
+        duration: 0.72,
+        ease: SUPPLE_PAPER_EASE,
         onComplete: () => {
           if (activeFlightIdRef.current !== id) return;
           liveCommittedRef.current = currentPage;
@@ -511,11 +698,11 @@ export function PhysicalBookStage({
     } else {
       const startAngle = dir === 1 ? 0 : maxAngle;
       const targetAngle = dir === 1 ? maxAngle : 0;
-      const duration = slideAnimation === "book-fold" ? 0.66 : 0.74;
+      const duration = slideAnimation === "book-fold" ? 0.86 : 0.96;
       flipAngle.set(startAngle);
       animControlRef.current = animate(flipAngle, targetAngle, {
         duration,
-        ease: PAPER_EASE,
+        ease: SUPPLE_PAPER_EASE,
         onComplete: () => {
           if (activeFlightIdRef.current !== id) return;
           liveCommittedRef.current = currentPage;
@@ -534,10 +721,11 @@ export function PhysicalBookStage({
     maxAngle,
     slideAnimation,
     flipAngle,
+    flipDirVal,
     sheetProgress,
   ]);
 
-  // Interactive Real-Time Pointer Drag (Mobile Finger Swipe + Desktop Mouse Drag!)
+  // Interactive Real-Time Pointer Drag (Mobile Finger Swipe + Desktop Mouse Drag)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (totalPages <= 1) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -579,11 +767,12 @@ export function PhysicalBookStage({
         state.dragging = true;
         const dir: 1 | -1 = dx < 0 ? 1 : -1;
         state.direction = dir;
+        flipDirVal.set(dir);
 
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
-          // Ignore if capture is unavailable on synthetic pointers
+          // Ignore synthetic pointer capture unavailability
         }
 
         if (usesTruePaperFlip) {
@@ -617,18 +806,15 @@ export function PhysicalBookStage({
     if (!usesTruePaperFlip) return;
 
     const stageW = stageRef.current?.clientWidth || 360;
-    const dragSpan = isDesktop ? stageW * 0.56 : stageW * 0.72;
-    const rawRatio =
-      state.direction === 1 ? -dx / dragSpan : dx / dragSpan;
+    const dragSpan = isDesktop ? stageW * 0.58 : stageW * 0.72;
+    const rawRatio = state.direction === 1 ? -dx / dragSpan : dx / dragSpan;
     const clamped = Math.max(0, Math.min(1, rawRatio));
 
     if (isSheetSlide) {
       sheetProgress.set(state.direction === 1 ? clamped : 1 - clamped);
     } else {
       flipAngle.set(
-        state.direction === 1
-          ? clamped * maxAngle
-          : maxAngle * (1 - clamped)
+        state.direction === 1 ? clamped * maxAngle : maxAngle * (1 - clamped)
       );
     }
   };
@@ -651,7 +837,6 @@ export function PhysicalBookStage({
 
     const dx = e.clientX - state.startX;
 
-    // Fallback swipe for the 9 non-paper models
     if (!usesTruePaperFlip) {
       if (Math.abs(dx) > 40) {
         if (dx < 0) {
@@ -670,7 +855,7 @@ export function PhysicalBookStage({
     if (isSheetSlide) {
       const progress =
         dir === 1 ? sheetProgress.get() : 1 - sheetProgress.get();
-      const flicked = dir === 1 ? state.vx < -0.32 : state.vx > 0.32;
+      const flicked = dir === 1 ? state.vx < -0.3 : state.vx > 0.3;
       const shouldCommit = progress > 0.22 || flicked;
       const dest = shouldCommit
         ? dir === 1
@@ -680,11 +865,11 @@ export function PhysicalBookStage({
         ? 0
         : 1;
       const remaining = Math.abs(dest - sheetProgress.get());
-      const duration = Math.max(0.22, Math.min(0.52, remaining * 0.56));
+      const duration = Math.max(0.28, Math.min(0.66, remaining * 0.72));
 
       animControlRef.current = animate(sheetProgress, dest, {
         duration,
-        ease: PAPER_EASE,
+        ease: SUPPLE_PAPER_EASE,
         onComplete: () => {
           if (activeFlightIdRef.current !== id) return;
           if (shouldCommit) {
@@ -703,7 +888,7 @@ export function PhysicalBookStage({
     const currentDeg = flipAngle.get();
     const progress =
       dir === 1 ? currentDeg / maxAngle : 1 - currentDeg / maxAngle;
-    const flicked = dir === 1 ? state.vx < -0.32 : state.vx > 0.32;
+    const flicked = dir === 1 ? state.vx < -0.3 : state.vx > 0.3;
     const shouldCommit = progress > 0.22 || flicked;
 
     const destDeg = shouldCommit
@@ -714,11 +899,16 @@ export function PhysicalBookStage({
       ? 0
       : maxAngle;
     const remainingRatio = Math.abs(destDeg - currentDeg) / Math.abs(maxAngle);
-    const duration = Math.max(0.24, Math.min(0.62, remainingRatio * 0.68));
+    const duration = Math.max(0.32, Math.min(0.84, remainingRatio * 0.9));
+
+    if (!shouldCommit) {
+      // Reverse curl sign softly as paper floats back down
+      flipDirVal.set(-dir);
+    }
 
     animControlRef.current = animate(flipAngle, destDeg, {
       duration,
-      ease: PAPER_EASE,
+      ease: SUPPLE_PAPER_EASE,
       onComplete: () => {
         if (activeFlightIdRef.current !== id) return;
         if (shouldCommit) {
@@ -750,8 +940,7 @@ export function PhysicalBookStage({
           art={first}
           pageNumber={start + 1}
           side="left"
-          chapterTitle={chapterTitle}
-          totalInChapter={items.length}
+          compact={compact}
           interactive={interactive}
           onInspect={safeInspect}
         />
@@ -760,22 +949,12 @@ export function PhysicalBookStage({
             art={second}
             pageNumber={start + 2}
             side="right"
-            chapterTitle={chapterTitle}
-            totalInChapter={items.length}
+            compact={compact}
             interactive={interactive}
             onInspect={safeInspect}
           />
         ) : (
-          <PrintedPaperPage
-            art={first}
-            pageNumber={start + 1}
-            side="right"
-            chapterTitle={chapterTitle}
-            totalInChapter={items.length}
-            isNotesOnly
-            interactive={interactive}
-            onInspect={safeInspect}
-          />
+          <BlankCottonPage side="right" />
         )}
       </div>
     );
@@ -788,8 +967,7 @@ export function PhysicalBookStage({
         art={first}
         pageNumber={start + 1}
         side="single"
-        chapterTitle={chapterTitle}
-        totalInChapter={items.length}
+        compact={compact}
         interactive={interactive}
         onInspect={safeInspect}
       />
@@ -807,7 +985,7 @@ export function PhysicalBookStage({
   const isForward = flipFlight?.direction === 1;
 
   return (
-    <div className="mx-auto max-w-5xl select-none">
+    <div className={`mx-auto select-none ${compact ? "max-w-3xl" : "max-w-5xl"}`}>
       {/* Outer Hardcover Sea-Emerald Linen Board */}
       <div className="relative rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
         {/* Warm gold silk bookmark ribbon detail at top-right */}
@@ -892,10 +1070,10 @@ export function PhysicalBookStage({
               </button>
             )}
 
-            {/* === MODE A: TRUE 3D PHYSICAL PAPER TURN / SHEET SLIDE (ZERO FADE-IN/OUT!) === */}
+            {/* === MODE A: TRUE SUPPLE 3D FLEXIBLE PAPER TURN / SHEET SLIDE (ZERO FADE!) === */}
             {usesTruePaperFlip ? (
               <div className="relative w-full">
-                {/* 1. STATIC SOLID BASE UNDERLAY (Always 100% opaque, NEVER fades out!) */}
+                {/* 1. STATIC SOLID BASE UNDERLAY (Always 100% opaque) */}
                 <div className="relative w-full overflow-hidden rounded-[2px]">
                   {!flipFlight ? (
                     isDesktop ? (
@@ -904,7 +1082,6 @@ export function PhysicalBookStage({
                       renderMobilePage(committedPage, true)
                     )
                   ) : isSheetSlide ? (
-                    /* ARCHIVAL SHEET LIFT UNDERLAY: Full solid next/prev spread waiting beneath */
                     <div className="relative w-full">
                       {isDesktop
                         ? renderDesktopSpread(
@@ -922,7 +1099,6 @@ export function PhysicalBookStage({
                       />
                     </div>
                   ) : isDesktop && activeFrom && activeTo ? (
-                    /* DESKTOP HINGED LEAF UNDERLAY */
                     <div className="grid w-full grid-cols-2">
                       {/* Left Underlay */}
                       <div className="relative">
@@ -932,8 +1108,7 @@ export function PhysicalBookStage({
                             (isForward ? activeFrom.start : activeTo.start) + 1
                           }
                           side="left"
-                          chapterTitle={chapterTitle}
-                          totalInChapter={items.length}
+                          compact={compact}
                           interactive={false}
                           onInspect={safeInspect}
                         />
@@ -942,13 +1117,13 @@ export function PhysicalBookStage({
                           style={{
                             opacity: leftUnderlayShadowOpacity,
                             background:
-                              "linear-gradient(270deg, rgba(10,32,28,0.52) 0%, rgba(10,32,28,0.18) 52%, rgba(10,32,28,0.03) 100%)",
+                              "linear-gradient(270deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 52%, rgba(10,32,28,0.03) 100%)",
                           }}
                           className="pointer-events-none absolute inset-0 z-20"
                         />
                       </div>
 
-                      {/* Right Underlay */}
+                      {/* Right Underlay (blank cotton page if odd/unpaired!) */}
                       <div className="relative">
                         {(() => {
                           const target = isForward ? activeTo : activeFrom;
@@ -957,22 +1132,12 @@ export function PhysicalBookStage({
                               art={target.second}
                               pageNumber={target.start + 2}
                               side="right"
-                              chapterTitle={chapterTitle}
-                              totalInChapter={items.length}
+                              compact={compact}
                               interactive={false}
                               onInspect={safeInspect}
                             />
                           ) : (
-                            <PrintedPaperPage
-                              art={target.first}
-                              pageNumber={target.start + 1}
-                              side="right"
-                              chapterTitle={chapterTitle}
-                              totalInChapter={items.length}
-                              isNotesOnly
-                              interactive={false}
-                              onInspect={safeInspect}
-                            />
+                            <BlankCottonPage side="right" />
                           );
                         })()}
                         <motion.div
@@ -980,14 +1145,13 @@ export function PhysicalBookStage({
                           style={{
                             opacity: rightUnderlayShadowOpacity,
                             background:
-                              "linear-gradient(90deg, rgba(10,32,28,0.52) 0%, rgba(10,32,28,0.18) 52%, rgba(10,32,28,0.03) 100%)",
+                              "linear-gradient(90deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 52%, rgba(10,32,28,0.03) 100%)",
                           }}
                           className="pointer-events-none absolute inset-0 z-20"
                         />
                       </div>
                     </div>
                   ) : !isDesktop && activeFrom && activeTo ? (
-                    /* MOBILE SINGLE-PAGE UNDERLAY */
                     <div className="relative w-full">
                       {renderMobilePage(
                         isForward ? flipFlight.toPage : flipFlight.fromPage,
@@ -998,7 +1162,7 @@ export function PhysicalBookStage({
                         style={{
                           opacity: mobileUnderlayShadowOpacity,
                           background:
-                            "linear-gradient(90deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 56%, transparent 100%)",
+                            "linear-gradient(90deg, rgba(10,32,28,0.48) 0%, rgba(10,32,28,0.15) 56%, transparent 100%)",
                         }}
                         className="pointer-events-none absolute inset-0 z-20"
                       />
@@ -1006,10 +1170,11 @@ export function PhysicalBookStage({
                   ) : null}
                 </div>
 
-                {/* 2. PHYSICAL TURNING PAPER SHEET OVERLAY */}
-                {flipFlight && activeFrom && activeTo && (
-                  isSheetSlide ? (
-                    /* ARCHIVAL SHEET LIFT: Physical cotton sheet slides cleanly off/onto stack */
+                {/* 2. SUPPLE 3-SEGMENT FLEXIBLE TURNING PAPER LEAF OVERLAY */}
+                {flipFlight &&
+                  activeFrom &&
+                  activeTo &&
+                  (isSheetSlide ? (
                     <motion.div
                       key={`sheet-${flipFlight.id}`}
                       style={{
@@ -1030,145 +1195,60 @@ export function PhysicalBookStage({
                           )}
                     </motion.div>
                   ) : isDesktop ? (
-                    /* DESKTOP TRUE DOUBLE-SIDED 3D HINGED PAPER LEAF (0deg <-> -180deg) */
-                    <motion.div
-                      key={`leaf-desk-${flipFlight.id}`}
-                      style={{
-                        rotateY: flipAngle,
-                        skewY: leafSkewY,
-                        transformOrigin: "0% 50%",
-                        transformStyle: "preserve-3d",
-                      }}
-                      className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-1/2 will-change-transform"
-                    >
-                      {/* FRONT FACE (Right page at 0deg) */}
-                      <div
-                        style={{
-                          backfaceVisibility: "hidden",
-                          WebkitBackfaceVisibility: "hidden",
-                          transform: "translateZ(1px)",
-                        }}
-                        className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-[0_6px_32px_rgba(8,32,28,0.24)]"
-                      >
-                        {(() => {
-                          const faceSource = isForward ? activeFrom : activeTo;
-                          return faceSource.second ? (
-                            <PrintedPaperPage
-                              art={faceSource.second}
-                              pageNumber={faceSource.start + 2}
-                              side="right"
-                              chapterTitle={chapterTitle}
-                              totalInChapter={items.length}
-                              interactive={false}
-                              onInspect={safeInspect}
-                            />
-                          ) : (
-                            <PrintedPaperPage
-                              art={faceSource.first}
-                              pageNumber={faceSource.start + 1}
-                              side="right"
-                              chapterTitle={chapterTitle}
-                              totalInChapter={items.length}
-                              isNotesOnly
-                              interactive={false}
-                              onInspect={safeInspect}
-                            />
-                          );
-                        })()}
-                        {/* Dynamic paper-bend lighting sheen */}
-                        <motion.div
-                          aria-hidden="true"
-                          style={{
-                            opacity: frontBendOpacity,
-                            background:
-                              "linear-gradient(90deg, rgba(10,32,28,0.34) 0%, rgba(255,253,246,0.26) 36%, rgba(10,32,28,0.20) 100%)",
-                          }}
-                          className="pointer-events-none absolute inset-0 z-30"
-                        />
-                      </div>
-
-                      {/* BACK FACE (Lands onto Left page at -180deg!) */}
-                      <div
-                        style={{
-                          backfaceVisibility: "hidden",
-                          WebkitBackfaceVisibility: "hidden",
-                          transform: "rotateY(180deg) translateZ(1px)",
-                        }}
-                        className="absolute inset-0 overflow-hidden border-l border-[#dfd8c9] shadow-[0_6px_32px_rgba(8,32,28,0.24)]"
-                      >
+                    /* DESKTOP SUPPLE 3-SEGMENT DOUBLE-SIDED FLEXIBLE PAPER LEAF */
+                    <FlexiblePaperLeaf
+                      key={`flex-desk-${flipFlight.id}`}
+                      flipAngle={flipAngle}
+                      flipDir={flipDirVal}
+                      maxAngle={maxAngle}
+                      anchorLeft="50%"
+                      totalWidthClass="w-[16.6667%]"
+                      flexIntensity={flexIntensity}
+                      frontFace={(() => {
+                        const faceSource = isForward ? activeFrom : activeTo;
+                        return faceSource.second ? (
+                          <PrintedPaperPage
+                            art={faceSource.second}
+                            pageNumber={faceSource.start + 2}
+                            side="right"
+                            compact={compact}
+                            interactive={false}
+                            onInspect={safeInspect}
+                          />
+                        ) : (
+                          <BlankCottonPage side="right" />
+                        );
+                      })()}
+                      backFace={
                         <PrintedPaperPage
                           art={isForward ? activeTo.first : activeFrom.first}
                           pageNumber={
                             (isForward ? activeTo.start : activeFrom.start) + 1
                           }
                           side="left"
-                          chapterTitle={chapterTitle}
-                          totalInChapter={items.length}
+                          compact={compact}
                           interactive={false}
                           onInspect={safeInspect}
                         />
-                        {/* Dynamic landing sheen fading out smoothly as page settles flat */}
-                        <motion.div
-                          aria-hidden="true"
-                          style={{
-                            opacity: backBendOpacity,
-                            background:
-                              "linear-gradient(270deg, rgba(10,32,28,0.34) 0%, rgba(255,253,246,0.22) 36%, rgba(10,32,28,0.16) 100%)",
-                          }}
-                          className="pointer-events-none absolute inset-0 z-30"
-                        />
-                      </div>
-                    </motion.div>
+                      }
+                    />
                   ) : (
-                    /* MOBILE TRUE 3D SINGLE-PAGE SKETCHBOOK LEAF (0deg <-> -168deg on left spine) */
-                    <motion.div
-                      key={`leaf-mob-${flipFlight.id}`}
-                      style={{
-                        rotateY: flipAngle,
-                        skewY: leafSkewY,
-                        transformOrigin: "0% 50%",
-                        transformStyle: "preserve-3d",
-                      }}
-                      className="pointer-events-none absolute inset-0 z-30 will-change-transform"
-                    >
-                      {/* Front Printed Face */}
-                      <div
-                        style={{
-                          backfaceVisibility: "hidden",
-                          WebkitBackfaceVisibility: "hidden",
-                          transform: "translateZ(1px)",
-                        }}
-                        className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-[16px_0_36px_rgba(8,32,28,0.30)]"
-                      >
-                        {renderMobilePage(
-                          isForward ? flipFlight.fromPage : flipFlight.toPage,
-                          false
-                        )}
-                        <motion.div
-                          aria-hidden="true"
-                          style={{
-                            opacity: frontBendOpacity,
-                            background:
-                              "linear-gradient(90deg, rgba(10,32,28,0.32) 0%, rgba(255,253,246,0.22) 40%, rgba(10,32,28,0.20) 100%)",
-                          }}
-                          className="pointer-events-none absolute inset-0 z-30"
-                        />
-                      </div>
-
-                      {/* Textured Reverse Cotton Paper Face (visible past 90deg) */}
-                      <div
-                        style={{
-                          backfaceVisibility: "hidden",
-                          WebkitBackfaceVisibility: "hidden",
-                          transform: "rotateY(180deg) translateZ(1px)",
-                        }}
-                        className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(8,32,28,0.26)]"
-                      >
-                        <CottonPaperReverse />
-                      </div>
-                    </motion.div>
-                  )
-                )}
+                    /* MOBILE SUPPLE 3-SEGMENT SKETCHBOOK LEAF */
+                    <FlexiblePaperLeaf
+                      key={`flex-mob-${flipFlight.id}`}
+                      flipAngle={flipAngle}
+                      flipDir={flipDirVal}
+                      maxAngle={maxAngle}
+                      anchorLeft="0%"
+                      totalWidthClass="w-[33.3334%]"
+                      flexIntensity={flexIntensity}
+                      frontFace={renderMobilePage(
+                        isForward ? flipFlight.fromPage : flipFlight.toPage,
+                        false
+                      )}
+                      backFace={<CottonPaperReverse />}
+                    />
+                  ))}
               </div>
             ) : (
               /* === MODE B: OTHER 9 CREATIVE SLIDE MODELS ON BONDED COTTON PAPER === */

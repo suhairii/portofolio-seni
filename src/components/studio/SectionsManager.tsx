@@ -13,6 +13,8 @@ import {
   SpinnerGap,
   CaretDown,
   CaretUp,
+  CaretLeft,
+  CaretRight,
   Slideshow,
   Rows,
   SquaresFour,
@@ -36,6 +38,10 @@ import {
 } from "@/data/artworks";
 import { resolveSectionTone } from "@/components/sections/DynamicSectionRenderer";
 import { AnimationPreviewPicker } from "@/components/studio/AnimationPreviewPicker";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 
 interface SectionsManagerProps {
   site: SiteSettings;
@@ -151,6 +157,9 @@ export function SectionsManager({
     {}
   );
   const [previewGroupIndex, setPreviewGroupIndex] = useState<
+    Record<string, number>
+  >({});
+  const [previewSpreadIndex, setPreviewSpreadIndex] = useState<
     Record<string, number>
   >({});
   const [addMenuOpen, setAddMenuOpen] = useState(false);
@@ -1001,7 +1010,7 @@ export function SectionsManager({
           </div>
 
           <div
-            className="max-h-[72dvh] overflow-y-auto"
+            className="lg:max-h-[78dvh] lg:overflow-y-auto"
             style={{
               background:
                 "linear-gradient(180deg, #ddf0ea 0%, #b4ddd2 28%, #70b0a4 56%, #2b6860 80%, #133a35 100%)",
@@ -1094,12 +1103,16 @@ export function SectionsManager({
                             <button
                               key={g.id}
                               type="button"
-                              onClick={() =>
+                              onClick={() => {
                                 setPreviewGroupIndex((prev) => ({
                                   ...prev,
                                   [sec.id]: gi,
-                                }))
-                              }
+                                }));
+                                setPreviewSpreadIndex((prev) => ({
+                                  ...prev,
+                                  [sec.id]: 0,
+                                }));
+                              }}
                               className={`shrink-0 rounded-full px-2.5 py-0.5 text-[9px] font-medium transition-colors ${
                                 selected
                                   ? isDeep
@@ -1118,21 +1131,186 @@ export function SectionsManager({
                     )}
 
                     {shownWorks.length > 0 ? (
-                      <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-                        {shownWorks.slice(0, 3).map((art) => (
-                          <div
-                            key={art.id}
-                            className="aspect-[4/3] overflow-hidden rounded-[2px] bg-white/30 shadow-xs"
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={art.image}
-                              alt={art.title}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                        ))}
-                      </div>
+                      (sec.layout === "subgroup-slider" &&
+                        (sec.artworkStage ?? "book") === "book") ||
+                      sec.layout === "book-spreads" ? (
+                        (() => {
+                          const totalSpreads = Math.max(
+                            1,
+                            Math.ceil(shownWorks.length / 2)
+                          );
+                          const spreadIdx = Math.min(
+                            previewSpreadIndex[sec.id] ?? 0,
+                            totalSpreads - 1
+                          );
+                          const leftArt = shownWorks[spreadIdx * 2];
+                          const rightArt = shownWorks[spreadIdx * 2 + 1];
+
+                          return (
+                            <div className="mt-2.5">
+                              <div className="mb-1.5 flex items-center justify-between text-[9px]">
+                                <span
+                                  className={`font-mono ${
+                                    isDeep
+                                      ? "text-[#c4e4db]"
+                                      : "text-[#1d4c45]"
+                                  }`}
+                                >
+                                  Spread 0{spreadIdx + 1} / 0{totalSpreads}
+                                </span>
+                                {totalSpreads > 1 && (
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setPreviewSpreadIndex((prev) => ({
+                                          ...prev,
+                                          [sec.id]:
+                                            (spreadIdx - 1 + totalSpreads) %
+                                            totalSpreads,
+                                        }))
+                                      }
+                                      aria-label={`Previous preview spread in ${sec.title}`}
+                                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/80 text-[#082e29] hover:bg-white"
+                                    >
+                                      <CaretLeft size={10} weight="bold" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setPreviewSpreadIndex((prev) => ({
+                                          ...prev,
+                                          [sec.id]:
+                                            (spreadIdx + 1) % totalSpreads,
+                                        }))
+                                      }
+                                      aria-label={`Next preview spread in ${sec.title}`}
+                                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/80 text-[#082e29] hover:bg-white"
+                                    >
+                                      <CaretRight size={10} weight="bold" />
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="rounded-[5px] bg-gradient-to-br from-[#124c44] to-[#0e3e37] p-1 shadow-md">
+                                <div className="flex items-stretch">
+                                  <div
+                                    aria-hidden="true"
+                                    className="book-stack-left w-1 shrink-0 rounded-l-[1px]"
+                                  />
+                                  <div className="book-paper-surface relative grid flex-1 grid-cols-2 overflow-hidden rounded-[2px]">
+                                    <div
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#0e2d27]/20"
+                                    />
+                                    {/* Left Cotton Page */}
+                                    <div className="book-paper-surface relative flex flex-col justify-between p-2 pr-2.5">
+                                      <div className="flex items-center justify-between font-mono text-[7px] text-[#5c7872]">
+                                        <span>
+                                          PAGE{" "}
+                                          {String(spreadIdx * 2 + 1).padStart(
+                                            2,
+                                            "0"
+                                          )}
+                                        </span>
+                                        <span>{leftArt.year}</span>
+                                      </div>
+                                      <div className="my-1.5 flex aspect-[10/11] w-full items-center justify-center">
+                                        <div
+                                          className="flex h-full w-full items-center justify-center"
+                                          style={
+                                            normalizeRotationDeg(
+                                              leftArt.rotation
+                                            ) !== 0
+                                              ? getArtworkRotationStyle(
+                                                  leftArt.rotation
+                                                )
+                                              : undefined
+                                          }
+                                        >
+                                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                                          <img
+                                            src={leftArt.image}
+                                            alt={leftArt.title}
+                                            className="max-h-full max-w-full object-contain mix-blend-multiply"
+                                          />
+                                        </div>
+                                      </div>
+                                      <p className="truncate font-display text-[9px] font-medium text-[#15312c]">
+                                        {leftArt.title}
+                                      </p>
+                                    </div>
+
+                                    {/* Right Cotton Page (or clean BLANK facing page if odd!) */}
+                                    {rightArt ? (
+                                      <div className="book-paper-surface relative flex flex-col justify-between p-2 pl-2.5">
+                                        <div className="flex items-center justify-between font-mono text-[7px] text-[#5c7872]">
+                                          <span>{rightArt.year}</span>
+                                          <span>
+                                            PAGE{" "}
+                                            {String(spreadIdx * 2 + 2).padStart(
+                                              2,
+                                              "0"
+                                            )}
+                                          </span>
+                                        </div>
+                                        <div className="my-1.5 flex aspect-[10/11] w-full items-center justify-center">
+                                          <div
+                                            className="flex h-full w-full items-center justify-center"
+                                            style={
+                                              normalizeRotationDeg(
+                                                rightArt.rotation
+                                              ) !== 0
+                                                ? getArtworkRotationStyle(
+                                                    rightArt.rotation
+                                                  )
+                                                : undefined
+                                            }
+                                          >
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                              src={rightArt.image}
+                                              alt={rightArt.title}
+                                              className="max-h-full max-w-full object-contain mix-blend-multiply"
+                                            />
+                                          </div>
+                                        </div>
+                                        <p className="truncate font-display text-[9px] font-medium text-[#15312c]">
+                                          {rightArt.title}
+                                        </p>
+                                      </div>
+                                    ) : (
+                                      <div className="book-paper-surface relative h-full w-full" />
+                                    )}
+                                  </div>
+                                  <div
+                                    aria-hidden="true"
+                                    className="book-stack-right w-1 shrink-0 rounded-r-[1px]"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+                          {shownWorks.slice(0, 3).map((art) => (
+                            <div
+                              key={art.id}
+                              className="aspect-[4/3] overflow-hidden rounded-[2px] bg-white/30 shadow-xs"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={art.image}
+                                alt={art.title}
+                                style={getArtworkRotationStyle(art.rotation)}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )
                     ) : (
                       <p
                         className={`mt-2 text-[10px] ${

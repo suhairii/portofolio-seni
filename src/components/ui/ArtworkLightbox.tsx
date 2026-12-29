@@ -12,6 +12,10 @@ import {
 } from "@phosphor-icons/react";
 import { isExternalUnoptimizedUrl, type Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 
 interface ArtworkLightboxProps {
   artwork: Artwork | null;
@@ -148,6 +152,11 @@ export function ArtworkLightbox({
                   height={1100}
                   sizes="(max-width: 1024px) 92vw, 66vw"
                   unoptimized={isExternalUnoptimizedUrl(artwork.image)}
+                  style={
+                    normalizeRotationDeg(artwork.rotation) !== 0
+                      ? getArtworkRotationStyle(artwork.rotation)
+                      : undefined
+                  }
                   className="mx-auto max-h-[70dvh] w-auto object-contain"
                   priority
                 />

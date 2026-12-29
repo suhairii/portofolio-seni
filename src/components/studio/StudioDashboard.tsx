@@ -16,6 +16,9 @@ import {
   CheckCircle,
   WarningCircle,
   ArrowCounterClockwise,
+  ArrowClockwise,
+  CaretLeft,
+  CaretRight,
   Copy,
   SlidersHorizontal,
   Images,
@@ -43,6 +46,11 @@ import { ArtworkFormModal } from "@/components/studio/ArtworkFormModal";
 import { SectionsManager } from "@/components/studio/SectionsManager";
 import { AnimationPreviewPicker } from "@/components/studio/AnimationPreviewPicker";
 import { StudioWalkthrough } from "@/components/studio/StudioWalkthrough";
+import { PhysicalBookStage } from "@/components/ui/PhysicalBookStage";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 
 interface StudioDashboardProps {
   initialConfigured: boolean;
@@ -133,6 +141,22 @@ export function StudioDashboard({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingArtwork, setEditingArtwork] = useState<Artwork | null>(null);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+
+  // Live Studio Exhibition Book Preview state
+  const [showBookPreview, setShowBookPreview] = useState(true);
+  const [previewSectionId, setPreviewSectionId] = useState<string>("");
+  const [previewGroupId, setPreviewGroupId] = useState<string>("");
+  const [previewPage, setPreviewPage] = useState(0);
+  const [previewDir, setPreviewDir] = useState<1 | -1>(1);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktopViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Site settings draft
   const [siteDraft, setSiteDraft] = useState<SiteSettings | null>(
@@ -384,6 +408,23 @@ export function StudioDashboard({
       nextList,
       [],
       "Artwork order updated."
+    );
+  };
+
+  const handleQuickRotate = async (art: Artwork, deltaDeg: number) => {
+    if (!catalog) return;
+    const nextDeg = normalizeRotationDeg((art.rotation ?? 0) + deltaDeg);
+    const nextList = catalog.artworks.map((item) =>
+      item.id === art.id
+        ? { ...item, rotation: nextDeg === 0 ? undefined : nextDeg }
+        : item
+    );
+    await persistCatalog(
+      catalog.site,
+      catalog.sections,
+      nextList,
+      [],
+      `"${art.title}" rotated to ${nextDeg > 0 ? `+${nextDeg}` : nextDeg} deg in book.`
     );
   };
 
@@ -671,6 +712,43 @@ export function StudioDashboard({
     siteDraft.heroLayout === "horizontal-carousel" ||
     siteDraft.heroLayout === "gallery-strip";
 
+  // Resolve live interactive book preview section, sub-group & pages
+  const bookPreviewSection =
+    contentSections.find(
+      (s) =>
+        s.id ===
+        (sectionFilter !== "all" && sectionFilter !== "unassigned"
+          ? sectionFilter
+          : previewSectionId)
+    ) ?? contentSections[0];
+
+  const bookPreviewGroup =
+    bookPreviewSection?.groups.find(
+      (g) => g.id === (groupFilter !== "all" ? groupFilter : previewGroupId)
+    ) ?? bookPreviewSection?.groups[0];
+
+  const bookPreviewItems = bookPreviewSection
+    ? catalog.artworks.filter(
+        (a) =>
+          a.sectionId === bookPreviewSection.id &&
+          (!bookPreviewGroup || a.groupId === bookPreviewGroup.id)
+      )
+    : catalog.artworks;
+
+  const previewPageSize = isDesktopViewport ? 2 : 1;
+  const previewTotalPages = Math.max(
+    1,
+    Math.ceil(bookPreviewItems.length / previewPageSize)
+  );
+  const safePreviewPage = Math.min(previewPage, previewTotalPages - 1);
+
+  const turnStudioPreviewPage = (target: number, dir: 1 | -1) => {
+    if (previewTotalPages <= 1) return;
+    const wrapped = (target + previewTotalPages) % previewTotalPages;
+    setPreviewDir(dir);
+    setPreviewPage(wrapped);
+  };
+
   return (
     <div className="min-h-[100dvh] bg-[#e6f4ef] text-[#082e29]">
       {/* Top Bar */}
@@ -796,6 +874,176 @@ export function StudioDashboard({
         {/* TAB 1: ARTWORKS */}
         {activeTab === "artworks" && (
           <div className="mt-7 space-y-6">
+            {/* LIVE INTERACTIVE COTTON-PAPER EXHIBITION BOOK PREVIEW */}
+            {bookPreviewSection && (
+              <div className="overflow-hidden rounded-2xl border border-[#082e29]/14 bg-[#f8fcfa] shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#082e29]/10 bg-[#edf7f4] px-4 py-3 sm:px-5">
+                  <div className="flex items-center gap-2">
+                    <BookOpen
+                      size={17}
+                      weight="light"
+                      className="text-[#136d5f]"
+                    />
+                    <div>
+                      <p className="text-xs font-semibold text-[#082e29]">
+                        Live Exhibition Book Preview
+                      </p>
+                      <p className="text-[11px] text-[#38665f]">
+                        Click any page to edit or rotate it, drag to flip, or test your live book layout right here.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {showBookPreview && previewTotalPages > 1 && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[11px] text-[#38665f]">
+                          {isDesktopViewport ? "Spread " : "Page "}
+                          {String(safePreviewPage + 1).padStart(2, "0")} /{" "}
+                          {String(previewTotalPages).padStart(2, "0")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            turnStudioPreviewPage(safePreviewPage - 1, -1)
+                          }
+                          aria-label="Previous preview page"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/16 bg-white text-[#082e29] hover:border-[#136d5f]"
+                        >
+                          <CaretLeft size={13} weight="bold" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            turnStudioPreviewPage(safePreviewPage + 1, 1)
+                          }
+                          aria-label="Next preview page"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/16 bg-white text-[#082e29] hover:border-[#136d5f]"
+                        >
+                          <CaretRight size={13} weight="bold" />
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setShowBookPreview((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#082e29]/15 bg-white px-3 py-1 text-[11px] font-medium text-[#082e29] hover:border-[#136d5f]"
+                    >
+                      {showBookPreview ? (
+                        <>
+                          <EyeSlash size={13} weight="light" />
+                          <span>Hide Preview</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye size={13} weight="light" />
+                          <span>Show Preview</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {showBookPreview && (
+                  <div
+                    className="px-4 py-5 sm:px-6 sm:py-6"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, #cce7df 0%, #99cec2 100%)",
+                    }}
+                  >
+                    {/* Section & Sub-Group Switcher */}
+                    <div className="mx-auto mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {contentSections.map((sec) => {
+                          const active = sec.id === bookPreviewSection.id;
+                          return (
+                            <button
+                              key={sec.id}
+                              type="button"
+                              onClick={() => {
+                                setPreviewSectionId(sec.id);
+                                setPreviewGroupId(sec.groups[0]?.id ?? "");
+                                setSectionFilter(sec.id);
+                                setGroupFilter("all");
+                                setPreviewPage(0);
+                              }}
+                              className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                                active
+                                  ? "bg-[#082e29] text-[#f8fcfa]"
+                                  : "bg-white/75 text-[#1b4c45] hover:bg-white"
+                              }`}
+                            >
+                              {sec.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {bookPreviewSection.groups.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {bookPreviewSection.groups.map((grp) => {
+                            const active = grp.id === bookPreviewGroup?.id;
+                            return (
+                              <button
+                                key={grp.id}
+                                type="button"
+                                onClick={() => {
+                                  setPreviewGroupId(grp.id);
+                                  setGroupFilter(grp.id);
+                                  setPreviewPage(0);
+                                }}
+                                className={`rounded-full px-2.5 py-1 text-[10px] font-medium transition-colors ${
+                                  active
+                                    ? "bg-[#136d5f] text-white"
+                                    : "bg-white/65 text-[#1d4c45] hover:bg-white"
+                                }`}
+                              >
+                                {grp.title}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {bookPreviewItems.length > 0 ? (
+                      <PhysicalBookStage
+                        chapterId={`studio-${bookPreviewSection.id}-${bookPreviewGroup?.id ?? "all"}`}
+                        chapterTitle={
+                          bookPreviewGroup?.title || bookPreviewSection.title
+                        }
+                        items={bookPreviewItems}
+                        currentPage={safePreviewPage}
+                        totalPages={previewTotalPages}
+                        pageSize={previewPageSize}
+                        isDesktop={isDesktopViewport}
+                        slideAnimation={
+                          bookPreviewSection.slideAnimation ?? "book-turn"
+                        }
+                        swapDirection={previewDir}
+                        compact
+                        onTurnPage={(target, dir) =>
+                          turnStudioPreviewPage(target, dir)
+                        }
+                        onInspect={(art) => {
+                          setEditingArtwork(art);
+                          setModalOpen(true);
+                        }}
+                      />
+                    ) : (
+                      <p className="py-8 text-center text-xs font-medium text-[#082e29]">
+                        No artworks assigned to{" "}
+                        {bookPreviewGroup?.title || bookPreviewSection.title}{" "}
+                        yet.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <button
                 type="button"
@@ -959,12 +1207,13 @@ export function StudioDashboard({
                       className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#082e29]/12 bg-[#f8fcfa] p-4 shadow-xs transition-colors hover:border-[#136d5f]/40 sm:flex-row sm:items-center"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md border border-[#082e29]/10 bg-[#e5f3ee]">
+                        <div className="book-paper-surface relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#082e29]/12 p-1">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={art.image}
                             alt={art.title}
-                            className="h-full w-full object-cover"
+                            style={getArtworkRotationStyle(art.rotation)}
+                            className="max-h-full max-w-full object-contain mix-blend-multiply"
                           />
                         </div>
 
@@ -995,6 +1244,15 @@ export function StudioDashboard({
                             {art.heroSlot && (
                               <span className="rounded-full bg-[#e48a3b]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#a85914]">
                                 Hero ({art.heroSlot})
+                              </span>
+                            )}
+                            {normalizeRotationDeg(art.rotation) !== 0 && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#082e29]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#082e29]">
+                                <ArrowClockwise size={10} weight="bold" />
+                                {normalizeRotationDeg(art.rotation) > 0
+                                  ? `+${normalizeRotationDeg(art.rotation)}`
+                                  : normalizeRotationDeg(art.rotation)}
+                                &deg;
                               </span>
                             )}
                             <span className="ml-1 inline-flex items-center gap-1">
@@ -1033,6 +1291,16 @@ export function StudioDashboard({
                           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#082e29]/14 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
                         >
                           <ArrowDown size={14} weight="light" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => void handleQuickRotate(art, 90)}
+                          title="Rotate image +90 deg in book"
+                          aria-label={`Rotate ${art.title} 90 degrees clockwise`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#082e29]/14 bg-white text-[#082e29] hover:border-[#136d5f] disabled:opacity-35"
+                        >
+                          <ArrowClockwise size={14} weight="light" />
                         </button>
                         <button
                           type="button"

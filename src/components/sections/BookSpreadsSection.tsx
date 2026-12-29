@@ -25,6 +25,10 @@ import {
 import { EASE_OCEAN } from "@/lib/motion";
 import { getSlideMotionConfig } from "@/lib/animations";
 import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
+import {
   BrushPaintedBackground,
   type PaintedRegionVariant,
 } from "@/components/sea/BrushPaintedBackground";
@@ -33,6 +37,10 @@ import {
   type MarineZone,
 } from "@/components/sea/MarineLifeLayer";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
+import {
+  FlexiblePaperLeaf,
+  SUPPLE_PAPER_EASE,
+} from "@/components/ui/PhysicalBookStage";
 
 interface BookSpreadsSectionProps {
   section: PortfolioSection;
@@ -52,22 +60,19 @@ interface MonographFlight {
   direction: 1 | -1;
 }
 
-const PAPER_EASE: [number, number, number, number] = [0.28, 0.08, 0.22, 1];
-
 function MonographNotesPage({
   art,
-  plateIndex,
+  pageIndex,
   interactive = true,
   onInspect,
 }: {
   art: Artwork;
-  plateIndex: number;
+  pageIndex: number;
   interactive?: boolean;
   onInspect: (art: Artwork) => void;
 }) {
   return (
     <div className="book-paper-surface relative flex h-full w-full flex-col justify-between overflow-hidden px-6 py-6 sm:px-9 sm:py-8 md:pr-11">
-      {/* Inner right spine curl shading */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-11 md:block"
@@ -83,7 +88,7 @@ function MonographNotesPage({
 
       <div className="relative z-10">
         <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
-          <span>PLATE {String(plateIndex + 1).padStart(2, "0")}</span>
+          <span>PAGE {String(pageIndex + 1).padStart(2, "0")}</span>
           <span>{art.year}</span>
         </div>
 
@@ -149,20 +154,22 @@ function MonographNotesPage({
   );
 }
 
-function MonographPlatePage({
+function MonographArtPage({
   art,
-  plateIndex,
+  pageIndex,
   interactive = true,
   onInspect,
 }: {
   art: Artwork;
-  plateIndex: number;
+  pageIndex: number;
   interactive?: boolean;
   onInspect: (art: Artwork) => void;
 }) {
+  const rotationDeg = normalizeRotationDeg(art.rotation);
+  const isRotated = rotationDeg !== 0;
+
   return (
     <div className="book-paper-surface relative flex h-full w-full flex-col justify-between px-5 py-6 sm:px-8 sm:py-8 md:pl-11">
-      {/* Left inner spine curl shading bonded OVER artwork edge */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-20 w-11"
@@ -174,7 +181,7 @@ function MonographPlatePage({
 
       <div className="relative z-10 flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
         <span>{art.year}</span>
-        <span>PLATE {String(plateIndex + 1).padStart(2, "0")}</span>
+        <span>PAGE {String(pageIndex + 1).padStart(2, "0")}</span>
       </div>
 
       {/* Borderless ink-bonded artwork straight on archival cotton paper */}
@@ -184,9 +191,14 @@ function MonographPlatePage({
           disabled={!interactive}
           onClick={() => interactive && onInspect(art)}
           aria-label={`Inspect ${art.title} in full Lightbox`}
-          className="group relative block aspect-[4/5] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
+          className="group relative flex aspect-[4/5] w-full items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
         >
-          <div className="relative h-full w-full">
+          <div
+            className={`relative ${
+              isRotated ? "aspect-square max-h-full w-full" : "h-full w-full"
+            }`}
+            style={isRotated ? getArtworkRotationStyle(rotationDeg) : undefined}
+          >
             <Image
               src={art.image}
               alt={art.title}
@@ -212,7 +224,6 @@ function MonographPlatePage({
         {art.medium}
       </p>
 
-      {/* Continuous cotton paper grain over paper + ink */}
       <div
         aria-hidden="true"
         className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.075] mix-blend-multiply"
@@ -223,8 +234,8 @@ function MonographPlatePage({
 
 /**
  * Interactive Open Exhibition Art Book Monograph where each spread pairs
- * curatorial notes on the left cotton page with an ink-bonded plate on the right,
- * driven by a physical 3D double-sided hinged turning paper leaf (zero fade-in/out).
+ * curatorial notes on the left cotton page with an ink-bonded page on the right,
+ * driven by a supple 3-segment flexible 3D cotton paper leaf (zero fade-in/out).
  */
 export function BookSpreadsSection({
   section,
@@ -275,8 +286,7 @@ export function BookSpreadsSection({
     setFlight(null);
   }, [activeGroup]);
 
-  const safeIdx =
-    filtered.length > 0 ? committedIdx % filtered.length : 0;
+  const safeIdx = filtered.length > 0 ? committedIdx % filtered.length : 0;
   const displayedIdx = flight ? flight.toIdx : safeIdx;
   const activeArt = filtered[safeIdx];
 
@@ -287,30 +297,16 @@ export function BookSpreadsSection({
     (animStyle === "book-turn" || animStyle === "book-fold");
 
   const flipAngle = useMotionValue(0);
-  const leafSkewY = useTransform(
-    flipAngle,
-    [-180, -90, 0],
-    [0, animStyle === "book-fold" ? -2.2 : -1.0, 0]
-  );
+  const flipDirVal = useMotionValue(1);
   const leftShadowOpacity = useTransform(
     flipAngle,
     [-180, -135, -90, 0],
-    [0.52, 0.34, 0, 0]
+    [0.5, 0.32, 0, 0]
   );
   const rightShadowOpacity = useTransform(
     flipAngle,
     [-180, -90, -45, 0],
-    [0, 0, 0.34, 0.52]
-  );
-  const frontSheenOpacity = useTransform(
-    flipAngle,
-    [-90, -52, -16, 0],
-    [0.42, 0.24, 0.08, 0]
-  );
-  const backSheenOpacity = useTransform(
-    flipAngle,
-    [-180, -164, -128, -90],
-    [0, 0.08, 0.24, 0.42]
+    [0, 0, 0.32, 0.5]
   );
 
   const turnTo = (target: number, forcedDir?: 1 | -1) => {
@@ -331,13 +327,14 @@ export function BookSpreadsSection({
     flightCounterRef.current += 1;
     const id = flightCounterRef.current;
     activeFlightIdRef.current = id;
+    flipDirVal.set(dir);
 
     setFlight({ id, fromIdx: baseIdx, toIdx: wrapped, direction: dir });
     flipAngle.set(dir === 1 ? 0 : -180);
 
     animRef.current = animate(flipAngle, dir === 1 ? -180 : 0, {
-      duration: animStyle === "book-fold" ? 0.66 : 0.74,
-      ease: PAPER_EASE,
+      duration: animStyle === "book-fold" ? 0.86 : 0.96,
+      ease: SUPPLE_PAPER_EASE,
       onComplete: () => {
         if (activeFlightIdRef.current !== id) return;
         setCommittedIdx(wrapped);
@@ -418,14 +415,14 @@ export function BookSpreadsSection({
               >
                 <BookOpen size={14} weight="light" />
                 <span>
-                  Spread {String(displayedIdx + 1).padStart(2, "0")} /{" "}
+                  Page {String(displayedIdx + 1).padStart(2, "0")} /{" "}
                   {String(filtered.length).padStart(2, "0")}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => turnTo(displayedIdx - 1, -1)}
-                aria-label="Previous spread"
+                aria-label="Previous page"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
                     ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
@@ -437,7 +434,7 @@ export function BookSpreadsSection({
               <button
                 type="button"
                 onClick={() => turnTo(displayedIdx + 1, 1)}
-                aria-label="Next spread"
+                aria-label="Next page"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
                     ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
@@ -532,7 +529,7 @@ export function BookSpreadsSection({
                       <button
                         type="button"
                         onClick={() => turnTo(displayedIdx + 1, 1)}
-                        aria-label="Turn next monograph spread"
+                        aria-label="Turn next page"
                         className="group absolute bottom-0 right-0 z-30 h-12 w-12 cursor-pointer overflow-hidden focus:outline-none"
                       >
                         <span
@@ -559,7 +556,7 @@ export function BookSpreadsSection({
                                     : toArt
                                   : activeArt
                               }
-                              plateIndex={
+                              pageIndex={
                                 flight
                                   ? isForward
                                     ? flight.fromIdx
@@ -583,7 +580,7 @@ export function BookSpreadsSection({
                           </div>
 
                           <div className="relative">
-                            <MonographPlatePage
+                            <MonographArtPage
                               art={
                                 flight && fromArt && toArt
                                   ? isForward
@@ -591,7 +588,7 @@ export function BookSpreadsSection({
                                     : fromArt
                                   : activeArt
                               }
-                              plateIndex={
+                              pageIndex={
                                 flight
                                   ? isForward
                                     ? flight.toIdx
@@ -615,74 +612,37 @@ export function BookSpreadsSection({
                           </div>
                         </div>
 
-                        {/* Turning 3D Double-Sided Hinged Paper Leaf */}
+                        {/* Supple 3-Segment Flexible 3D Paper Leaf */}
                         {flight && fromArt && toArt && (
-                          <motion.div
-                            key={`mono-leaf-${flight.id}`}
-                            style={{
-                              rotateY: flipAngle,
-                              skewY: leafSkewY,
-                              transformOrigin: "0% 50%",
-                              transformStyle: "preserve-3d",
-                            }}
-                            className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-1/2 will-change-transform"
-                          >
-                            {/* Front Face (Right Plate at 0deg) */}
-                            <div
-                              style={{
-                                backfaceVisibility: "hidden",
-                                WebkitBackfaceVisibility: "hidden",
-                                transform: "translateZ(1px)",
-                              }}
-                              className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-[0_6px_32px_rgba(8,32,28,0.24)]"
-                            >
-                              <MonographPlatePage
+                          <FlexiblePaperLeaf
+                            key={`mono-flex-${flight.id}`}
+                            flipAngle={flipAngle}
+                            flipDir={flipDirVal}
+                            maxAngle={-180}
+                            anchorLeft="50%"
+                            totalWidthClass="w-[16.6667%]"
+                            flexIntensity={animStyle === "book-fold" ? 1.25 : 1}
+                            frontFace={
+                              <MonographArtPage
                                 art={isForward ? fromArt : toArt}
-                                plateIndex={
+                                pageIndex={
                                   isForward ? flight.fromIdx : flight.toIdx
                                 }
                                 interactive={false}
                                 onInspect={onInspect}
                               />
-                              <motion.div
-                                aria-hidden="true"
-                                style={{
-                                  opacity: frontSheenOpacity,
-                                  background:
-                                    "linear-gradient(90deg, rgba(10,32,28,0.34) 0%, rgba(255,253,246,0.24) 38%, rgba(10,32,28,0.18) 100%)",
-                                }}
-                                className="pointer-events-none absolute inset-0 z-30"
-                              />
-                            </div>
-
-                            {/* Back Face (Left Curatorial Notes at -180deg) */}
-                            <div
-                              style={{
-                                backfaceVisibility: "hidden",
-                                WebkitBackfaceVisibility: "hidden",
-                                transform: "rotateY(180deg) translateZ(1px)",
-                              }}
-                              className="absolute inset-0 overflow-hidden border-l border-[#dfd8c9] shadow-[0_6px_32px_rgba(8,32,28,0.24)]"
-                            >
+                            }
+                            backFace={
                               <MonographNotesPage
                                 art={isForward ? toArt : fromArt}
-                                plateIndex={
+                                pageIndex={
                                   isForward ? flight.toIdx : flight.fromIdx
                                 }
                                 interactive={false}
                                 onInspect={onInspect}
                               />
-                              <motion.div
-                                aria-hidden="true"
-                                style={{
-                                  opacity: backSheenOpacity,
-                                  background:
-                                    "linear-gradient(270deg, rgba(10,32,28,0.34) 0%, rgba(255,253,246,0.22) 38%, rgba(10,32,28,0.16) 100%)",
-                                }}
-                                className="pointer-events-none absolute inset-0 z-30"
-                              />
-                            </div>
-                          </motion.div>
+                            }
+                          />
                         )}
                       </div>
                     ) : (
@@ -701,13 +661,13 @@ export function BookSpreadsSection({
                           >
                             <MonographNotesPage
                               art={activeArt}
-                              plateIndex={safeIdx}
+                              pageIndex={safeIdx}
                               interactive
                               onInspect={onInspect}
                             />
-                            <MonographPlatePage
+                            <MonographArtPage
                               art={activeArt}
-                              plateIndex={safeIdx}
+                              pageIndex={safeIdx}
                               interactive
                               onInspect={onInspect}
                             />
@@ -732,7 +692,9 @@ export function BookSpreadsSection({
                   className={`inline-flex items-center gap-1.5 text-[11px] ${mutedColor}`}
                 >
                   <HandSwipeLeft size={13} weight="light" />
-                  <span>Flip pages with arrows, swipe, or the bottom-right corner</span>
+                  <span>
+                    Flip pages with arrows, swipe, or the bottom-right corner
+                  </span>
                 </span>
                 <div className="flex items-center justify-center gap-2">
                   {filtered.map((item, idx) => (

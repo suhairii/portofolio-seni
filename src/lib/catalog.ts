@@ -395,6 +395,15 @@ export function normalizeArtwork(raw: unknown, index: number): Artwork | null {
       ? slugifyId(obj.groupId)
       : undefined;
 
+  const rawRotation = Number(obj.rotation);
+  let rotation: number | undefined = undefined;
+  if (Number.isFinite(rawRotation) && rawRotation !== 0) {
+    let wrapped = Math.round(rawRotation) % 360;
+    if (wrapped > 180) wrapped -= 360;
+    if (wrapped <= -180) wrapped += 360;
+    if (wrapped !== 0) rotation = wrapped;
+  }
+
   return {
     id: rawId,
     title: sanitizeText(obj.title, "Untitled Work", 96),
@@ -408,6 +417,7 @@ export function normalizeArtwork(raw: unknown, index: number): Artwork | null {
     aspectClass: FORMAT_ASPECT_MAP[format],
     description: sanitizeText(obj.description, "", 480),
     palette,
+    rotation,
     sectionId,
     groupId,
     heroSlot,

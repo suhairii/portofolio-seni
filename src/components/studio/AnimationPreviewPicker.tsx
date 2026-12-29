@@ -30,6 +30,14 @@ import {
   SLIDE_PRESET_GROUPS,
   type SlidePresetGroup,
 } from "@/lib/animations";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
+import {
+  FlexiblePaperLeaf,
+  SUPPLE_PAPER_EASE,
+} from "@/components/ui/PhysicalBookStage";
 
 interface AnimationPreviewPickerProps {
   slideAnimation: SlideAnimation;
@@ -47,6 +55,7 @@ interface MiniSlide {
   series: string;
   year: string;
   image: string;
+  rotation?: number;
 }
 
 interface MiniFlight {
@@ -55,8 +64,6 @@ interface MiniFlight {
   toIdx: number;
   dir: 1 | -1;
 }
-
-const PAPER_EASE: [number, number, number, number] = [0.28, 0.08, 0.22, 1];
 
 function MiniLeftCottonPage({
   slide,
@@ -96,15 +103,24 @@ function MiniLeftCottonPage({
         </p>
       </div>
       <p className="relative z-10 font-mono text-[9px] text-[#5c7872]">
-        Spread 0{index + 1} / 0{total}
+        PAGE 0{index + 1} / 0{total}
       </p>
     </div>
   );
 }
 
-function MiniRightCottonPlate({ slide }: { slide: MiniSlide }) {
+function MiniRightCottonPage({
+  slide,
+  pageNumber,
+}: {
+  slide: MiniSlide;
+  pageNumber: number;
+}) {
+  const deg = normalizeRotationDeg(slide.rotation);
+  const isRotated = deg !== 0;
+
   return (
-    <div className="book-paper-surface relative flex h-full w-full items-center justify-center overflow-hidden p-3 pl-4">
+    <div className="book-paper-surface relative flex h-full w-full flex-col justify-between overflow-hidden p-3 pl-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6"
@@ -113,15 +129,26 @@ function MiniRightCottonPlate({ slide }: { slide: MiniSlide }) {
             "linear-gradient(90deg, rgba(12,38,34,0.18) 0%, rgba(255,255,255,0.22) 25%, transparent 100%)",
         }}
       />
-      {slide.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={slide.image}
-          alt={slide.title}
-          draggable={false}
-          className="h-full w-full object-contain mix-blend-multiply contrast-[1.03]"
-        />
-      ) : null}
+      <div className="relative z-10 flex items-center justify-between font-mono text-[8px] tracking-[0.14em] text-[#5c7872]">
+        <span>{slide.year}</span>
+        <span>PAGE 0{pageNumber}</span>
+      </div>
+      <div className="relative my-1.5 flex min-h-0 flex-1 items-center justify-center">
+        {slide.image ? (
+          <div
+            className="flex h-full w-full items-center justify-center"
+            style={isRotated ? getArtworkRotationStyle(deg) : undefined}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.image}
+              alt={slide.title}
+              draggable={false}
+              className="max-h-full max-w-full object-contain mix-blend-multiply contrast-[1.03]"
+            />
+          </div>
+        ) : null}
+      </div>
       <div
         aria-hidden="true"
         className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.075] mix-blend-multiply"
@@ -152,6 +179,7 @@ export function AnimationPreviewPicker({
   const animRef = useRef<ReturnType<typeof animate> | null>(null);
 
   const flipAngle = useMotionValue(0);
+  const flipDirVal = useMotionValue(1);
   const sheetXProgress = useMotionValue(0);
 
   const leftShadow = useTransform(
@@ -164,8 +192,6 @@ export function AnimationPreviewPicker({
     [-180, -90, -45, 0],
     [0, 0, 0.3, 0.48]
   );
-  const frontBend = useTransform(flipAngle, [-90, -45, 0], [0.38, 0.18, 0]);
-  const backBend = useTransform(flipAngle, [-180, -135, -90], [0, 0.18, 0.38]);
   const sheetX = useTransform(sheetXProgress, [0, 1], ["0%", "-106%"]);
 
   useEffect(() => {
@@ -179,24 +205,27 @@ export function AnimationPreviewPicker({
       ? sampleArtworks.slice(0, 6).map((a, idx) => ({
           id: a.id,
           title: a.title,
-          series: a.series || `Plate 0${idx + 1}`,
+          series: a.series || `Page 0${idx + 1}`,
           year: a.year,
           image: a.image,
+          rotation: a.rotation,
         }))
       : [
           {
             id: "sample-1",
-            title: "Exhibition Plate 01",
+            title: "Exhibition Page 01",
             series: "Traditional Arts",
             year: "2025",
             image: sampleArtworks[0]?.image || "",
+            rotation: sampleArtworks[0]?.rotation,
           },
           {
             id: "sample-2",
-            title: "Exhibition Plate 02",
+            title: "Exhibition Page 02",
             series: "Digital Arts",
             year: "2025",
             image: sampleArtworks[0]?.image || "",
+            rotation: sampleArtworks[0]?.rotation,
           },
         ];
 
@@ -244,13 +273,14 @@ export function AnimationPreviewPicker({
     flightCounterRef.current += 1;
     const id = flightCounterRef.current;
     activeIdRef.current = id;
+    flipDirVal.set(dir);
     setMiniFlight({ id, fromIdx: baseIdx, toIdx: nextIdx, dir });
 
     if (mode === "book-sheet") {
       sheetXProgress.set(dir === 1 ? 0 : 1);
       animRef.current = animate(sheetXProgress, dir === 1 ? 1 : 0, {
-        duration: 0.56,
-        ease: PAPER_EASE,
+        duration: 0.68,
+        ease: SUPPLE_PAPER_EASE,
         onComplete: () => {
           if (activeIdRef.current !== id) return;
           setDemoIdx(nextIdx);
@@ -260,8 +290,8 @@ export function AnimationPreviewPicker({
     } else {
       flipAngle.set(dir === 1 ? 0 : -180);
       animRef.current = animate(flipAngle, dir === 1 ? -180 : 0, {
-        duration: mode === "book-fold" ? 0.62 : 0.72,
-        ease: PAPER_EASE,
+        duration: mode === "book-fold" ? 0.82 : 0.92,
+        ease: SUPPLE_PAPER_EASE,
         onComplete: () => {
           if (activeIdRef.current !== id) return;
           setDemoIdx(nextIdx);
@@ -291,7 +321,7 @@ export function AnimationPreviewPicker({
                 <span>Artwork Swap &amp; Page-Turn Animations (12 Models)</span>
               </p>
               <p className="text-[11px] text-[#38665f]">
-                Plays whenever visitors drag, swipe, or click arrows to flip between artworks (4 physical Paper &amp; Book turns, 4 3D Cards, 4 Ocean reveals).
+                Plays whenever visitors drag, swipe, or click arrows to flip between pages (4 supple Paper &amp; Book turns, 4 3D Cards, 4 Ocean reveals).
               </p>
             </div>
 
@@ -299,7 +329,7 @@ export function AnimationPreviewPicker({
               <button
                 type="button"
                 onClick={() => triggerDemo(-1)}
-                aria-label="Preview slide left"
+                aria-label="Preview flip left"
                 className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#082e29]/16 bg-white text-[#082e29] hover:border-[#136d5f]"
               >
                 <CaretLeft size={12} weight="bold" />
@@ -325,7 +355,7 @@ export function AnimationPreviewPicker({
             }}
           >
             {usesPhysicalPaperDemo ? (
-              /* REAL PHYSICAL 3D DOUBLE-SIDED MINI PAPER FLIP PREVIEW (ZERO FADE!) */
+              /* REAL SUPPLE 3-SEGMENT FLEXIBLE MINI PAPER FLIP PREVIEW */
               <div className="mx-auto max-w-md rounded-[6px] bg-gradient-to-br from-[#124c44] to-[#0e3e37] p-1.5 shadow-lg">
                 <div className="flex items-stretch">
                   <div
@@ -333,14 +363,13 @@ export function AnimationPreviewPicker({
                     className="book-stack-left w-1.5 shrink-0 rounded-l-[2px]"
                   />
                   <div
-                    className="book-paper-surface relative h-32 flex-1 rounded-[2px]"
+                    className="book-paper-surface relative h-40 flex-1 rounded-[2px] sm:h-44"
                     style={{
                       perspective: "1100px",
                       overflow:
                         slideAnimation === "book-sheet" ? "hidden" : "visible",
                     }}
                   >
-                    {/* Center Sewn Spine Line */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#0e2d27]/20"
@@ -356,7 +385,10 @@ export function AnimationPreviewPicker({
                             index={demoIdx % demoSlides.length}
                             total={demoSlides.length}
                           />
-                          <MiniRightCottonPlate slide={activeSlide} />
+                          <MiniRightCottonPage
+                            slide={activeSlide}
+                            pageNumber={(demoIdx % demoSlides.length) + 1}
+                          />
                         </>
                       ) : slideAnimation === "book-sheet" ? (
                         <>
@@ -369,8 +401,13 @@ export function AnimationPreviewPicker({
                             }
                             total={demoSlides.length}
                           />
-                          <MiniRightCottonPlate
+                          <MiniRightCottonPage
                             slide={isFwd ? toSlide : fromSlide}
+                            pageNumber={
+                              ((isFwd ? miniFlight.toIdx : miniFlight.fromIdx) %
+                                demoSlides.length) +
+                              1
+                            }
                           />
                         </>
                       ) : (
@@ -397,8 +434,15 @@ export function AnimationPreviewPicker({
                             />
                           </div>
                           <div className="relative h-full">
-                            <MiniRightCottonPlate
+                            <MiniRightCottonPage
                               slide={isFwd ? toSlide : fromSlide}
+                              pageNumber={
+                                ((isFwd
+                                  ? miniFlight.toIdx
+                                  : miniFlight.fromIdx) %
+                                  demoSlides.length) +
+                                1
+                              }
                             />
                             <motion.div
                               aria-hidden="true"
@@ -414,7 +458,7 @@ export function AnimationPreviewPicker({
                       )}
                     </div>
 
-                    {/* Physical Turning Sheet / 3D Leaf Overlay */}
+                    {/* Supple 3-Segment Flexible Paper Leaf Overlay */}
                     {miniFlight &&
                       (slideAnimation === "book-sheet" ? (
                         <motion.div
@@ -431,50 +475,39 @@ export function AnimationPreviewPicker({
                             }
                             total={demoSlides.length}
                           />
-                          <MiniRightCottonPlate
+                          <MiniRightCottonPage
                             slide={isFwd ? fromSlide : toSlide}
+                            pageNumber={
+                              ((isFwd ? miniFlight.fromIdx : miniFlight.toIdx) %
+                                demoSlides.length) +
+                              1
+                            }
                           />
                         </motion.div>
                       ) : (
-                        <motion.div
-                          key={`mini-leaf-${miniFlight.id}`}
-                          style={{
-                            rotateY: flipAngle,
-                            transformOrigin: "0% 50%",
-                            transformStyle: "preserve-3d",
-                          }}
-                          className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-1/2 will-change-transform"
-                        >
-                          <div
-                            style={{
-                              backfaceVisibility: "hidden",
-                              WebkitBackfaceVisibility: "hidden",
-                              transform: "translateZ(1px)",
-                            }}
-                            className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-md"
-                          >
-                            <MiniRightCottonPlate
+                        <FlexiblePaperLeaf
+                          key={`mini-flex-${miniFlight.id}`}
+                          flipAngle={flipAngle}
+                          flipDir={flipDirVal}
+                          maxAngle={-180}
+                          anchorLeft="50%"
+                          totalWidthClass="w-[16.6667%]"
+                          flexIntensity={
+                            slideAnimation === "book-fold" ? 1.25 : 1
+                          }
+                          frontFace={
+                            <MiniRightCottonPage
                               slide={isFwd ? fromSlide : toSlide}
+                              pageNumber={
+                                ((isFwd
+                                  ? miniFlight.fromIdx
+                                  : miniFlight.toIdx) %
+                                  demoSlides.length) +
+                                1
+                              }
                             />
-                            <motion.div
-                              aria-hidden="true"
-                              style={{
-                                opacity: frontBend,
-                                background:
-                                  "linear-gradient(90deg, rgba(10,32,28,0.3) 0%, rgba(255,253,246,0.24) 40%, rgba(10,32,28,0.16) 100%)",
-                              }}
-                              className="pointer-events-none absolute inset-0 z-30"
-                            />
-                          </div>
-
-                          <div
-                            style={{
-                              backfaceVisibility: "hidden",
-                              WebkitBackfaceVisibility: "hidden",
-                              transform: "rotateY(180deg) translateZ(1px)",
-                            }}
-                            className="absolute inset-0 overflow-hidden border-l border-[#dfd8c9] shadow-md"
-                          >
+                          }
+                          backFace={
                             <MiniLeftCottonPage
                               slide={isFwd ? toSlide : fromSlide}
                               label={presetLabel}
@@ -485,17 +518,8 @@ export function AnimationPreviewPicker({
                               }
                               total={demoSlides.length}
                             />
-                            <motion.div
-                              aria-hidden="true"
-                              style={{
-                                opacity: backBend,
-                                background:
-                                  "linear-gradient(270deg, rgba(10,32,28,0.3) 0%, rgba(255,253,246,0.2) 40%, rgba(10,32,28,0.14) 100%)",
-                              }}
-                              className="pointer-events-none absolute inset-0 z-30"
-                            />
-                          </div>
-                        </motion.div>
+                          }
+                        />
                       ))}
                   </div>
                   <div
@@ -549,19 +573,22 @@ export function AnimationPreviewPicker({
                         {activeSlide.series} · {activeSlide.year}
                       </p>
                       <p className="mt-2 font-mono text-[9px] text-[#55827a]">
-                        Slide 0{(demoIdx % demoSlides.length) + 1} / 0
+                        PAGE 0{(demoIdx % demoSlides.length) + 1} / 0
                         {demoSlides.length}
                       </p>
                     </div>
 
-                    <div className="col-span-6 h-28 bg-[#f9f7f2] p-2">
+                    <div className="col-span-6 h-32 bg-[#f9f7f2] p-2">
                       <div className="flex h-full w-full items-center justify-center overflow-hidden">
                         {activeSlide.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={activeSlide.image}
                             alt={activeSlide.title}
-                            className="h-full w-full object-contain mix-blend-multiply"
+                            style={getArtworkRotationStyle(
+                              activeSlide.rotation
+                            )}
+                            className="max-h-full max-w-full object-contain mix-blend-multiply"
                           />
                         ) : null}
                       </div>

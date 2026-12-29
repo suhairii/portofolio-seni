@@ -12,6 +12,8 @@ import {
   Eye,
   PencilSimple,
   Plus,
+  ArrowCounterClockwise,
+  ArrowClockwise,
 } from "@phosphor-icons/react";
 import {
   FORMAT_ASPECT_MAP,
@@ -26,6 +28,10 @@ import {
   extractPaletteFromUrl,
   prepareArtworkImage,
 } from "@/lib/image-client";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 import {
   PlacementLivePreview,
   type PreviewTab,
@@ -79,6 +85,7 @@ function createBlankArtwork(sections: PortfolioSection[]): Artwork {
     aspectClass: FORMAT_ASPECT_MAP.poster,
     description: "",
     palette: ["#D2E0E3", "#6FAAB0", "#1E5966", "#DF8334"],
+    rotation: 0,
     sectionId: defaultSec?.id,
     groupId: defaultGrp?.id,
     heroSlot: null,
@@ -383,12 +390,13 @@ export function ArtworkFormModal({
                   }`}
                 >
                   {form.image ? (
-                    <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-md border border-[#082e29]/12 bg-white">
+                    <div className="book-paper-surface relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#082e29]/15 p-1.5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={form.image}
                         alt={form.title || "Artwork preview"}
-                        className="h-full w-full object-cover"
+                        style={getArtworkRotationStyle(form.rotation)}
+                        className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-200"
                       />
                     </div>
                   ) : (
@@ -473,6 +481,109 @@ export function ArtworkFormModal({
                     placeholder="/artworks/... or https://..."
                     className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-white px-3 py-2 text-xs text-[#082e29] placeholder:text-[#6c928b] focus:border-[#136d5f] focus:outline-none"
                   />
+                </div>
+
+                {/* Book Image Rotation Controls */}
+                <div className="mt-3 rounded-xl border border-[#082e29]/12 bg-white p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-[#082e29]">
+                        Book Image Rotation
+                      </p>
+                      <p className="text-[11px] text-[#3b6a62]">
+                        Rotate sideways photos or fine-straighten how this artwork sits on the book page.
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#edf7f4] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#136d5f]">
+                      {normalizeRotationDeg(form.rotation) > 0
+                        ? `+${normalizeRotationDeg(form.rotation)}`
+                        : normalizeRotationDeg(form.rotation)}
+                      &deg;
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          rotation: normalizeRotationDeg(
+                            (prev.rotation ?? 0) - 90
+                          ),
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 rounded-full border border-[#082e29]/16 bg-[#f7fcfa] px-3 py-1.5 text-[11px] font-medium text-[#082e29] transition-colors hover:border-[#136d5f]"
+                    >
+                      <ArrowCounterClockwise size={13} weight="bold" />
+                      <span>-90&deg;</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          rotation: normalizeRotationDeg(
+                            (prev.rotation ?? 0) + 90
+                          ),
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 rounded-full border border-[#082e29]/16 bg-[#f7fcfa] px-3 py-1.5 text-[11px] font-medium text-[#082e29] transition-colors hover:border-[#136d5f]"
+                    >
+                      <ArrowClockwise size={13} weight="bold" />
+                      <span>+90&deg;</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          rotation: normalizeRotationDeg(
+                            (prev.rotation ?? 0) + 180
+                          ),
+                        }))
+                      }
+                      className="rounded-full border border-[#082e29]/16 bg-[#f7fcfa] px-3 py-1.5 text-[11px] font-medium text-[#082e29] transition-colors hover:border-[#136d5f]"
+                    >
+                      180&deg; Flip
+                    </button>
+                    <button
+                      type="button"
+                      disabled={normalizeRotationDeg(form.rotation) === 0}
+                      onClick={() =>
+                        setForm((prev) => ({ ...prev, rotation: 0 }))
+                      }
+                      className="ml-auto rounded-full border border-[#082e29]/14 bg-white px-3 py-1.5 text-[11px] font-medium text-[#3b6a62] transition-colors hover:border-[#136d5f] hover:text-[#082e29] disabled:opacity-40"
+                    >
+                      Reset 0&deg;
+                    </button>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-3">
+                    <span className="font-mono text-[10px] text-[#5c7872]">
+                      -180&deg;
+                    </span>
+                    <input
+                      type="range"
+                      min={-180}
+                      max={180}
+                      step={1}
+                      aria-label="Fine artwork rotation in degrees"
+                      value={normalizeRotationDeg(form.rotation)}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          rotation: normalizeRotationDeg(
+                            Number(e.target.value)
+                          ),
+                        }))
+                      }
+                      className="h-1.5 flex-1 cursor-pointer accent-[#136d5f]"
+                    />
+                    <span className="font-mono text-[10px] text-[#5c7872]">
+                      +180&deg;
+                    </span>
+                  </div>
                 </div>
               </div>
 

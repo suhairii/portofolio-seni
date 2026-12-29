@@ -103,6 +103,8 @@ export interface Artwork {
   aspectClass: string;
   description: string;
   palette: [string, string, string, string];
+  /** Optional book/gallery image rotation in degrees (-180 to 180) */
+  rotation?: number;
   /** V2+ dynamic section & sub-group placement */
   sectionId?: string;
   groupId?: string;

@@ -274,7 +274,7 @@ export function EditorialBoardHero({
 
                 <span className="font-mono text-xs text-[var(--sea-muted)]">
                   {bookOpen
-                    ? `Plate ${String(
+                    ? `Page ${String(
                         (bookPageIdx % bookPages.length) + 1
                       ).padStart(2, "0")} / ${String(bookPages.length).padStart(
                         2,
