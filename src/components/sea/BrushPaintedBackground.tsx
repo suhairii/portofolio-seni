@@ -73,10 +73,10 @@ export function BrushPaintedBackground({
             x2={isRtl ? "0%" : "100%"}
             y2="0%"
           >
-            <stop offset="0%" stopColor="#167c6c" stopOpacity="0" />
-            <stop offset="22%" stopColor="#167c6c" stopOpacity="0.14" />
-            <stop offset="72%" stopColor="#58b2a2" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#9ad8ca" stopOpacity="0" />
+            <stop offset="0%" stopColor="#156e94" stopOpacity="0" />
+            <stop offset="22%" stopColor="#156e94" stopOpacity="0.14" />
+            <stop offset="72%" stopColor="#48aac2" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#8ed0e6" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient
@@ -86,22 +86,22 @@ export function BrushPaintedBackground({
             x2={isRtl ? "100%" : "0%"}
             y2="0%"
           >
-            <stop offset="0%" stopColor="#126a5d" stopOpacity="0" />
-            <stop offset="25%" stopColor="#126a5d" stopOpacity="0.12" />
-            <stop offset="75%" stopColor="#6bc0b1" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#bce3d8" stopOpacity="0" />
+            <stop offset="0%" stopColor="#125d82" stopOpacity="0" />
+            <stop offset="25%" stopColor="#125d82" stopOpacity="0.12" />
+            <stop offset="75%" stopColor="#58b4c4" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#b0dcf0" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient id={`shanshui-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1c7c6d" stopOpacity="0.14" />
-            <stop offset="68%" stopColor="#72c1b3" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#e2f3ec" stopOpacity="0" />
+            <stop offset="0%" stopColor="#1a6f94" stopOpacity="0.14" />
+            <stop offset="68%" stopColor="#66b4ce" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#dceef7" stopOpacity="0" />
           </linearGradient>
 
           <linearGradient id={`shaft-${safeId}`} x1="50%" y1="0%" x2="50%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
-            <stop offset="65%" stopColor="#e4f5ef" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#cde9e0" stopOpacity="0" />
+            <stop offset="65%" stopColor="#e0f2fa" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#c6e5f4" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -147,7 +147,7 @@ export function BrushPaintedBackground({
             />
             <motion.path
               d="M-20 240 C256 178, 546 288, 864 216 C1122 158, 1298 228, 1460 186"
-              stroke="#177a6b"
+              stroke="#146c8e"
               strokeOpacity="0.22"
               strokeWidth="1.9"
               strokeLinecap="round"
@@ -193,7 +193,7 @@ export function BrushPaintedBackground({
             />
             <motion.path
               d="M1460 280 C1186 222, 916 332, 616 268 C338 208, 152 290, -20 252"
-              stroke="#146c5f"
+              stroke="#126284"
               strokeOpacity="0.2"
               strokeWidth="1.8"
               strokeLinecap="round"
@@ -215,7 +215,7 @@ export function BrushPaintedBackground({
             {/* Luminous deep-sea brush washes glowing softly against deeper emerald water */}
             <motion.path
               d="M-30 230 C270 172, 560 278, 890 206 C1140 152, 1300 220, 1470 182"
-              stroke="#9ee2d4"
+              stroke="#92d6ec"
               strokeOpacity="0.12"
               strokeWidth="32"
               strokeLinecap="round"
@@ -223,7 +223,7 @@ export function BrushPaintedBackground({
             />
             <motion.path
               d="M-20 224 C274 166, 564 272, 894 200 C1142 146, 1302 214, 1460 176"
-              stroke="#daf5ee"
+              stroke="#d4f1fc"
               strokeOpacity="0.24"
               strokeWidth="1.6"
               strokeLinecap="round"

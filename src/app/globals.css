@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* V10 Vertical Ocean Descent (1 notch deeper & progressively darker with depth) */
-  --sea-surface: #ddf0ea;
-  --sea-celadon: #b4ddd2;
-  --sea-mid: #78b8ac;
-  --sea-deep: #397f76;
-  --sea-abyss: #17443f;
-  --sea-paper: #f8fcfa;
-  --sea-emerald: #136d5f;
-  --sea-ink: #082e29;
-  --sea-muted: #245750;
-  --sea-light-ink: #eff8f5;
-  --sea-light-muted: #c2e3da;
-  --sea-line: rgba(8, 46, 41, 0.14);
-  --sea-line-deep: rgba(239, 248, 245, 0.18);
+  /* V27 Ocean Blue Bathymetry with Subtle Sea-Green / Turquoise Touches */
+  --sea-surface: #dceef7;
+  --sea-celadon: #a8d7e8;
+  --sea-mid: #6cb0ce;
+  --sea-deep: #296b8f;
+  --sea-abyss: #113854;
+  --sea-paper: #f6fbfe;
+  --sea-emerald: #0e6e85;
+  --sea-ink: #08263a;
+  --sea-muted: #24506b;
+  --sea-light-ink: #eef7fc;
+  --sea-light-muted: #bddced;
+  --sea-line: rgba(8, 38, 58, 0.14);
+  --sea-line-deep: rgba(238, 247, 252, 0.18);
   --accent-sun: #e48a3b;
   --accent-glow: #f2aa5c;
 }
@@ -31,7 +31,7 @@
 }
 
 html {
-  background-color: #ddf0ea;
+  background-color: #dceef7;
   color: var(--sea-ink);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -39,19 +39,19 @@ html {
 }
 
 body {
-  /* V20 Two-World Vertical Ocean Bathymetry:
-     Above-Water Sunlit Sky Mist (Hero) -> Horizon Waterline -> Sunlit Shallow Turquoise -> Pelagic Teal -> Deep Emerald -> Abyssal Reef Floor */
+  /* V27 Two-World Ocean Blue Bathymetry (with subtle sea-green coastal undertones):
+     Sunlit Coastal Sky -> Seamless Horizon Waterline -> Sunlit Ocean Cerulean -> Pelagic Ocean Blue -> Deep Marine Navy */
   background: linear-gradient(
     180deg,
-    #eef7f4 0%,
-    #e4f3ee 10%,
-    #daeee7 16%,
-    #a8d8cc 22%,
-    #88c5b8 36%,
-    #5ea99d 54%,
-    #31746b 72%,
-    #1c514a 87%,
-    #113430 100%
+    #edf6fb 0%,
+    #e0eff7 10%,
+    #cfe7f3 16%,
+    #96cbe0 22%,
+    #71b2ce 36%,
+    #428cb0 54%,
+    #236186 72%,
+    #144260 87%,
+    #0c293f 100%
   );
   color: var(--sea-ink);
   font-family: var(--font-sans);
@@ -60,8 +60,8 @@ body {
 }
 
 ::selection {
-  background-color: #136d5f;
-  color: #f8fcfa;
+  background-color: #0e6e85;
+  color: #f6fbfe;
 }
 
 /* Hide scrollbars cleanly for tactile horizontal art rails */
@@ -176,28 +176,28 @@ body {
 /* Museum archival print elevation */
 .art-plate {
   box-shadow:
-    0 24px 48px -20px rgba(6, 36, 32, 0.28),
-    0 6px 16px -8px rgba(6, 36, 32, 0.16);
+    0 24px 48px -20px rgba(6, 32, 52, 0.28),
+    0 6px 16px -8px rgba(6, 32, 52, 0.16);
 }
 
 .art-plate-soft {
   box-shadow:
-    0 16px 32px -16px rgba(6, 36, 32, 0.24),
-    0 4px 12px -6px rgba(6, 36, 32, 0.13);
+    0 16px 32px -16px rgba(6, 32, 52, 0.24),
+    0 4px 12px -6px rgba(6, 32, 52, 0.13);
 }
 
 /* Flat-lay editorial book shadow & spine realism (100% pure CSS 2D) */
 .book-cover-shadow {
   box-shadow:
-    -12px 20px 38px -12px rgba(6, 36, 32, 0.34),
-    -3px 5px 12px -3px rgba(6, 36, 32, 0.18),
+    -12px 20px 38px -12px rgba(6, 32, 52, 0.34),
+    -3px 5px 12px -3px rgba(6, 32, 52, 0.18),
     inset 12px 0 18px -12px rgba(255, 255, 255, 0.35);
 }
 
 .book-spread-shadow {
   box-shadow:
-    0 26px 50px -18px rgba(6, 36, 32, 0.34),
-    0 8px 18px -8px rgba(6, 36, 32, 0.18);
+    0 26px 50px -18px rgba(6, 32, 52, 0.34),
+    0 8px 18px -8px rgba(6, 32, 52, 0.18);
 }
 
 /* =========================================================================
@@ -711,6 +711,27 @@ body {
   }
 }
 
+/* V27 Gentle Rising & Falling Liquid Swell Plume beside Segments 6-7 */
+@keyframes waterSwellA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(5px, -5px, 0) scaleY(1.022);
+  }
+}
+
+@keyframes waterSwellB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(-5px, 4.5px, 0) scaleY(0.982);
+  }
+}
+
 .animate-sun-breathe {
   animation: sunBreathe 9s ease-in-out infinite;
 }
@@ -888,6 +909,16 @@ body {
 .animate-ocean-glide-c {
   animation: oceanGlideC 18s ease-in-out -1.5s infinite;
 }
+.animate-water-swell-a {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: waterSwellA 9.5s ease-in-out infinite;
+}
+.animate-water-swell-b {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: waterSwellB 12s ease-in-out -3.4s infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -939,7 +970,9 @@ body {
   .animate-droplet-float-b,
   .animate-ocean-glide-a,
   .animate-ocean-glide-b,
-  .animate-ocean-glide-c {
+  .animate-ocean-glide-c,
+  .animate-water-swell-a,
+  .animate-water-swell-b {
     animation: none !important;
   }
 }

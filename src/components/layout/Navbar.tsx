@@ -72,8 +72,8 @@ export function Navbar({
         !scrolled
           ? "border-b border-transparent bg-transparent"
           : inDeepWater
-          ? "border-b border-[#eff8f5]/15 bg-[#1b504a]/88 backdrop-blur-md"
-          : "border-b border-[var(--sea-line)] bg-[#ddf0ea]/88 backdrop-blur-md"
+          ? "border-b border-[#eef7fc]/15 bg-[#15415e]/88 backdrop-blur-md"
+          : "border-b border-[var(--sea-line)] bg-[#dff0f8]/88 backdrop-blur-md"
       }`}
     >
       <nav
@@ -91,7 +91,7 @@ export function Navbar({
 
         <div
           className={`typo-nav-link no-scrollbar flex items-center gap-5 overflow-x-auto font-medium transition-colors duration-300 sm:gap-8 ${
-            inDeepWater ? "text-[#c4e4db]" : "text-[var(--sea-muted)]"
+            inDeepWater ? "text-[#c0e0f0]" : "text-[var(--sea-muted)]"
           }`}
         >
           {cappedItems.map((item) => (
@@ -106,7 +106,7 @@ export function Navbar({
             >
               {item.label}
               <SumiBrushUnderline
-                color={inDeepWater ? "#f2aa5c" : "#136d5f"}
+                color={inDeepWater ? "#f2aa5c" : "#0e6e85"}
               />
             </a>
           ))}

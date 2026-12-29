@@ -20,7 +20,7 @@ interface HoveredSilkItem {
 
 /**
  * Varied translucent refractive glass water pearls drifting gently outside the
- * centrifugal bends of the S-curve and along all 3 Pink-zone wispy water waves
+ * centrifugal bends of the S-curve and around the rising/falling Seg 6-7 water swell
  * (strictly positioned outside artwork faces so zero paintings are obscured).
  */
 const LIQUID_PEARLS: Array<{
@@ -32,54 +32,51 @@ const LIQUID_PEARLS: Array<{
 }> = [
   // Turn 1 outer sky pocket
   { cx: 518, cy: 36, r: 3.4, op: 0.78, group: "a" },
-  { cx: 544, cy: 62, r: 4.6, op: 0.84, group: "b" },
-  { cx: 562, cy: 92, r: 2.3, op: 0.66, group: "a" },
-  { cx: 534, cy: 118, r: 3.0, op: 0.74, group: "b" },
-  { cx: 576, cy: 48, r: 1.8, op: 0.6, group: "a" },
-  // Pink Zone 1 (Upper-left gap: under Seg 1 -> left of Seg 3)
-  { cx: 158, cy: 204, r: 2.6, op: 0.68, group: "b" },
-  { cx: 208, cy: 184, r: 3.6, op: 0.76, group: "a" },
-  { cx: 266, cy: 222, r: 4.2, op: 0.8, group: "b" },
-  { cx: 248, cy: 274, r: 2.4, op: 0.66, group: "a" },
-  { cx: 268, cy: 328, r: 3.4, op: 0.74, group: "b" },
-  { cx: 292, cy: 374, r: 2.1, op: 0.62, group: "a" },
-  // Pink Zone 2 (Mid-right flank: outside Seg 2 -> around Turn 3 -> under Seg 4)
-  { cx: 564, cy: 196, r: 2.8, op: 0.7, group: "a" },
-  { cx: 632, cy: 238, r: 3.8, op: 0.78, group: "b" },
-  { cx: 678, cy: 294, r: 5.0, op: 0.84, group: "a" },
-  { cx: 704, cy: 338, r: 2.6, op: 0.68, group: "b" },
-  { cx: 684, cy: 392, r: 4.1, op: 0.8, group: "a" },
-  { cx: 644, cy: 454, r: 3.2, op: 0.74, group: "b" },
-  { cx: 572, cy: 508, r: 2.4, op: 0.64, group: "a" },
-  // Turn 4 grand left swirl
-  { cx: 118, cy: 502, r: 3.5, op: 0.76, group: "b" },
-  { cx: 56, cy: 536, r: 4.8, op: 0.82, group: "a" },
-  { cx: 22, cy: 582, r: 5.4, op: 0.86, group: "b" },
-  { cx: 14, cy: 626, r: 2.7, op: 0.68, group: "a" },
-  { cx: 46, cy: 662, r: 3.6, op: 0.76, group: "b" },
-  { cx: 98, cy: 674, r: 2.2, op: 0.62, group: "a" },
-  // Pink Zone 3 (Lower horizontal wave under Seg 5)
-  { cx: 142, cy: 874, r: 2.8, op: 0.7, group: "a" },
-  { cx: 236, cy: 898, r: 3.8, op: 0.76, group: "b" },
-  { cx: 342, cy: 876, r: 2.4, op: 0.66, group: "a" },
-  { cx: 458, cy: 904, r: 4.0, op: 0.78, group: "b" },
-  { cx: 564, cy: 882, r: 2.7, op: 0.68, group: "a" },
-  // Turn 5 grand right swirl
-  { cx: 952, cy: 664, r: 4.6, op: 0.82, group: "b" },
-  { cx: 984, cy: 716, r: 5.2, op: 0.84, group: "a" },
-  { cx: 992, cy: 764, r: 2.8, op: 0.7, group: "b" },
-  { cx: 944, cy: 816, r: 3.8, op: 0.76, group: "a" },
-  // Turn 6 & ocean plunge splash zone
-  { cx: 614, cy: 916, r: 4.0, op: 0.8, group: "b" },
-  { cx: 602, cy: 964, r: 2.8, op: 0.7, group: "a" },
-  { cx: 664, cy: 1004, r: 3.4, op: 0.74, group: "b" },
-  { cx: 958, cy: 1018, r: 4.8, op: 0.84, group: "a" },
-  { cx: 992, cy: 1084, r: 3.6, op: 0.78, group: "b" },
+  { cx: 544, cy: 62, r: 4.4, op: 0.84, group: "b" },
+  { cx: 560, cy: 94, r: 2.3, op: 0.66, group: "a" },
+  { cx: 530, cy: 120, r: 2.9, op: 0.74, group: "b" },
+  // Below Seg 1 & Turn 2 lower water lip
+  { cx: 146, cy: 198, r: 2.4, op: 0.68, group: "b" },
+  { cx: 248, cy: 194, r: 3.1, op: 0.74, group: "a" },
+  { cx: 294, cy: 220, r: 2.5, op: 0.66, group: "b" },
+  // Turn 3 right outer spray pocket
+  { cx: 634, cy: 304, r: 3.6, op: 0.78, group: "a" },
+  { cx: 656, cy: 344, r: 4.6, op: 0.84, group: "b" },
+  { cx: 644, cy: 386, r: 2.6, op: 0.68, group: "a" },
+  { cx: 598, cy: 422, r: 3.0, op: 0.72, group: "b" },
+  // Turn 4 grand left swirl & left sheer wrap
+  { cx: 112, cy: 506, r: 3.4, op: 0.76, group: "b" },
+  { cx: 48, cy: 542, r: 4.4, op: 0.82, group: "a" },
+  { cx: 20, cy: 592, r: 5.0, op: 0.86, group: "b" },
+  { cx: 24, cy: 658, r: 2.8, op: 0.7, group: "a" },
+  { cx: 34, cy: 764, r: 3.4, op: 0.74, group: "b" },
+  { cx: 56, cy: 848, r: 2.4, op: 0.64, group: "a" },
+  // Lower edge of Seg 5 horizontal water ribbon
+  { cx: 158, cy: 874, r: 2.6, op: 0.7, group: "a" },
+  { cx: 274, cy: 894, r: 3.6, op: 0.76, group: "b" },
+  { cx: 384, cy: 878, r: 2.3, op: 0.66, group: "a" },
+  { cx: 492, cy: 896, r: 3.8, op: 0.78, group: "b" },
+  { cx: 584, cy: 882, r: 2.5, op: 0.68, group: "a" },
+  // Turn 5 grand right swirl & outer right wrap
+  { cx: 952, cy: 668, r: 4.4, op: 0.82, group: "b" },
+  { cx: 980, cy: 724, r: 5.0, op: 0.84, group: "a" },
+  { cx: 974, cy: 786, r: 2.8, op: 0.72, group: "b" },
+  { cx: 940, cy: 842, r: 3.5, op: 0.76, group: "a" },
+  // Rising/falling translucent water swell left of Seg 6-7 & Turn 6 plunge
+  { cx: 224, cy: 1054, r: 2.8, op: 0.7, group: "a" },
+  { cx: 356, cy: 1004, r: 3.6, op: 0.76, group: "b" },
+  { cx: 446, cy: 966, r: 4.2, op: 0.82, group: "a" },
+  { cx: 518, cy: 992, r: 2.6, op: 0.7, group: "b" },
+  { cx: 576, cy: 948, r: 3.8, op: 0.8, group: "a" },
+  { cx: 558, cy: 1044, r: 2.5, op: 0.68, group: "b" },
+  { cx: 418, cy: 1088, r: 3.2, op: 0.74, group: "a" },
+  { cx: 962, cy: 1022, r: 4.6, op: 0.84, group: "b" },
+  { cx: 992, cy: 1086, r: 3.4, op: 0.78, group: "a" },
 ];
 
 /**
  * Sleek angled teardrop splash droplets flying tangentially off outer bends
- * and Pink-zone waves to impart authentic dynamic watercolor splash motion.
+ * to impart authentic dynamic liquid-silk motion.
  */
 const LIQUID_TEARDROPS: Array<{
   x: number;
@@ -89,20 +86,18 @@ const LIQUID_TEARDROPS: Array<{
   op: number;
   group: "a" | "b";
 }> = [
-  { x: 548, y: 38, rot: 28, scale: 1.05, op: 0.78, group: "a" },
-  { x: 560, y: 112, rot: 132, scale: 0.88, op: 0.7, group: "b" },
-  { x: 244, y: 204, rot: -148, scale: 0.92, op: 0.72, group: "a" },
-  { x: 258, y: 356, rot: -162, scale: 0.85, op: 0.68, group: "b" },
-  { x: 664, y: 266, rot: 36, scale: 1.15, op: 0.82, group: "a" },
-  { x: 702, y: 364, rot: 88, scale: 1.0, op: 0.76, group: "b" },
-  { x: 662, y: 478, rot: 138, scale: 0.92, op: 0.72, group: "a" },
-  { x: 38, y: 556, rot: -128, scale: 1.18, op: 0.82, group: "b" },
-  { x: 24, y: 642, rot: 156, scale: 0.96, op: 0.74, group: "a" },
-  { x: 302, y: 892, rot: -84, scale: 0.9, op: 0.7, group: "b" },
-  { x: 974, y: 686, rot: 46, scale: 1.16, op: 0.82, group: "a" },
-  { x: 978, y: 782, rot: 126, scale: 0.95, op: 0.74, group: "b" },
-  { x: 604, y: 942, rot: -158, scale: 1.0, op: 0.76, group: "a" },
-  { x: 984, y: 1052, rot: 112, scale: 1.14, op: 0.82, group: "b" },
+  { x: 546, y: 40, rot: 28, scale: 1.0, op: 0.76, group: "a" },
+  { x: 554, y: 110, rot: 132, scale: 0.86, op: 0.7, group: "b" },
+  { x: 646, y: 312, rot: 40, scale: 1.08, op: 0.8, group: "a" },
+  { x: 654, y: 374, rot: 114, scale: 0.92, op: 0.74, group: "b" },
+  { x: 34, y: 558, rot: -128, scale: 1.12, op: 0.82, group: "b" },
+  { x: 26, y: 642, rot: 158, scale: 0.94, op: 0.74, group: "a" },
+  { x: 326, y: 894, rot: -84, scale: 0.88, op: 0.7, group: "b" },
+  { x: 972, y: 688, rot: 46, scale: 1.12, op: 0.82, group: "a" },
+  { x: 972, y: 784, rot: 126, scale: 0.94, op: 0.74, group: "b" },
+  { x: 472, y: 978, rot: 24, scale: 0.92, op: 0.74, group: "a" },
+  { x: 590, y: 954, rot: -154, scale: 0.98, op: 0.76, group: "b" },
+  { x: 984, y: 1054, rot: 112, scale: 1.1, op: 0.82, group: "a" },
 ];
 
 /**
@@ -353,108 +348,124 @@ export function SilkFilmstripHero({
               <rect x="880" y="936" width="115" height="206" fill="url(#v25-g7-r)" />
             </mask>
 
-            {/* 3. 3D CYLINDRICAL SILK-FOLD LIGHTING */}
+            {/* 3. 3D CYLINDRICAL SILK-FOLD LIGHTING (Ocean Blue subtle tint) */}
             <linearGradient id="v25-shade-r" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#fffef8" stopOpacity="0.04" />
               <stop offset="50%" stopColor="#fffef8" stopOpacity="0.14" />
-              <stop offset="78%" stopColor="#0e4d44" stopOpacity="0.04" />
-              <stop offset="100%" stopColor="#07312b" stopOpacity="0.24" />
+              <stop offset="78%" stopColor="#0c4260" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#07273c" stopOpacity="0.24" />
             </linearGradient>
             <linearGradient id="v25-shade-both" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#07312b" stopOpacity="0.24" />
-              <stop offset="14%" stopColor="#0e4d44" stopOpacity="0.04" />
+              <stop offset="0%" stopColor="#07273c" stopOpacity="0.24" />
+              <stop offset="14%" stopColor="#0c4260" stopOpacity="0.04" />
               <stop offset="54%" stopColor="#fffef8" stopOpacity="0.14" />
-              <stop offset="84%" stopColor="#0e4d44" stopOpacity="0.05" />
-              <stop offset="100%" stopColor="#07312b" stopOpacity="0.24" />
+              <stop offset="84%" stopColor="#0c4260" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#07273c" stopOpacity="0.24" />
             </linearGradient>
             <linearGradient id="v25-shade-l" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#07312b" stopOpacity="0.22" />
-              <stop offset="18%" stopColor="#0e4d44" stopOpacity="0.04" />
+              <stop offset="0%" stopColor="#07273c" stopOpacity="0.22" />
+              <stop offset="18%" stopColor="#0c4260" stopOpacity="0.04" />
               <stop offset="58%" stopColor="#fffef8" stopOpacity="0.12" />
               <stop offset="100%" stopColor="#fffef8" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="v25-shade-inner" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#07312b" stopOpacity="0.26" />
-              <stop offset="48%" stopColor="#0e4d44" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#07312b" stopOpacity="0.2" />
+              <stop offset="0%" stopColor="#07273c" stopOpacity="0.26" />
+              <stop offset="48%" stopColor="#0c4260" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#07273c" stopOpacity="0.2" />
             </linearGradient>
 
-            {/* 4. V26 PAINTERLY 3D GLASSY LIQUID-SILK GRADIENTS & SOFT MIST FILTERS */}
+            {/* 4. V27 OCEAN BLUE + SEA-GREEN TOUCH LIQUID-SILK GRADIENTS */}
             <linearGradient id="v25-under-wash" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#daf3ec" stopOpacity="0.34" />
-              <stop offset="42%" stopColor="#8ed5c9" stopOpacity="0.38" />
-              <stop offset="82%" stopColor="#58b8ae" stopOpacity="0.42" />
-              <stop offset="100%" stopColor="#3c9b94" stopOpacity="0.28" />
+              <stop offset="0%" stopColor="#d8effa" stopOpacity="0.36" />
+              <stop offset="40%" stopColor="#7ccae5" stopOpacity="0.38" />
+              <stop offset="76%" stopColor="#48b3c2" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#2a8ab6" stopOpacity="0.3" />
             </linearGradient>
 
-            {/* Shaded marine-teal underside trough giving real 3D liquid volume (anti-flat!) */}
+            {/* Shaded deep ocean-blue underside trough giving authentic 3D liquid depth */}
             <linearGradient id="v26-under-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#1c7a82" stopOpacity="0.28" />
-              <stop offset="48%" stopColor="#14656e" stopOpacity="0.42" />
-              <stop offset="100%" stopColor="#26878d" stopOpacity="0.26" />
+              <stop offset="0%" stopColor="#1b6f9a" stopOpacity="0.3" />
+              <stop offset="48%" stopColor="#115580" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="#1f7b96" stopOpacity="0.28" />
             </linearGradient>
 
-            {/* Primary translucent glassy sea-water body */}
+            {/* Primary luminous glassy Ocean Blue body with subtle turquoise sea-green glint */}
             <linearGradient id="v26-liquid-body" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
-              <stop offset="28%" stopColor="#c8f4ec" stopOpacity="0.62" />
-              <stop offset="62%" stopColor="#5bc0b8" stopOpacity="0.52" />
-              <stop offset="86%" stopColor="#329699" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#dcf9f4" stopOpacity="0.64" />
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.74" />
+              <stop offset="28%" stopColor="#bee9fa" stopOpacity="0.64" />
+              <stop offset="60%" stopColor="#4eaed4" stopOpacity="0.54" />
+              <stop offset="84%" stopColor="#359aa8" stopOpacity="0.46" />
+              <stop offset="100%" stopColor="#daf5ff" stopOpacity="0.64" />
             </linearGradient>
 
-            {/* Secondary interwoven translucent aqua current */}
+            {/* Secondary interwoven translucent cerulean-aqua current */}
             <linearGradient id="v26-liquid-mid" x1="0%" y1="10%" x2="100%" y2="90%">
-              <stop offset="0%" stopColor="#dffaf5" stopOpacity="0.56" />
-              <stop offset="46%" stopColor="#46a9a4" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#8ce0d6" stopOpacity="0.52" />
+              <stop offset="0%" stopColor="#def6ff" stopOpacity="0.58" />
+              <stop offset="46%" stopColor="#3898c2" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#6ecbd4" stopOpacity="0.52" />
             </linearGradient>
 
             {/* Luminous sunlit crest sheen */}
             <linearGradient id="v26-liquid-crest" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.12" />
-              <stop offset="34%" stopColor="#ffffff" stopOpacity="0.92" />
-              <stop offset="72%" stopColor="#d2f7ef" stopOpacity="0.64" />
+              <stop offset="34%" stopColor="#ffffff" stopOpacity="0.94" />
+              <stop offset="72%" stopColor="#cceffa" stopOpacity="0.66" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0.1" />
             </linearGradient>
 
-            {/* Gossamer tapered watercolor wave veil for the 3 Pink zones */}
-            <linearGradient id="v26-pink-wisp" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#e8fcf8" stopOpacity="0.06" />
-              <stop offset="24%" stopColor="#ccf4ec" stopOpacity="0.54" />
-              <stop offset="56%" stopColor="#5abcb6" stopOpacity="0.46" />
-              <stop offset="82%" stopColor="#dcf9f3" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.05" />
+            {/* Delicate gossamer translucent veil for the lower-edge S-curve & outer wraps */}
+            <linearGradient id="v27-lower-veil" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ecf9ff" stopOpacity="0.06" />
+              <stop offset="24%" stopColor="#bce8fa" stopOpacity="0.54" />
+              <stop offset="56%" stopColor="#46a9cf" stopOpacity="0.46" />
+              <stop offset="82%" stopColor="#4bb6b2" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
             </linearGradient>
 
-            {/* Subtle shaded belly for Pink-zone thin waves so they feel 3D & organic */}
-            <linearGradient id="v26-pink-depth" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#26858b" stopOpacity="0" />
-              <stop offset="38%" stopColor="#1b747c" stopOpacity="0.34" />
-              <stop offset="72%" stopColor="#2d8e92" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#26858b" stopOpacity="0" />
+            {/* Subtle shaded ocean-blue depth for lower S-curve edge */}
+            <linearGradient id="v27-lower-depth" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1c749e" stopOpacity="0" />
+              <stop offset="38%" stopColor="#14608c" stopOpacity="0.34" />
+              <stop offset="74%" stopColor="#26839b" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#1c749e" stopOpacity="0" />
+            </linearGradient>
+
+            {/* Rising & falling silky layered translucent water plume beside Seg 6-7 */}
+            <linearGradient id="v27-swell-a" x1="12%" y1="0%" x2="72%" y2="100%">
+              <stop offset="0%" stopColor="#b8e8fa" stopOpacity="0.48" />
+              <stop offset="28%" stopColor="#46a7ce" stopOpacity="0.54" />
+              <stop offset="64%" stopColor="#2c8ab3" stopOpacity="0.46" />
+              <stop offset="88%" stopColor="#49b4b4" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#96cbe0" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="v27-swell-b" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stopColor="#8cd6ee" stopOpacity="0.46" />
+              <stop offset="32%" stopColor="#257da8" stopOpacity="0.56" />
+              <stop offset="70%" stopColor="#1c6790" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="#71b2ce" stopOpacity="0" />
             </linearGradient>
 
             {/* Continuous downhill sunlit flow glint */}
             <linearGradient id="v26-flow-glint" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-              <stop offset="50%" stopColor="#e6fcf8" stopOpacity="0.86" />
-              <stop offset="100%" stopColor="#c4f4ec" stopOpacity="0.78" />
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.94" />
+              <stop offset="50%" stopColor="#e4f8ff" stopOpacity="0.88" />
+              <stop offset="100%" stopColor="#bceafa" stopOpacity="0.8" />
             </linearGradient>
 
             {/* Refractive glass water pearl sphere */}
             <radialGradient id="v26-pearl-glass" cx="34%" cy="30%" r="68%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-              <stop offset="36%" stopColor="#d8f8f2" stopOpacity="0.72" />
-              <stop offset="74%" stopColor="#66c2b9" stopOpacity="0.38" />
-              <stop offset="100%" stopColor="#1d777e" stopOpacity="0.28" />
+              <stop offset="36%" stopColor="#d4f3fe" stopOpacity="0.74" />
+              <stop offset="74%" stopColor="#58b4d8" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#16608b" stopOpacity="0.3" />
             </radialGradient>
 
             {/* Glossy translucent water teardrop */}
             <linearGradient id="v26-teardrop" x1="25%" y1="15%" x2="80%" y2="95%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0.94" />
-              <stop offset="48%" stopColor="#b2ece4" stopOpacity="0.68" />
-              <stop offset="100%" stopColor="#2c8e94" stopOpacity="0.38" />
+              <stop offset="48%" stopColor="#a8e2f8" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#237ca8" stopOpacity="0.4" />
             </linearGradient>
 
             <filter id="v25-aura-blur" x="-15%" y="-10%" width="130%" height="120%">
@@ -494,7 +505,7 @@ export function SilkFilmstripHero({
                 onMouseLeave={() => setHovered(null)}
                 className="cursor-pointer outline-none"
               >
-                <rect x="80" y="0" width="416" height="220" fill="#e6f1ed" />
+                <rect x="80" y="0" width="416" height="220" fill="#e4f0f6" />
                 <image
                   href={seg1.image}
                   x="80"
@@ -523,7 +534,7 @@ export function SilkFilmstripHero({
                 onMouseLeave={() => setHovered(null)}
                 className="cursor-pointer outline-none"
               >
-                <rect x="316" y="100" width="178" height="184" fill="#e6f1ed" />
+                <rect x="316" y="100" width="178" height="184" fill="#e4f0f6" />
                 <image
                   href={seg2.image}
                   x="316"
@@ -552,7 +563,7 @@ export function SilkFilmstripHero({
                 onMouseLeave={() => setHovered(null)}
                 className="cursor-pointer outline-none"
               >
-                <rect x="316" y="210" width="294" height="248" fill="#e6f1ed" />
+                <rect x="316" y="210" width="294" height="248" fill="#e4f0f6" />
                 <image
                   href={seg3.image}
                   x="316"
@@ -571,7 +582,7 @@ export function SilkFilmstripHero({
           {seg4.length > 0 && (
             <g mask="url(#v25-m4)">
               <g clipPath="url(#v25-c4)">
-                <rect x="64" y="366" width="546" height="380" fill="#e6f1ed" />
+                <rect x="64" y="366" width="546" height="380" fill="#e4f0f6" />
                 {seg4.map((art, i) => {
                   const slot = seg4Slots[i];
                   if (!slot) return null;
@@ -618,7 +629,7 @@ export function SilkFilmstripHero({
           {seg5.length > 0 && (
             <g mask="url(#v25-m5)">
               <g clipPath="url(#v25-c5)">
-                <rect x="64" y="590" width="870" height="310" fill="#e6f1ed" />
+                <rect x="64" y="590" width="870" height="310" fill="#e4f0f6" />
                 {seg5.map((art, i) => {
                   const slot = seg5Slots[i];
                   if (!slot) return null;
@@ -674,7 +685,7 @@ export function SilkFilmstripHero({
                 onMouseLeave={() => setHovered(null)}
                 className="cursor-pointer outline-none"
               >
-                <rect x="646" y="752" width="288" height="300" fill="#e6f1ed" />
+                <rect x="646" y="752" width="288" height="300" fill="#e4f0f6" />
                 <image
                   href={seg6.image}
                   x="646"
@@ -703,7 +714,7 @@ export function SilkFilmstripHero({
                 onMouseLeave={() => setHovered(null)}
                 className="cursor-pointer outline-none"
               >
-                <rect x="646" y="940" width="346" height="202" fill="#e6f1ed" />
+                <rect x="646" y="940" width="346" height="202" fill="#e4f0f6" />
                 <image
                   href={seg7.image}
                   x="646"
@@ -720,93 +731,67 @@ export function SilkFilmstripHero({
           )}
 
           {/* =============================================================== */}
-          {/* LAYER 8: V26 5-LAYER 3D GLASSY LIQUID-SILK STREAM, BRANCHING    */}
-          {/* SPLASH TENDRILS, & 3 PINK-ZONE DELICATE WISPY WAVES             */}
+          {/* LAYER 8: V27 DUAL-EDGE OCEAN BLUE LIQUID S-CURVE + RISING/      */}
+          {/* FALLING SILKY TRANSLUCENT WATER SWELL BESIDE SEGMENTS 6-7       */}
           {/* =============================================================== */}
           <g pointerEvents="none">
-            {/* --- LAYER 8A: SOFT DIFFUSED SEA-GLASS MIST AURA (Kills harsh flat cutout edges!) --- */}
-            <g filter="url(#v26-soft-mist)" opacity="0.56">
+            {/* --- LAYER 8A: SOFT DIFFUSED OCEAN-GLASS MIST AURA (Upper Spine + Lower Contour) --- */}
+            <g filter="url(#v26-soft-mist)" opacity="0.54">
+              {/* Upper Spine Mist */}
               <path
                 d="M -24,-10 C 120,12 292,0 434,20 C 504,30 526,58 518,94 C 508,142 384,168 312,208 C 296,246 492,268 594,296 C 646,312 652,364 606,400 C 542,442 260,486 88,548 C 34,572 34,626 106,646 C 242,662 676,644 824,654 C 934,664 974,698 962,754 C 948,814 736,862 654,912 C 626,936 644,974 748,988 C 884,998 996,1014 1012,1076"
                 fill="none"
-                stroke="#bdf2ea"
+                stroke="#b4e6f9"
                 strokeWidth="20"
                 strokeLinecap="round"
               />
-              {/* Soft mist glow behind Pink Zone 1, Pink Zone 2, & Pink Zone 3 */}
+              {/* Soft Mist Glow along Lower S-Curve Contour (Under Seg 1, Seg 3, Outer Turn 4 -> Under Seg 5, Outer Turn 5, Left Seg 6-7) */}
               <path
-                d="M 142,224 C 192,196 244,186 272,226 C 292,258 272,324 298,366 C 312,384 332,390 348,386"
+                d="M 88,198 C 186,184 268,198 326,214 M 322,420 C 446,412 544,394 596,374 M 44,586 C 34,692 38,812 88,870 C 216,892 412,866 566,876 C 622,882 650,896 658,916 M 950,718 C 962,796 932,876 864,938 M 626,942 C 578,992 574,1068 622,1124"
                 fill="none"
-                stroke="#cbf5ee"
-                strokeWidth="16"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 522,184 C 594,214 668,266 686,348 C 698,414 652,482 574,522 C 538,540 508,548 486,552"
-                fill="none"
-                stroke="#cbf5ee"
-                strokeWidth="18"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 106,886 C 228,864 366,892 496,872 C 568,860 622,876 654,904"
-                fill="none"
-                stroke="#cbf5ee"
-                strokeWidth="16"
+                stroke="#bfe9fa"
+                strokeWidth="15"
                 strokeLinecap="round"
               />
             </g>
 
-            {/* --- LAYER 8B: 3D SHADED DEEP-TEAL UNDERSIDE BELLY (Authentic translucent depth!) --- */}
-            <g opacity="0.82">
-              {/* Underside Turn 1 */}
+            {/* --- LAYER 8B: 3D SHADED DEEP OCEAN-BLUE UNDERSIDE BELLY (Upper Spine Volume) --- */}
+            <g opacity="0.8">
               <path
                 d="M 38,14 C 180,22 346,16 446,34 C 500,44 522,68 514,98 C 504,136 436,162 344,184 C 424,158 488,132 496,94 C 502,64 472,42 414,32 C 314,18 168,26 38,14 Z"
                 fill="url(#v26-under-shadow)"
               />
-              {/* Underside Turn 2 -> Turn 3 -> Seg 4 sweep */}
               <path
                 d="M 314,224 C 350,256 468,274 568,296 C 626,310 644,344 628,382 C 606,422 504,454 334,494 C 218,522 126,544 74,572 C 138,532 260,500 408,464 C 534,432 612,402 618,362 C 622,332 586,312 506,294 C 402,272 326,252 314,224 Z"
                 fill="url(#v26-under-shadow)"
               />
-              {/* Underside Turn 4 -> Seg 5 -> Grand Turn 5 -> Turn 6 */}
               <path
                 d="M 64,562 C 32,590 32,632 92,652 C 166,668 386,662 678,660 C 836,660 956,686 958,748 C 960,806 876,846 738,886 C 676,904 646,924 644,948 C 654,918 704,894 794,864 C 896,830 946,794 944,744 C 942,690 834,656 680,654 L 222,654 C 102,654 52,634 52,598 C 52,582 56,570 64,562 Z"
                 fill="url(#v26-under-shadow)"
               />
-              {/* Underside Turn 6 -> Ocean Plunge */}
               <path
                 d="M 642,952 C 660,986 736,1000 842,1006 C 938,1012 996,1034 1006,1084 C 1012,1110 996,1132 958,1148 C 986,1124 996,1096 988,1068 C 974,1032 912,1014 816,1008 C 708,1002 648,984 642,952 Z"
                 fill="url(#v26-under-shadow)"
               />
             </g>
 
-            {/* --- LAYER 8C: MULTI-STRAND 3D TAPERED LIQUID-SILK RIBBONS (Main S-Curve) --- */}
-            {/* STREAM 1: Top-left cloud mist entry -> Turn 1 (492) -> Turn 2 (316) */}
+            {/* --- LAYER 8C: PRIMARY UPPER SPINE LIQUID-SILK RIBBONS (3D Multi-Strand) --- */}
+            {/* STREAM 1: Top-left cloud entry -> Turn 1 (492) -> Turn 2 (316) */}
             <path
               d="M -28,-16 C 98,14 252,-4 388,6 C 478,12 530,42 528,88 C 526,138 462,168 364,188 C 328,195 314,202 315,214 C 302,208 298,192 314,178 C 336,162 374,154 420,140 C 472,124 500,104 500,76 C 500,50 464,30 392,20 C 262,4 114,26 -28,-4 Z"
               fill="url(#v26-liquid-body)"
               opacity="0.86"
             />
-            {/* Interwoven secondary aqua thread crossing Stream 1 */}
             <path
               d="M 4,-2 C 136,22 288,8 416,24 C 482,32 516,56 512,92 C 508,128 452,154 358,176 C 436,148 494,122 498,86 C 502,54 468,34 402,24 C 280,10 132,26 4,-2 Z"
               fill="url(#v26-liquid-mid)"
               opacity="0.72"
             />
-            {/* Sunlit upper water crest & fine silk threads */}
             <path
               d="M 14,-6 C 148,14 294,4 424,18 C 486,25 518,50 516,84 C 514,120 462,148 370,170"
               stroke="url(#v26-liquid-crest)"
               strokeWidth="2.8"
               strokeLinecap="round"
-            />
-            <path
-              d="M 64,12 C 188,20 330,14 446,30 C 494,38 510,60 506,86"
-              stroke="url(#v26-liquid-crest)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              opacity="0.72"
             />
 
             {/* STREAM 2: Turn 2 (316) -> Seg 3 -> Turn 3 (608) -> diagonal channel above Seg 4 */}
@@ -815,7 +800,6 @@ export function SilkFilmstripHero({
               fill="url(#v26-liquid-body)"
               opacity="0.88"
             />
-            {/* Interwoven secondary aqua thread hugging outer Turn 3 */}
             <path
               d="M 526,274 C 612,292 664,324 652,370 C 640,404 592,430 492,458 C 578,424 628,394 634,358 C 640,322 598,294 526,274 Z"
               fill="url(#v26-liquid-mid)"
@@ -827,13 +811,6 @@ export function SilkFilmstripHero({
               strokeWidth="2.8"
               strokeLinecap="round"
             />
-            <path
-              d="M 416,262 C 516,282 608,304 624,342 C 632,370 596,400 508,428"
-              stroke="url(#v26-liquid-crest)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              opacity="0.68"
-            />
 
             {/* STREAM 3: Grand Left Turn 4 (64) -> Centerpiece Seg 5 -> Grand Right Turn 5 (932) -> Turn 6 */}
             <path
@@ -841,7 +818,6 @@ export function SilkFilmstripHero({
               fill="url(#v26-liquid-body)"
               opacity="0.9"
             />
-            {/* Multi-strand cradling swells around Turn 4 left & Turn 5 right */}
             <path
               d="M 122,516 C 50,544 14,578 22,616 C 30,652 94,670 220,668 C 114,658 52,638 46,600 C 42,570 72,544 122,516 Z"
               fill="url(#v26-liquid-mid)"
@@ -858,15 +834,8 @@ export function SilkFilmstripHero({
               strokeWidth="3"
               strokeLinecap="round"
             />
-            <path
-              d="M 52,584 C 46,622 98,642 208,644 M 772,652 C 896,660 966,690 962,744 C 958,782 912,812 832,840"
-              stroke="url(#v26-liquid-crest)"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              opacity="0.72"
-            />
 
-            {/* STREAM 4: Turn 6 (646) -> Seg 7 crest -> expressive forked plunge into OceanSurfaceHorizon */}
+            {/* STREAM 4: Turn 6 (646) -> Seg 7 crest -> expressive silky plunge into ocean */}
             <path
               d="M 644,940 C 644,970 698,986 826,990 C 932,994 1002,1014 1024,1058 C 1040,1090 1018,1128 940,1152 C 986,1118 1002,1084 990,1056 C 974,1022 912,1004 816,998 C 696,992 634,974 634,940 Z"
               fill="url(#v26-liquid-body)"
@@ -885,139 +854,214 @@ export function SilkFilmstripHero({
             />
 
             {/* =============================================================== */}
-            {/* LAYER 8D: THE 3 PINK-ZONE DELICATE WISPY WAVES ("waves tipis")  */}
-            {/* Layered with 3D underside depth + multi-strand silk threads so  */}
-            {/* they look airy, fluid, painterly, and NEVER flat 2D lines!      */}
+            {/* LAYER 8D: EXACT LOWER-EDGE S-CURVE SILKY LIQUID CONTOUR         */}
+            {/* Hugs the exact bottom contour of Segments 1-7 & wraps outer     */}
+            {/* Turns 4 & 5 cleanly (matches reference, ZERO detached squiggles) */}
             {/* =============================================================== */}
 
-            {/* PINK ZONE 1: Upper-left curving wave (under Seg 1 -> outer Turn 2 -> left edge of Seg 3) */}
+            {/* 1. Lower Edge under Segment 1 (Youth in Blue Hoodie -> flowing gently into Turn 2) */}
             <g className="animate-splash-sway">
-              {/* Subtle shaded teal belly underneath Pink 1 */}
               <path
-                d="M 148,230 C 194,200 242,190 274,228 C 296,256 276,320 302,362 C 316,380 332,388 348,388 C 324,394 300,384 286,360 C 262,318 278,258 260,234 C 234,202 192,208 148,230 Z"
-                fill="url(#v26-pink-depth)"
+                d="M 78,200 C 146,184 218,184 282,198 C 304,203 318,210 326,220 C 306,214 288,208 266,204 C 206,194 142,198 78,200 Z"
+                fill="url(#v27-lower-depth)"
               />
-              {/* Gossamer primary undulating thin wave ribbon */}
               <path
-                d="M 134,226 C 186,192 246,180 278,218 C 304,250 282,316 306,356 C 320,378 338,386 358,384 C 334,392 308,382 292,356 C 266,314 286,254 264,228 C 236,196 188,204 134,226 Z"
-                fill="url(#v26-pink-wisp)"
+                d="M 66,198 C 142,180 222,178 292,194 C 312,199 324,208 332,218 C 310,210 290,204 268,200 C 202,190 134,196 66,198 Z"
+                fill="url(#v27-lower-veil)"
               />
-              {/* Delicate branching curl flicking off Pink 1 outer crest */}
               <path
-                d="M 276,252 C 254,264 242,282 246,300 C 252,282 264,270 280,262 Z"
-                fill="url(#v26-pink-wisp)"
+                d="M 92,194 C 156,182 224,182 292,196 C 308,200 318,206 326,214"
+                stroke="url(#v26-liquid-crest)"
+                strokeWidth="1.8"
+                strokeLinecap="round"
                 opacity="0.86"
-              />
-              {/* Twin fine sunlit silk threads weaving inside Pink 1 */}
-              <path
-                d="M 150,220 C 196,194 244,186 272,220 C 294,248 276,314 298,354 C 310,374 328,384 344,384"
-                stroke="url(#v26-liquid-crest)"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                opacity="0.88"
-              />
-              <path
-                d="M 174,216 C 216,198 250,202 268,232 C 282,258 274,310 292,344"
-                stroke="url(#v26-liquid-crest)"
-                strokeWidth="1.1"
-                strokeLinecap="round"
-                opacity="0.62"
               />
             </g>
 
-            {/* PINK ZONE 2: Mid-right sweeping wave (outside Seg 2 -> arcing Turn 3 -> under Seg 4) */}
+            {/* 2. Lower Edge under Segments 2 & 3 (Cracked Wall & Hand -> curving into Turn 3) */}
             <g className="animate-splash-sway-alt">
-              {/* Subtle shaded teal belly underneath Pink 2 */}
               <path
-                d="M 526,184 C 600,210 676,264 694,346 C 708,414 662,486 582,526 C 542,544 508,554 480,558 C 516,544 552,530 584,512 C 652,472 688,410 676,348 C 660,274 596,218 526,184 Z"
-                fill="url(#v26-pink-depth)"
-              />
-              {/* Sweeping translucent thin watercolor veil arcing gracefully around Turn 3 */}
-              <path
-                d="M 516,178 C 594,204 676,258 696,342 C 712,412 664,484 584,524 C 542,544 506,554 476,558 C 514,540 554,524 588,502 C 654,462 686,404 674,344 C 658,270 592,214 516,178 Z"
-                fill="url(#v26-pink-wisp)"
-              />
-              {/* Secondary delicate crossing wave strand inside Pink 2 */}
-              <path
-                d="M 562,210 C 632,248 682,304 684,368 C 686,424 644,474 568,512 C 632,472 668,422 668,368 C 668,308 624,254 562,210 Z"
-                fill="url(#v26-liquid-mid)"
-                opacity="0.46"
-              />
-              {/* Airy outward calligraphic spray tendrils off Pink 2 crest */}
-              <path
-                d="M 654,274 C 684,264 708,274 716,294 C 702,282 682,278 658,284 Z"
-                fill="url(#v26-pink-wisp)"
-                opacity="0.9"
+                d="M 322,268 C 384,264 446,256 492,244 C 452,264 388,274 322,268 Z"
+                fill="url(#v27-lower-veil)"
+                opacity="0.72"
               />
               <path
-                d="M 678,402 C 698,420 700,444 686,464 C 690,444 686,424 672,410 Z"
-                fill="url(#v26-pink-wisp)"
+                d="M 314,424 C 414,418 518,402 596,374 C 534,408 424,430 314,424 Z"
+                fill="url(#v27-lower-depth)"
+              />
+              <path
+                d="M 304,422 C 412,414 522,396 606,364 C 538,404 422,428 304,422 Z"
+                fill="url(#v27-lower-veil)"
+              />
+              <path
+                d="M 328,418 C 424,410 518,394 588,370"
+                stroke="url(#v26-liquid-crest)"
+                strokeWidth="1.6"
+                strokeLinecap="round"
                 opacity="0.82"
               />
-              {/* Twin sunlit silk threads gliding along Pink 2 */}
+            </g>
+
+            {/* 3. Sheer Outer Left Cradle Wrapping Turn 4 -> Sweeping Continuously Under ALL of Segment 5! */}
+            <g className="animate-splash-sway">
+              {/* Shaded ocean-blue belly cradling left Turn 4 & entire underside of Seg 5 */}
               <path
-                d="M 526,184 C 600,214 672,266 688,346 C 702,412 656,478 576,518 C 542,534 512,546 488,552"
+                d="M 54,580 C 26,646 28,764 62,844 C 82,882 146,896 254,890 C 374,884 504,872 608,886 C 636,890 652,902 660,916 C 638,904 606,894 556,890 C 446,882 326,898 206,898 C 118,898 68,884 50,842 C 18,764 18,644 54,580 Z"
+                fill="url(#v27-lower-depth)"
+              />
+              {/* Primary sheer glassy liquid ribbon hugging outer left wall & bottom of Seg 5 */}
+              <path
+                d="M 52,574 C 18,642 20,766 56,848 C 76,888 148,902 264,894 C 388,886 516,870 618,886 C 644,890 660,904 666,920 C 642,902 606,890 548,884 C 436,874 316,892 198,892 C 112,892 66,876 48,836 C 14,760 14,640 52,574 Z"
+                fill="url(#v27-lower-veil)"
+              />
+              {/* Delicate secondary flowing wave echo beneath Seg 5 */}
+              <path
+                d="M 152,904 C 268,918 398,904 522,892 C 414,916 276,930 152,904 Z"
+                fill="url(#v27-lower-veil)"
+                opacity="0.72"
+              />
+              {/* Luminous silky highlight filament gliding continuously around left edge & under Seg 5 */}
+              <path
+                d="M 44,600 C 26,676 30,776 62,844 C 82,880 156,892 268,886 C 392,880 518,868 614,884 C 636,888 650,898 658,910"
                 stroke="url(#v26-liquid-crest)"
                 strokeWidth="2.1"
                 strokeLinecap="round"
                 opacity="0.88"
               />
               <path
-                d="M 578,224 C 638,262 676,312 676,368 C 676,418 640,464 584,498"
+                d="M 176,904 C 282,914 398,904 498,894"
                 stroke="url(#v26-liquid-crest)"
                 strokeWidth="1.15"
                 strokeLinecap="round"
-                opacity="0.62"
+                opacity="0.6"
               />
             </g>
 
-            {/* PINK ZONE 3: Lower horizontal undulating wave cradling underside of Seg 5 -> Turn 6 */}
-            <g className="animate-splash-sway">
-              {/* Subtle shaded teal belly underneath Pink 3 */}
+            {/* 4. Sheer Outer Right Cradle Wrapping Turn 5 & Rounded Glassy Cradle Around Left & Right of Seg 6-7 */}
+            <g className="animate-splash-sway-alt">
+              {/* Outer right wrap cradling Turn 5 -> Seg 6 right flank */}
               <path
-                d="M 106,892 C 214,872 328,898 446,882 C 534,870 606,880 656,912 C 604,894 532,884 446,896 C 328,912 214,888 106,892 Z"
-                fill="url(#v26-pink-depth)"
+                d="M 940,702 C 974,748 972,824 926,892 C 900,928 864,954 818,974 C 868,944 906,912 930,874 C 962,818 962,750 940,702 Z"
+                fill="url(#v27-lower-veil)"
+                opacity="0.86"
               />
-              {/* Primary undulating gossamer horizontal wave beneath Seg 5 */}
               <path
-                d="M 94,888 C 206,862 324,892 444,874 C 538,860 612,872 664,908 C 612,884 538,874 446,888 C 326,906 208,878 94,888 Z"
-                fill="url(#v26-pink-wisp)"
+                d="M 948,718 C 968,764 962,826 920,884 C 896,916 866,942 828,962"
+                stroke="url(#v26-liquid-crest)"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                opacity="0.82"
               />
-              {/* Soft drifting lower secondary wave echo */}
+
+              {/* Exact Sheer Curved Glass Cradle Hugging the LEFT Wall of Segments 6 & 7 (from close-up reference!) */}
               <path
-                d="M 178,908 C 276,924 388,912 496,896 C 402,922 282,934 178,908 Z"
-                fill="url(#v26-pink-wisp)"
+                d="M 638,930 C 578,976 566,1054 606,1118 C 624,1144 656,1152 698,1148 C 654,1140 626,1124 612,1096 C 584,1042 594,978 644,938 Z"
+                fill="url(#v27-lower-depth)"
                 opacity="0.72"
               />
-              {/* Delicate curling spray wisp bridging into Turn 6 */}
               <path
-                d="M 548,874 C 584,860 616,864 636,882 C 612,872 582,872 548,874 Z"
-                fill="url(#v26-pink-wisp)"
-                opacity="0.86"
+                d="M 634,926 C 566,976 554,1058 598,1124 C 620,1152 664,1156 718,1148 C 662,1142 624,1124 608,1092 C 578,1036 592,972 642,934 Z"
+                fill="url(#v27-lower-veil)"
+                opacity="0.92"
               />
-              {/* Twin fine sunlit silk threads gliding along Pink 3 */}
               <path
-                d="M 114,884 C 218,866 332,894 448,878 C 534,866 602,874 648,900"
+                d="M 624,940 C 574,986 568,1054 604,1112 C 620,1134 646,1144 686,1146"
                 stroke="url(#v26-liquid-crest)"
-                strokeWidth="2.0"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 opacity="0.86"
               />
+
+              {/* Soft Glassy Lower Cradle Embracing Bottom of Segment 7 -> Melting into Ocean */}
               <path
-                d="M 196,908 C 288,920 388,910 478,898"
-                stroke="url(#v26-liquid-crest)"
-                strokeWidth="1.1"
-                strokeLinecap="round"
-                opacity="0.58"
+                d="M 642,1120 C 742,1136 864,1138 968,1112 C 884,1146 748,1150 642,1120 Z"
+                fill="url(#v27-lower-veil)"
+                opacity="0.82"
               />
             </g>
 
             {/* =============================================================== */}
-            {/* LAYER 8E: EXPRESSIVE CALLIGRAPHIC BRANCHING SPLASH TENDRILS     */}
-            {/* Radiating gracefully off outer centrifugal turns (Turn 1..6)    */}
+            {/* LAYER 8E: RISING & FALLING SILKY TRANSLUCENT WATER SWELL PLUME  */}
+            {/* LEFT OF SEGMENTS 6-7 (EXACT MATCH TO USER CLOSE-UP REFERENCE!)  */}
+            {/* 4-5 layered silky translucent veils rising organically from     */}
+            {/* lower-left up beside Seg 6-7 and cascading back into the ocean! */}
             {/* =============================================================== */}
+            <g>
+              {/* Soft atmospheric mist halo unifying the rising water swell */}
+              <g filter="url(#v26-soft-mist)" opacity="0.46">
+                <path
+                  d="M -60,1126 C 95,1104 235,1074 345,1012 C 415,972 478,966 544,1008 C 594,1040 628,1096 672,1142 L -60,1148 Z"
+                  fill="url(#v27-swell-a)"
+                />
+              </g>
+
+              {/* Tier 1: Highest Silky Translucent Rising/Falling Swell (Rises gently beside Seg 6-7!) */}
+              <g className="animate-water-swell-a">
+                <path
+                  d="M -80,1138 C 72,1112 204,1084 316,1022 C 388,982 448,966 508,992 C 556,1014 596,1066 648,1144 L -80,1148 Z"
+                  fill="url(#v27-swell-a)"
+                  opacity="0.72"
+                />
+                {/* Luminous crest highlight gliding up the rising slope */}
+                <path
+                  d="M 46,1108 C 176,1084 276,1046 356,1004 C 412,976 462,972 508,992"
+                  stroke="url(#v26-liquid-crest)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  opacity="0.82"
+                />
+                <path
+                  d="M 122,1114 C 244,1082 344,1034 432,1002 C 478,988 520,1002 562,1036"
+                  stroke="url(#v26-liquid-crest)"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  opacity="0.62"
+                />
+              </g>
+
+              {/* Tier 2: Overlapping Deeper Translucent Mid-Swell (Natural pigment darkening where overlapped!) */}
+              <g className="animate-water-swell-b">
+                <path
+                  d="M -80,1144 C 52,1118 164,1066 286,1048 C 378,1034 452,1002 528,1036 C 588,1062 634,1108 712,1148 L -80,1148 Z"
+                  fill="url(#v27-swell-b)"
+                  opacity="0.64"
+                />
+                {/* Flowing translucent silk crest sweeping down-right across the swell */}
+                <path
+                  d="M -30,1114 C 118,1096 226,1054 338,1044 C 424,1036 492,1022 564,1064 C 608,1090 644,1118 688,1136"
+                  stroke="url(#v26-liquid-crest)"
+                  strokeWidth="2.0"
+                  strokeLinecap="round"
+                  opacity="0.78"
+                />
+              </g>
+
+              {/* Tier 3: Foreground Crossing S-Curve Liquid Ribbon Bridging Directly Into OceanSurfaceHorizon */}
+              <g className="animate-water-swell-a" style={{ animationDelay: "1.8s" }}>
+                <path
+                  d="M -90,1092 C 36,1076 154,1118 286,1092 C 398,1070 492,1054 584,1094 C 656,1124 726,1134 832,1126 C 724,1146 646,1142 566,1112 C 476,1078 386,1096 276,1116 C 148,1138 36,1100 -90,1112 Z"
+                  fill="url(#v26-liquid-body)"
+                  opacity="0.76"
+                />
+                <path
+                  d="M -60,1098 C 68,1084 176,1120 302,1094 C 412,1072 504,1064 592,1098 C 662,1124 734,1134 818,1126"
+                  stroke="url(#v26-liquid-crest)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  opacity="0.86"
+                />
+                <path
+                  d="M 18,1124 C 142,1136 274,1108 408,1120 C 522,1130 628,1138 746,1132"
+                  stroke="url(#v26-liquid-crest)"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  opacity="0.68"
+                />
+              </g>
+            </g>
+
+            {/* --- LAYER 8F: REFINED CALLIGRAPHIC SPLASH TENDRILS AT OUTER TURNS --- */}
             <g className="animate-splash-sway">
-              {/* Turn 1 outer sky forked spray whip */}
               <path
                 d="M 488,36 C 526,28 558,42 568,66 C 552,48 524,42 496,46 Z"
                 fill="url(#v26-liquid-crest)"
@@ -1028,7 +1072,11 @@ export function SilkFilmstripHero({
                 fill="url(#v26-liquid-mid)"
                 opacity="0.68"
               />
-              {/* Turn 4 grand left swirl forked splash plumes */}
+              <path
+                d="M 616,304 C 650,296 674,312 678,340 C 666,320 644,312 618,314 Z"
+                fill="url(#v26-liquid-crest)"
+                opacity="0.84"
+              />
               <path
                 d="M 88,532 C 42,526 14,544 10,572 C 26,552 52,542 84,544 Z"
                 fill="url(#v26-liquid-crest)"
@@ -1039,15 +1087,9 @@ export function SilkFilmstripHero({
                 fill="url(#v26-liquid-mid)"
                 opacity="0.72"
               />
-              <path
-                d="M 74,648 C 46,668 48,690 82,698 C 62,684 62,668 84,656 Z"
-                fill="url(#v26-pink-wisp)"
-                opacity="0.84"
-              />
             </g>
 
             <g className="animate-splash-sway-alt">
-              {/* Turn 5 grand right swirl double-forked splash tendrils */}
               <path
                 d="M 918,666 C 958,654 990,672 998,704 C 982,682 954,672 924,676 Z"
                 fill="url(#v26-liquid-crest)"
@@ -1059,32 +1101,18 @@ export function SilkFilmstripHero({
                 opacity="0.74"
               />
               <path
-                d="M 912,812 C 942,824 954,844 938,864 C 940,846 928,832 904,822 Z"
-                fill="url(#v26-pink-wisp)"
-                opacity="0.82"
-              />
-              {/* Turn 6 left flick + dramatic ocean plunge forked tail */}
-              <path
-                d="M 640,926 C 612,938 600,960 612,982 C 614,962 624,946 644,938 Z"
-                fill="url(#v26-liquid-crest)"
-                opacity="0.8"
-              />
-              <path
                 d="M 922,1004 C 966,1002 1002,1022 1018,1054 C 998,1030 964,1016 924,1016 Z"
                 fill="url(#v26-liquid-crest)"
                 opacity="0.86"
               />
               <path
                 d="M 992,1068 C 1024,1084 1034,1112 1016,1138 C 1020,1114 1010,1092 986,1080 Z"
-                fill="url(#v26-pink-wisp)"
+                fill="url(#v27-lower-veil)"
                 opacity="0.88"
               />
             </g>
 
-            {/* =============================================================== */}
-            {/* LAYER 8F: CONTINUOUS GENTLE ANIMATED DOWNHILL FLOW GLINT (GPU)  */}
-            {/* Luminous sunlit water reflections gliding softly down S-curve!  */}
-            {/* =============================================================== */}
+            {/* --- LAYER 8G: CONTINUOUS GENTLE ANIMATED DOWNHILL FLOW GLINT (GPU 60fps) --- */}
             <path
               d="M 10,-6 C 148,14 310,4 436,22 C 498,32 522,58 514,92 C 504,136 392,162 320,198 C 304,234 456,260 568,288 C 632,306 644,352 606,388 C 552,430 278,476 112,534 C 46,560 36,614 96,642 C 218,658 648,646 804,652 C 926,658 962,692 954,744 C 944,804 754,856 668,904 C 636,928 646,968 740,986 C 864,996 984,1010 1006,1068 C 1014,1094 998,1122 962,1144"
               fill="none"
@@ -1094,19 +1122,16 @@ export function SilkFilmstripHero({
               className="animate-liquid-flow"
             />
             <path
-              d="M 38,6 C 176,20 330,14 452,32 C 504,42 514,68 504,98 C 490,138 380,166 318,208 C 314,242 464,268 578,296 C 634,314 636,356 594,392 C 536,434 260,482 96,544 C 42,570 42,622 108,648 C 234,662 666,652 820,658 C 934,666 968,700 958,750 C 946,808 748,862 662,912 C 638,934 654,974 754,992 C 882,1002 994,1020 1012,1078"
+              d="M 44,600 C 26,676 30,776 62,844 C 82,880 156,892 268,886 C 392,880 518,868 614,884 C 648,892 652,922 612,962 C 574,1004 574,1064 606,1112 C 632,1144 748,1148 934,1136"
               fill="none"
               stroke="#ffffff"
-              strokeWidth="1.6"
+              strokeWidth="1.7"
               strokeLinecap="round"
-              opacity="0.72"
+              opacity="0.76"
               className="animate-liquid-flow-slow"
             />
 
-            {/* =============================================================== */}
-            {/* LAYER 9: 38 GLASS WATER PEARLS & 14 ANGLED TEARDROP DROPLETS    */}
-            {/* Staggered micro-float clusters outside outer turns & Pink zones */}
-            {/* =============================================================== */}
+            {/* --- LAYER 9: GLASS WATER PEARLS & ANGLED TEARDROP DROPLETS --- */}
             <g className="animate-droplet-float-a">
               {LIQUID_PEARLS.filter((p) => p.group === "a").map((p, idx) => (
                 <g key={`pearl-a-${idx}`} opacity={p.op}>
@@ -1173,12 +1198,12 @@ export function SilkFilmstripHero({
               left: `${hovered.cxPct}%`,
               top: `${hovered.cyPct}%`,
             }}
-            className="pointer-events-none absolute z-30 max-w-[210px] -translate-x-1/2 -translate-y-1/2 rounded-[3px] border border-[#fffef8]/25 bg-[#082e29]/82 px-3 py-1.5 text-center shadow-lg backdrop-blur-xs transition-opacity duration-200"
+            className="pointer-events-none absolute z-30 max-w-[210px] -translate-x-1/2 -translate-y-1/2 rounded-[3px] border border-[#fffef8]/25 bg-[#08263a]/82 px-3 py-1.5 text-center shadow-lg backdrop-blur-xs transition-opacity duration-200"
           >
-            <p className="truncate font-display text-xs font-medium text-[#f8fcfa] sm:text-sm">
+            <p className="truncate font-display text-xs font-medium text-[#f4fafe] sm:text-sm">
               {hovered.art.title}
             </p>
-            <p className="truncate text-[10px] text-[#b9e1d6]">
+            <p className="truncate text-[10px] text-[#b4dff2]">
               {hovered.art.medium}
             </p>
           </div>

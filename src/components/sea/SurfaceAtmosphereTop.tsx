@@ -26,16 +26,16 @@ export function SoftCloud({
       <defs>
         <radialGradient id={`${idPrefix}-crown`} cx="52%" cy="28%" r="60%">
           <stop offset="0%" stopColor={backlit ? "#fffaf0" : "#ffffff"} stopOpacity="0.96" />
-          <stop offset="48%" stopColor={backlit ? "#fff1d2" : "#f5fbf8"} stopOpacity="0.82" />
-          <stop offset="78%" stopColor="#e5f4ee" stopOpacity="0.42" />
-          <stop offset="100%" stopColor="#ddf0ea" stopOpacity="0" />
+          <stop offset="48%" stopColor={backlit ? "#fff2d6" : "#f2f9fd"} stopOpacity="0.82" />
+          <stop offset="78%" stopColor="#e2f1f9" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#dceef7" stopOpacity="0" />
         </radialGradient>
 
         <radialGradient id={`${idPrefix}-belly`} cx="50%" cy="46%" r="54%">
-          <stop offset="0%" stopColor={backlit ? "#f6fbf8" : "#f8fcfa"} stopOpacity="0.92" />
-          <stop offset="56%" stopColor="#e4f3ee" stopOpacity="0.68" />
-          <stop offset="84%" stopColor="#d4ece5" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#ddf0ea" stopOpacity="0" />
+          <stop offset="0%" stopColor={backlit ? "#f5fafd" : "#f6fbfe"} stopOpacity="0.92" />
+          <stop offset="56%" stopColor="#e0eff7" stopOpacity="0.68" />
+          <stop offset="84%" stopColor="#cde5f2" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#dceef7" stopOpacity="0" />
         </radialGradient>
 
         {backlit && (
@@ -80,13 +80,13 @@ function PainterlyMistBank({
       <defs>
         <linearGradient id={`${idPrefix}-top`} x1="30%" y1="0%" x2="70%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.62" />
-          <stop offset="48%" stopColor="#e5f5f0" stopOpacity="0.34" />
-          <stop offset="100%" stopColor="#bce3d9" stopOpacity="0" />
+          <stop offset="48%" stopColor="#e2f1f9" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#b6daee" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${idPrefix}-low`} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#d7f0e9" stopOpacity="0.46" />
-          <stop offset="62%" stopColor="#a9dcd0" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#9cd6c9" stopOpacity="0" />
+          <stop offset="0%" stopColor="#d2ebf6" stopOpacity="0.46" />
+          <stop offset="62%" stopColor="#a2d2e8" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#92cae2" stopOpacity="0" />
         </linearGradient>
       </defs>
       {/* Billowing watercolor cloud ridge */}
@@ -130,21 +130,21 @@ function WatercolorSeabird({
       <defs>
         <linearGradient id={`wbNear-${idSuffix}`} x1="15%" y1="10%" x2="88%" y2="85%">
           <stop offset="0%" stopColor="#fffdf6" stopOpacity="0.95" />
-          <stop offset="38%" stopColor="#e8f6f1" stopOpacity="0.88" />
-          <stop offset="72%" stopColor="#5aaea0" stopOpacity="0.68" />
-          <stop offset="100%" stopColor="#165e53" stopOpacity="0.58" />
+          <stop offset="38%" stopColor="#e4f3fa" stopOpacity="0.88" />
+          <stop offset="72%" stopColor="#4ba6c2" stopOpacity="0.68" />
+          <stop offset="100%" stopColor="#145878" stopOpacity="0.58" />
         </linearGradient>
 
         <linearGradient id={`wbFar-${idSuffix}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#d9efe8" stopOpacity="0.72" />
-          <stop offset="58%" stopColor="#469689" stopOpacity="0.54" />
-          <stop offset="100%" stopColor="#134e45" stopOpacity="0.46" />
+          <stop offset="0%" stopColor="#d4ecf6" stopOpacity="0.72" />
+          <stop offset="58%" stopColor="#3c8eb0" stopOpacity="0.54" />
+          <stop offset="100%" stopColor="#114968" stopOpacity="0.46" />
         </linearGradient>
 
         <linearGradient id={`wbBody-${idSuffix}`} x1="0%" y1="20%" x2="100%" y2="80%">
           <stop offset="0%" stopColor="#fffef9" stopOpacity="0.94" />
-          <stop offset="52%" stopColor="#c9e9df" stopOpacity="0.84" />
-          <stop offset="100%" stopColor="#19665b" stopOpacity="0.68" />
+          <stop offset="52%" stopColor="#c4e5f3" stopOpacity="0.84" />
+          <stop offset="100%" stopColor="#175e80" stopOpacity="0.68" />
         </linearGradient>
 
         <linearGradient id={`wbSunRim-${idSuffix}`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -311,7 +311,7 @@ export function SurfaceAtmosphereTop() {
               className="animate-sun-breathe h-full w-full rounded-full"
               style={{
                 background:
-                  "radial-gradient(ellipse 50% 48% at 50% 50%, rgba(255, 246, 218, 0.80) 0%, rgba(249, 210, 138, 0.38) 28%, rgba(235, 178, 110, 0.13) 54%, rgba(221, 240, 234, 0) 76%)",
+                  "radial-gradient(ellipse 50% 48% at 50% 50%, rgba(255, 246, 218, 0.80) 0%, rgba(249, 210, 138, 0.38) 28%, rgba(235, 178, 110, 0.13) 54%, rgba(220, 238, 247, 0) 76%)",
               }}
             />
           </motion.div>

@@ -25,9 +25,9 @@ interface DynamicSectionRendererProps {
 }
 
 const WAVE_PALETTES = [
-  { backColor: "#89c8bc", midColor: "#65b3a5", frontColor: "#157062" },
-  { backColor: "#60a89c", midColor: "#459286", frontColor: "#0f5c51" },
-  { backColor: "#357d74", midColor: "#25675f", frontColor: "#9be2d3" },
+  { backColor: "#7dc2dc", midColor: "#53a3c2", frontColor: "#146688" },
+  { backColor: "#4c98ba", midColor: "#317ca0", frontColor: "#0e5173" },
+  { backColor: "#25678a", midColor: "#195070", frontColor: "#8ed8ec" },
 ];
 
 export function resolveSectionTone(
