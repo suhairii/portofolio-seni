@@ -27,6 +27,7 @@ import {
   getSectionArtworks,
   slugifyId,
   type Artwork,
+  type ArtworkStageMode,
   type CardAspectMode,
   type PortfolioSection,
   type SectionDepthTone,
@@ -57,9 +58,9 @@ const LAYOUT_OPTIONS: Array<{
 }> = [
   {
     id: "subgroup-slider",
-    label: "Horizontal Sub-Group Deck",
-    badge: "Side Slide",
-    desc: "Slide sideways across sub-groups via tabs, arrows & swipe",
+    label: "Sub-Group Book & Swap Deck",
+    badge: "Book & Swap",
+    desc: "Chapter tabs on top; swipe or flip artworks sideways inside Book, Cards, or Single stage",
     supportsSlide: true,
     icon: Slideshow,
   },
@@ -206,7 +207,8 @@ export function SectionsManager({
       cardAspect: "auto",
       columns: isArchive ? 4 : 3,
       tone: isArchive ? "deep" : "auto",
-      slideAnimation: layout === "book-spreads" ? "book-turn" : "glide",
+      artworkStage: "book",
+      slideAnimation: "book-turn",
       revealAnimation: "curtain",
       autoPlaySeconds: 0,
       showBookStrips: true,
@@ -672,6 +674,62 @@ export function SectionsManager({
                         })}
                       </div>
                     </div>
+
+                    {/* Artwork Swap Stage Picker (for Sub-Group Book & Swap Deck) */}
+                    {sec.layout === "subgroup-slider" && (
+                      <div className="rounded-xl border border-[#082e29]/12 bg-[#f6fbf9] p-4">
+                        <p className="text-[11px] font-semibold text-[#082e29]">
+                          Artwork Presentation Stage (Inside Each Sub-Group)
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-[#38665f]">
+                          Swiping left/right flips artworks inside the active sub-group without leaving the chapter.
+                        </p>
+                        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          {(
+                            [
+                              {
+                                id: "book" as ArtworkStageMode,
+                                label: "Exhibition Book (Default)",
+                                desc: "Bound linen book: 2 pages desktop, 1 page swipe mobile",
+                              },
+                              {
+                                id: "cards" as ArtworkStageMode,
+                                label: "Gallery Plate Deck",
+                                desc: "Frameless plates swapping 2-3 per slide",
+                              },
+                              {
+                                id: "single" as ArtworkStageMode,
+                                label: "Single Masterpiece",
+                                desc: "1 large artwork + story plaque per swipe",
+                              },
+                            ] as const
+                          ).map((st) => {
+                            const active = (sec.artworkStage ?? "book") === st.id;
+                            return (
+                              <button
+                                key={st.id}
+                                type="button"
+                                onClick={() =>
+                                  updateSection(sec.id, { artworkStage: st.id })
+                                }
+                                className={`rounded-lg border p-2.5 text-left transition-colors ${
+                                  active
+                                    ? "border-[#136d5f] bg-white shadow-xs"
+                                    : "border-[#082e29]/10 bg-white/60 hover:border-[#136d5f]/40"
+                                }`}
+                              >
+                                <span className="block text-[11px] font-semibold text-[#082e29]">
+                                  {st.label}
+                                </span>
+                                <span className="mt-0.5 block text-[10px] leading-snug text-[#3b6a62]">
+                                  {st.desc}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Interactive Slide & Scroll Animation Choreography Picker */}
                     <AnimationPreviewPicker

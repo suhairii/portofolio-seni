@@ -8,6 +8,7 @@ import {
   type Artwork,
   type ArtworkCategory,
   type ArtworkFormat,
+  type ArtworkStageMode,
   type CardAspectMode,
   type HeroAlignment,
   type HeroLayoutMode,
@@ -56,6 +57,7 @@ const VALID_ASPECTS: CardAspectMode[] = [
 ];
 const VALID_TONES: SectionDepthTone[] = ["auto", "light", "deep"];
 const VALID_SOURCES: SectionSourceMode[] = ["section", "all"];
+const VALID_ARTWORK_STAGES: ArtworkStageMode[] = ["book", "cards", "single"];
 const VALID_HERO_LAYOUTS: HeroLayoutMode[] = [
   "triptych",
   "book-showcase",
@@ -291,11 +293,16 @@ export function normalizeSection(
   )
     ? (obj.source as SectionSourceMode)
     : "section";
+  const artworkStage: ArtworkStageMode = VALID_ARTWORK_STAGES.includes(
+    obj.artworkStage as ArtworkStageMode
+  )
+    ? (obj.artworkStage as ArtworkStageMode)
+    : "book";
   const slideAnimation: SlideAnimation = VALID_SLIDE_ANIMS.includes(
     obj.slideAnimation as SlideAnimation
   )
     ? (obj.slideAnimation as SlideAnimation)
-    : "glide";
+    : "book-turn";
   const revealAnimation: RevealAnimation = VALID_REVEAL_ANIMS.includes(
     obj.revealAnimation as RevealAnimation
   )
@@ -325,6 +332,7 @@ export function normalizeSection(
     cardAspect,
     columns,
     tone,
+    artworkStage,
     slideAnimation,
     revealAnimation,
     autoPlaySeconds: sanitizeAutoPlay(obj.autoPlaySeconds),

@@ -62,6 +62,8 @@ export type SectionDepthTone = "auto" | "light" | "deep";
 
 export type SectionSourceMode = "section" | "all";
 
+export type ArtworkStageMode = "book" | "cards" | "single";
+
 export interface SectionGroup {
   id: string;
   title: string;
@@ -80,6 +82,7 @@ export interface PortfolioSection {
   cardAspect: CardAspectMode;
   columns: 2 | 3 | 4;
   tone: SectionDepthTone;
+  artworkStage: ArtworkStageMode;
   slideAnimation: SlideAnimation;
   revealAnimation: RevealAnimation;
   autoPlaySeconds: number;
@@ -188,7 +191,8 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     cardAspect: "auto",
     columns: 3,
     tone: "auto",
-    slideAnimation: "glide",
+    artworkStage: "book",
+    slideAnimation: "book-turn",
     revealAnimation: "curtain",
     autoPlaySeconds: 0,
     showBookStrips: true,
@@ -226,7 +230,8 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     cardAspect: "auto",
     columns: 3,
     tone: "auto",
-    slideAnimation: "cards-depth",
+    artworkStage: "book",
+    slideAnimation: "book-turn",
     revealAnimation: "curtain",
     autoPlaySeconds: 0,
     showBookStrips: true,
@@ -262,7 +267,8 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
     cardAspect: "auto",
     columns: 4,
     tone: "deep",
-    slideAnimation: "glide",
+    artworkStage: "cards",
+    slideAnimation: "book-turn",
     revealAnimation: "curtain",
     autoPlaySeconds: 0,
     showBookStrips: false,

@@ -106,10 +106,10 @@ export function AnimationPreviewPicker({
             <div>
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#082e29]">
                 <Sparkle size={13} weight="fill" className="text-[#136d5f]" />
-                <span>Side-Slide Transition Models (12 Styles)</span>
+                <span>Artwork Swap &amp; Page-Turn Animations (12 Models)</span>
               </p>
               <p className="text-[11px] text-[#38665f]">
-                Includes 4 Book &amp; Paper turns, 4 3D Cards &amp; Cube effects, and 4 Ocean &amp; Editorial reveals.
+                Plays whenever visitors swipe left/right or click arrows to flip between artworks (4 Book turns, 4 3D Cards, 4 Ocean reveals).
               </p>
             </div>
 
