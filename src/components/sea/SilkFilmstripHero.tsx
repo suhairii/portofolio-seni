@@ -474,6 +474,22 @@ export function SilkFilmstripHero({
             <filter id="v26-soft-mist" x="-14%" y="-10%" width="128%" height="120%">
               <feGaussianBlur stdDeviation="5.5" />
             </filter>
+
+            {/* Smooth horizontal + vertical feather mask for Layer 8E rising swell so it never shows a blunt left tip at ultrawide/zoom-out */}
+            <linearGradient id="v27-swell-fade-x" gradientUnits="userSpaceOnUse" x1="-88" y1="1060" x2="215" y2="1060">
+              <stop offset="0%" stopColor="black" stopOpacity="1" />
+              <stop offset="48%" stopColor="black" stopOpacity="0.52" />
+              <stop offset="100%" stopColor="black" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="v27-swell-fade-y" gradientUnits="userSpaceOnUse" x1="300" y1="955" x2="300" y2="1150">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="76%" stopColor="white" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="black" stopOpacity="1" />
+            </linearGradient>
+            <mask id="v27-swell-mask" maskUnits="userSpaceOnUse" x="-120" y="920" width="1020" height="260">
+              <rect x="-120" y="920" width="1020" height="260" fill="url(#v27-swell-fade-y)" />
+              <rect x="-120" y="920" width="340" height="260" fill="url(#v27-swell-fade-x)" />
+            </mask>
           </defs>
 
           {/* =============================================================== */}
@@ -983,10 +999,10 @@ export function SilkFilmstripHero({
             {/* =============================================================== */}
             {/* LAYER 8E: RISING & FALLING SILKY TRANSLUCENT WATER SWELL PLUME  */}
             {/* LEFT OF SEGMENTS 6-7 (EXACT MATCH TO USER CLOSE-UP REFERENCE!)  */}
-            {/* 4-5 layered silky translucent veils rising organically from     */}
-            {/* lower-left up beside Seg 6-7 and cascading back into the ocean! */}
+            {/* Feathered via v27-swell-mask so left edge melts smoothly even   */}
+            {/* on ultrawide / 50% zoom-out viewports!                          */}
             {/* =============================================================== */}
-            <g>
+            <g mask="url(#v27-swell-mask)">
               {/* Soft atmospheric mist halo unifying the rising water swell */}
               <g filter="url(#v26-soft-mist)" opacity="0.46">
                 <path
