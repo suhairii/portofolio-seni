@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     if (!verifyPasscode(passcode)) {
       metric("portfolio.studio.auth", 1, { outcome: "invalid" });
       return NextResponse.json(
-        { error: "Passcode tidak sesuai. Silakan coba lagi." },
+        { error: "Incorrect passcode. Please try again." },
         { status: 401 }
       );
     }
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   } catch {
     metric("portfolio.studio.auth", 1, { outcome: "error" });
     return NextResponse.json(
-      { error: "Permintaan login tidak valid." },
+      { error: "Invalid sign-in request." },
       { status: 400 }
     );
   }

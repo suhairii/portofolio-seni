@@ -24,7 +24,7 @@ export async function PUT(request: Request) {
 
   if (!isPasscodeConfigured()) {
     return NextResponse.json(
-      { error: "STUDIO_PASSCODE belum diatur di Vercel Environment Variables." },
+      { error: "STUDIO_PASSCODE is not configured in Vercel Environment Variables." },
       { status: 503 }
     );
   }
@@ -33,7 +33,7 @@ export async function PUT(request: Request) {
   if (!authed) {
     metric("portfolio.catalog.saved", 1, { outcome: "unauthorized" });
     return NextResponse.json(
-      { error: "Sesi Studio tidak aktif. Silakan masuk terlebih dahulu." },
+      { error: "Studio session expired. Please sign in again." },
       { status: 401 }
     );
   }
@@ -53,7 +53,10 @@ export async function PUT(request: Request) {
       const activeUrls = new Set(saved.artworks.map((item) => item.image));
       await Promise.all(
         body.removedImageUrls
-          .filter((url): url is string => typeof url === "string" && !activeUrls.has(url))
+          .filter(
+            (url): url is string =>
+              typeof url === "string" && !activeUrls.has(url)
+          )
           .slice(0, 20)
           .map((url) => deleteBlobAssetIfManaged(url))
       );
@@ -78,7 +81,7 @@ export async function PUT(request: Request) {
         error:
           err instanceof Error
             ? err.message
-            : "Gagal menyimpan katalog ke penyimpanan cloud.",
+            : "Failed to save catalog to cloud storage.",
       },
       { status: 500 }
     );

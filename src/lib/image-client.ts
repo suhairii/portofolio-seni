@@ -8,6 +8,15 @@ export interface PreparedImage {
   height: number;
 }
 
+interface ColorCandidate {
+  r: number;
+  g: number;
+  b: number;
+  count: number;
+  lum: number;
+  sat: number;
+}
+
 function rgbToHex(r: number, g: number, b: number): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
   return (
@@ -19,7 +28,42 @@ function rgbToHex(r: number, g: number, b: number): string {
   );
 }
 
-function suggestFormat(w: number, h: number): ArtworkFormat {
+function colorDistance(
+  a: { r: number; g: number; b: number },
+  b: { r: number; g: number; b: number }
+): number {
+  // Perceptually weighted Euclidean distance in RGB space
+  const rMean = (a.r + b.r) / 2;
+  const dr = a.r - b.r;
+  const dg = a.g - b.g;
+  const db = a.b - b.b;
+  return Math.sqrt(
+    (2 + rMean / 256) * dr * dr +
+      4 * dg * dg +
+      (2 + (255 - rMean) / 256) * db * db
+  );
+}
+
+function getLuminance(r: number, g: number, b: number): number {
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+function getSaturation(r: number, g: number, b: number): number {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  if (max === min) return 0;
+  const d = max - min;
+  const l = (max + min) / 2;
+  return l > 0.5 ? d / (2 - max - min) : d / (max + min);
+}
+
+export function suggestFormatFromDimensions(
+  w: number,
+  h: number
+): ArtworkFormat {
   const ratio = w / Math.max(1, h);
   if (ratio >= 1.35) return "spread";
   if (ratio <= 0.65) return "bookmark";
@@ -27,7 +71,11 @@ function suggestFormat(w: number, h: number): ArtworkFormat {
   return "poster";
 }
 
-function extractFourPigments(
+/**
+ * Extracts a balanced, painterly 4-pigment palette directly from an image:
+ * [Highlight / Light Wash, Primary Midtone, Deep Anchor, Vibrant Accent].
+ */
+export function extractFourPigmentsFromImage(
   img: HTMLImageElement
 ): [string, string, string, string] {
   const fallback: [string, string, string, string] = [
@@ -36,29 +84,32 @@ function extractFourPigments(
     "#1E5966",
     "#DF8334",
   ];
+
   try {
-    const sampleW = 48;
-    const sampleH = 48;
+    const sampleW = 96;
+    const sampleH = 96;
     const canvas = document.createElement("canvas");
     canvas.width = sampleW;
     canvas.height = sampleH;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return fallback;
+
     ctx.drawImage(img, 0, 0, sampleW, sampleH);
     const { data } = ctx.getImageData(0, 0, sampleW, sampleH);
 
-    // Quantize pixels into coarse 24-step color buckets
+    // Quantize visible pixels into fine 18-step RGB clusters
     const buckets = new Map<
       string,
       { r: number; g: number; b: number; count: number }
     >();
+
     for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] < 128) continue;
+      if (data[i + 3] < 140) continue;
       const r = data[i];
       const g = data[i + 1];
       const b = data[i + 2];
-      const key = `${Math.floor(r / 28)}-${Math.floor(g / 28)}-${Math.floor(
-        b / 28
+      const key = `${Math.floor(r / 18)}-${Math.floor(g / 18)}-${Math.floor(
+        b / 18
       )}`;
       const entry = buckets.get(key);
       if (entry) {
@@ -71,46 +122,135 @@ function extractFourPigments(
       }
     }
 
-    const sorted = Array.from(buckets.values())
-      .map((b) => ({
-        r: b.r / b.count,
-        g: b.g / b.count,
-        b: b.b / b.count,
-        count: b.count,
-      }))
-      .sort((a, b) => b.count - a.count);
+    const totalPixels = Math.max(
+      1,
+      Array.from(buckets.values()).reduce((sum, b) => sum + b.count, 0)
+    );
 
-    const chosen: Array<{ r: number; g: number; b: number }> = [];
-    for (const cand of sorted) {
+    const candidates: ColorCandidate[] = Array.from(buckets.values())
+      .filter((b) => b.count >= Math.max(3, totalPixels * 0.002))
+      .map((b) => {
+        const r = b.r / b.count;
+        const g = b.g / b.count;
+        const bl = b.b / b.count;
+        return {
+          r,
+          g,
+          b: bl,
+          count: b.count,
+          lum: getLuminance(r, g, bl),
+          sat: getSaturation(r, g, bl),
+        };
+      });
+
+    if (candidates.length === 0) return fallback;
+
+    const byFrequency = [...candidates].sort((a, b) => b.count - a.count);
+    const chosen: ColorCandidate[] = [];
+
+    const isDistinct = (cand: ColorCandidate, minDist: number) =>
+      chosen.every((c) => colorDistance(c, cand) >= minDist);
+
+    // 1. Dominant main color (anchor midtone / primary wash)
+    const primary = byFrequency[0];
+    chosen.push(primary);
+
+    // 2. Most vibrant chromatic accent (captures amber sun, coral, gold, emerald)
+    const accentPool = [...candidates].sort((a, b) => {
+      const scoreA =
+        a.sat * (1 - Math.abs(a.lum - 0.52)) * Math.log2(a.count + 2);
+      const scoreB =
+        b.sat * (1 - Math.abs(b.lum - 0.52)) * Math.log2(b.count + 2);
+      return scoreB - scoreA;
+    });
+    const accent = accentPool.find((c) => c.sat > 0.18 && isDistinct(c, 85));
+    if (accent) chosen.push(accent);
+
+    // 3. Deepest rich shadow / ink tone
+    const darkPool = [...candidates].sort((a, b) => {
+      const scoreA = (1 - a.lum) * 1.4 + Math.log2(a.count + 1) * 0.12;
+      const scoreB = (1 - b.lum) * 1.4 + Math.log2(b.count + 1) * 0.12;
+      return scoreB - scoreA;
+    });
+    const dark = darkPool.find((c) => isDistinct(c, 80));
+    if (dark) chosen.push(dark);
+
+    // 4. Lightest atmospheric highlight
+    const lightPool = [...candidates].sort((a, b) => {
+      const scoreA = a.lum * 1.4 + Math.log2(a.count + 1) * 0.12;
+      const scoreB = b.lum * 1.4 + Math.log2(b.count + 1) * 0.12;
+      return scoreB - scoreA;
+    });
+    const light = lightPool.find((c) => isDistinct(c, 75));
+    if (light) chosen.push(light);
+
+    // Fill any remaining slots with most frequent distinct tones
+    for (const minDist of [85, 55, 30, 0]) {
       if (chosen.length >= 4) break;
-      const distinct = chosen.every(
-        (c) => Math.hypot(c.r - cand.r, c.g - cand.g, c.b - cand.b) > 46
-      );
-      if (distinct) chosen.push(cand);
+      for (const cand of byFrequency) {
+        if (chosen.length >= 4) break;
+        if (isDistinct(cand, minDist)) {
+          chosen.push(cand);
+        }
+      }
     }
 
-    while (chosen.length < 4 && sorted.length > 0) {
-      const next = sorted[chosen.length % sorted.length];
-      chosen.push(next);
+    while (chosen.length < 4) {
+      chosen.push(byFrequency[chosen.length % byFrequency.length]);
     }
 
-    if (chosen.length === 4) {
-      return [
-        rgbToHex(chosen[0].r, chosen[0].g, chosen[0].b),
-        rgbToHex(chosen[1].r, chosen[1].g, chosen[1].b),
-        rgbToHex(chosen[2].r, chosen[2].g, chosen[2].b),
-        rgbToHex(chosen[3].r, chosen[3].g, chosen[3].b),
-      ];
-    }
-    return fallback;
+    // Order visually: Lightest -> Midtone -> Deepest -> Accent (or sorted light to dark + accent)
+    const topFour = chosen.slice(0, 4);
+    const mostVibrantIdx = topFour.reduce(
+      (bestIdx, curr, idx, arr) =>
+        curr.sat > arr[bestIdx].sat ? idx : bestIdx,
+      0
+    );
+    const vibrant = topFour[mostVibrantIdx];
+    const others = topFour
+      .filter((_, idx) => idx !== mostVibrantIdx)
+      .sort((a, b) => b.lum - a.lum);
+    const ordered = [...others, vibrant];
+
+    return [
+      rgbToHex(ordered[0].r, ordered[0].g, ordered[0].b),
+      rgbToHex(ordered[1].r, ordered[1].g, ordered[1].b),
+      rgbToHex(ordered[2].r, ordered[2].g, ordered[2].b),
+      rgbToHex(ordered[3].r, ordered[3].g, ordered[3].b),
+    ];
   } catch {
     return fallback;
   }
 }
 
 /**
+ * Detects a 4-color pigment palette from an existing or pasted image URL
+ * (works with local /artworks/* paths and CORS-enabled Vercel Blob URLs).
+ */
+export async function extractPaletteFromUrl(
+  imageUrl: string
+): Promise<[string, string, string, string] | null> {
+  const trimmed = imageUrl.trim();
+  if (!trimmed) return null;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        resolve(extractFourPigmentsFromImage(img));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = trimmed;
+  });
+}
+
+/**
  * Optimizes an uploaded artwork in the browser (resizes > 1800px or > 1.8MB)
- * so uploads stay fast & well within Vercel serverless limits, while extracting
+ * so uploads stay fast and well within Vercel serverless limits, while extracting
  * its 4 dominant pigment colors and natural format.
  */
 export async function prepareArtworkImage(file: File): Promise<PreparedImage> {
@@ -119,14 +259,14 @@ export async function prepareArtworkImage(file: File): Promise<PreparedImage> {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("Gagal membaca file gambar."));
+      el.onerror = () => reject(new Error("Could not read image file."));
       el.src = objectUrl;
     });
 
     const width = img.naturalWidth || 1200;
     const height = img.naturalHeight || 1200;
-    const suggestedFormat = suggestFormat(width, height);
-    const extractedPalette = extractFourPigments(img);
+    const suggestedFormat = suggestFormatFromDimensions(width, height);
+    const extractedPalette = extractFourPigmentsFromImage(img);
 
     const maxEdge = 1800;
     const needsResize =

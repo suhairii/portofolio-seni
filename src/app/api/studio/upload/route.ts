@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
   if (!isPasscodeConfigured()) {
     return NextResponse.json(
-      { error: "STUDIO_PASSCODE belum diatur di Vercel Environment Variables." },
+      { error: "STUDIO_PASSCODE is not configured in Vercel Environment Variables." },
       { status: 503 }
     );
   }
@@ -30,14 +30,14 @@ export async function POST(request: Request) {
   if (!authed) {
     metric("portfolio.upload.completed", 1, { outcome: "unauthorized" });
     return NextResponse.json(
-      { error: "Sesi Studio tidak aktif. Silakan masuk terlebih dahulu." },
+      { error: "Studio session expired. Please sign in again." },
       { status: 401 }
     );
   }
 
   if (!isBlobStorageConfigured()) {
     return NextResponse.json(
-      { error: "Vercel Blob belum terhubung pada project ini." },
+      { error: "Vercel Blob storage is not connected to this project." },
       { status: 503 }
     );
   }
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "File gambar tidak ditemukan." },
+        { error: "No image file was provided." },
         { status: 400 }
       );
     }
@@ -56,24 +56,25 @@ export async function POST(request: Request) {
     const ext = ALLOWED_TYPES[file.type];
     if (!ext) {
       return NextResponse.json(
-        { error: "Format harus JPG, PNG, WebP, atau AVIF." },
+        { error: "Supported formats are JPG, PNG, WebP, or AVIF." },
         { status: 400 }
       );
     }
 
     if (file.size > MAX_BYTES) {
       return NextResponse.json(
-        { error: "Ukuran gambar maksimal 4 MB setelah optimasi." },
+        { error: "Maximum file size is 4 MB after browser optimization." },
         { status: 413 }
       );
     }
 
-    const safeStem = file.name
-      .replace(/\.[^/.]+$/, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "artwork";
+    const safeStem =
+      file.name
+        .replace(/\.[^/.]+$/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "artwork";
 
     const pathname = `artworks/${safeStem}-${Date.now()}.${ext}`;
     const blob = await put(pathname, file, {
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
     metric("portfolio.upload.duration_ms", performance.now() - startedAt);
     console.error("[api/studio/upload] Upload failed:", err);
     return NextResponse.json(
-      { error: "Gagal mengunggah gambar ke Vercel Blob." },
+      { error: "Failed to upload image to Vercel Blob." },
       { status: 500 }
     );
   }
