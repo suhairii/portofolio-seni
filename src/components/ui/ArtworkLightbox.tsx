@@ -10,7 +10,7 @@ import {
   MagnifyingGlassPlus,
   MagnifyingGlassMinus,
 } from "@phosphor-icons/react";
-import type { Artwork } from "@/data/artworks";
+import { isExternalUnoptimizedUrl, type Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 
 interface ArtworkLightboxProps {
@@ -147,6 +147,7 @@ export function ArtworkLightbox({
                   width={1600}
                   height={1100}
                   sizes="(max-width: 1024px) 92vw, 66vw"
+                  unoptimized={isExternalUnoptimizedUrl(artwork.image)}
                   className="mx-auto max-h-[70dvh] w-auto object-contain"
                   priority
                 />
@@ -181,9 +182,9 @@ export function ArtworkLightbox({
               <div className="border-t border-[var(--sea-line)] pt-4">
                 <p className="text-xs text-[var(--sea-muted)]">Palette</p>
                 <div className="mt-2.5 flex items-center gap-2.5">
-                  {artwork.palette.map((hex) => (
+                  {artwork.palette.map((hex, idx) => (
                     <div
-                      key={hex}
+                      key={`${hex}-${idx}`}
                       className="h-6 w-6 rounded-full border border-[var(--sea-line)]"
                       style={{ backgroundColor: hex }}
                       title={hex}

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { isExternalUnoptimizedUrl } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 
 interface FlatLayBookProps {
@@ -57,6 +58,7 @@ export function FlatLayBook({
                   alt={coverTitle}
                   fill
                   sizes="(max-width: 640px) 224px, 276px"
+                  unoptimized={isExternalUnoptimizedUrl(coverImage)}
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
               </div>
@@ -90,6 +92,7 @@ export function FlatLayBook({
                 alt={spreadTitle}
                 fill
                 sizes="(max-width: 640px) 92vw, 520px"
+                unoptimized={isExternalUnoptimizedUrl(spreadImage)}
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
               {/* Authentic center crease shadow */}

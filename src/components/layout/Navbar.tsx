@@ -3,7 +3,17 @@
 import { useEffect, useState } from "react";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 
-export function Navbar() {
+interface NavbarProps {
+  brandName?: string;
+  hasSpreads?: boolean;
+  hasEdition?: boolean;
+}
+
+export function Navbar({
+  brandName = "Portofolio",
+  hasSpreads = true,
+  hasEdition = true,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [inDeepWater, setInDeepWater] = useState(false);
 
@@ -54,7 +64,7 @@ export function Navbar() {
             inDeepWater ? "text-[#eff8f5]" : "text-[var(--sea-ink)]"
           }`}
         >
-          Portofolio
+          {brandName}
         </a>
 
         <div
@@ -62,24 +72,28 @@ export function Navbar() {
             inDeepWater ? "text-[#c4e4db]" : "text-[var(--sea-muted)]"
           }`}
         >
-          <a
-            href="#spreads"
-            className={`group relative whitespace-nowrap py-1 transition-colors ${
-              inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
-            }`}
-          >
-            Spreads
-            <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
-          </a>
-          <a
-            href="#edition"
-            className={`group relative whitespace-nowrap py-1 transition-colors ${
-              inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
-            }`}
-          >
-            Edition
-            <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
-          </a>
+          {hasSpreads && (
+            <a
+              href="#spreads"
+              className={`group relative whitespace-nowrap py-1 transition-colors ${
+                inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
+              }`}
+            >
+              Spreads
+              <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
+            </a>
+          )}
+          {hasEdition && (
+            <a
+              href="#edition"
+              className={`group relative whitespace-nowrap py-1 transition-colors ${
+                inDeepWater ? "hover:text-[#ffffff]" : "hover:text-[var(--sea-ink)]"
+              }`}
+            >
+              Edition
+              <SumiBrushUnderline color={inDeepWater ? "#f2aa5c" : "#136d5f"} />
+            </a>
+          )}
           <a
             href="#index"
             className={`group relative whitespace-nowrap py-1 transition-colors ${

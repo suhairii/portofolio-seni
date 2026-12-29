@@ -14,11 +14,16 @@ import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface VisualIndexProps {
+  heading: string;
   artworks: Artwork[];
   onInspect: (art: Artwork) => void;
 }
 
-export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
+export function VisualIndex({
+  heading,
+  artworks,
+  onInspect,
+}: VisualIndexProps) {
   const [activeCategory, setActiveCategory] = useState<"All" | ArtworkCategory>(
     "All"
   );
@@ -47,7 +52,7 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
               transition={{ duration: 0.8, ease: EASE_OCEAN }}
               className="font-display text-3xl font-medium tracking-tight text-[#eff8f5] sm:text-5xl"
             >
-              Archive
+              {heading}
             </motion.h2>
           </div>
 
@@ -83,34 +88,42 @@ export function VisualIndex({ artworks, onInspect }: VisualIndexProps) {
         </div>
 
         {/* Curated Archive grid with luminous deep-water typography contrast */}
-        <div className="mt-8 grid grid-cols-1 gap-x-7 gap-y-10 sm:mt-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
-          {filtered.map((art, idx) => {
-            const colSpan =
-              art.format === "spread" || art.format === "study"
-                ? "lg:col-span-6"
-                : art.format === "poster"
-                ? "lg:col-span-4"
-                : "lg:col-span-3";
+        {filtered.length > 0 ? (
+          <div className="mt-8 grid grid-cols-1 gap-x-7 gap-y-10 sm:mt-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
+            {filtered.map((art, idx) => {
+              const colSpan =
+                art.format === "spread" || art.format === "study"
+                  ? "lg:col-span-6"
+                  : art.format === "poster" || art.format === "square"
+                  ? "lg:col-span-4"
+                  : "lg:col-span-3";
 
-            return (
-              <article key={`${activeCategory}-${art.id}`} className={colSpan}>
-                <ArtPlateReveal
-                  src={art.image}
-                  alt={art.title}
-                  title={art.title}
-                  meta={art.year}
-                  aspectClass={art.aspectClass}
-                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 33vw"
-                  delay={Math.min(idx * 0.04, 0.22)}
-                  titleClassName="text-lg sm:text-xl"
-                  softShadow
-                  tone="deep"
-                  onClick={() => onInspect(art)}
-                />
-              </article>
-            );
-          })}
-        </div>
+              return (
+                <article key={`${activeCategory}-${art.id}`} className={colSpan}>
+                  <ArtPlateReveal
+                    src={art.image}
+                    alt={art.title}
+                    title={art.title}
+                    meta={art.year}
+                    aspectClass={art.aspectClass}
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 33vw"
+                    delay={Math.min(idx * 0.04, 0.22)}
+                    titleClassName="text-lg sm:text-xl"
+                    softShadow
+                    tone="deep"
+                    onClick={() => onInspect(art)}
+                  />
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-sm border border-[#eff8f5]/18 bg-[#10342f]/45 px-6 py-12 text-center">
+            <p className="font-display text-xl text-[#eff8f5]">
+              No artworks in this category yet.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

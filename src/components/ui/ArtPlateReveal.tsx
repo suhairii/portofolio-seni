@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
+import { isExternalUnoptimizedUrl } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 
 interface ArtPlateRevealProps {
@@ -90,6 +91,7 @@ export function ArtPlateReveal({
             fill
             priority={priority}
             sizes={sizes}
+            unoptimized={isExternalUnoptimizedUrl(src)}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.032]"
           />
         </motion.div>

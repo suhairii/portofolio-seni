@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import {
   motion,
   useScroll,
   useTransform,
   useReducedMotion,
 } from "motion/react";
-import type { Artwork } from "@/data/artworks";
+import type { Artwork, SiteSettings } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
 import { SurfaceAtmosphereTop } from "@/components/sea/SurfaceAtmosphereTop";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
@@ -15,13 +16,15 @@ import { MarineLifeLayer } from "@/components/sea/MarineLifeLayer";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface EditorialBoardHeroProps {
-  poster: Artwork;
-  study: Artwork;
-  featuredSpread: Artwork;
+  site: SiteSettings;
+  poster?: Artwork;
+  study?: Artwork;
+  featuredSpread?: Artwork;
   onInspect: (art: Artwork) => void;
 }
 
 export function EditorialBoardHero({
+  site,
   poster,
   study,
   featuredSpread,
@@ -37,6 +40,13 @@ export function EditorialBoardHero({
 
   const leftY = useTransform(scrollYProgress, [0, 1], [0, -24]);
   const rightY = useTransform(scrollYProgress, [0, 1], [0, 18]);
+
+  const showStudy = Boolean(study && study.id !== poster?.id);
+  const showSpread = Boolean(
+    featuredSpread &&
+      featuredSpread.id !== poster?.id &&
+      featuredSpread.id !== study?.id
+  );
 
   return (
     <section
@@ -62,11 +72,11 @@ export function EditorialBoardHero({
                 transition={{ duration: 0.95, ease: EASE_OCEAN }}
                 className="font-display text-4xl font-medium tracking-tight leading-[1.05] text-[var(--sea-ink)] sm:text-6xl lg:text-[4.25rem]"
               >
-                Selected{" "}
+                {site.heroPrefix}{" "}
                 <span className="inline-block pb-1 italic leading-[1.12] text-[var(--sea-emerald)]">
-                  Sea
+                  {site.heroAccent}
                 </span>{" "}
-                Works
+                {site.heroSuffix}
               </motion.h1>
             </div>
 
@@ -77,7 +87,7 @@ export function EditorialBoardHero({
                 transition={{ duration: 0.85, delay: 0.14, ease: EASE_OCEAN }}
                 className="text-xs font-medium tracking-wide text-[var(--sea-muted)]"
               >
-                Watercolor &amp; Printed Editions, 2025-2026
+                {site.heroSubtitle}
               </motion.p>
             </div>
           </div>
@@ -92,53 +102,76 @@ export function EditorialBoardHero({
         </div>
 
         {/* Reference-inspired Editorial Art-Board Triptych */}
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          <motion.div
-            style={reduce ? undefined : { y: leftY }}
-            className="lg:col-span-5"
-          >
-            <ArtPlateReveal
-              src={poster.image}
-              alt={poster.title}
-              title={poster.title}
-              meta={poster.year}
-              aspectClass="aspect-[3/4]"
-              sizes="(max-width: 1024px) 92vw, 40vw"
-              priority
-              delay={0.08}
-              titleClassName="text-xl sm:text-2xl"
-              onClick={() => onInspect(poster)}
-            />
-          </motion.div>
+        {poster ? (
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+            <motion.div
+              style={reduce ? undefined : { y: leftY }}
+              className={showStudy || showSpread ? "lg:col-span-5" : "lg:col-span-6 lg:col-start-4"}
+            >
+              <ArtPlateReveal
+                src={poster.image}
+                alt={poster.title}
+                title={poster.title}
+                meta={poster.year}
+                aspectClass="aspect-[3/4]"
+                sizes="(max-width: 1024px) 92vw, 40vw"
+                priority
+                delay={0.08}
+                titleClassName="text-xl sm:text-2xl"
+                onClick={() => onInspect(poster)}
+              />
+            </motion.div>
 
-          <motion.div
-            style={reduce ? undefined : { y: rightY }}
-            className="flex flex-col gap-8 lg:col-span-7 lg:gap-10"
-          >
-            <ArtPlateReveal
-              src={study.image}
-              alt={study.title}
-              title={study.title}
-              meta={study.series}
-              aspectClass="aspect-[16/9]"
-              sizes="(max-width: 1024px) 92vw, 56vw"
-              priority
-              delay={0.18}
-              onClick={() => onInspect(study)}
-            />
+            {(showStudy || showSpread) && (
+              <motion.div
+                style={reduce ? undefined : { y: rightY }}
+                className="flex flex-col gap-8 lg:col-span-7 lg:gap-10"
+              >
+                {showStudy && study && (
+                  <ArtPlateReveal
+                    src={study.image}
+                    alt={study.title}
+                    title={study.title}
+                    meta={study.series}
+                    aspectClass="aspect-[16/9]"
+                    sizes="(max-width: 1024px) 92vw, 56vw"
+                    priority
+                    delay={0.18}
+                    onClick={() => onInspect(study)}
+                  />
+                )}
 
-            <ArtPlateReveal
-              src={featuredSpread.image}
-              alt={featuredSpread.title}
-              title={featuredSpread.title}
-              meta={featuredSpread.year}
-              aspectClass="aspect-[16/7]"
-              sizes="(max-width: 1024px) 92vw, 56vw"
-              delay={0.28}
-              onClick={() => onInspect(featuredSpread)}
-            />
-          </motion.div>
-        </div>
+                {showSpread && featuredSpread && (
+                  <ArtPlateReveal
+                    src={featuredSpread.image}
+                    alt={featuredSpread.title}
+                    title={featuredSpread.title}
+                    meta={featuredSpread.year}
+                    aspectClass="aspect-[16/7]"
+                    sizes="(max-width: 1024px) 92vw, 56vw"
+                    delay={0.28}
+                    onClick={() => onInspect(featuredSpread)}
+                  />
+                )}
+              </motion.div>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-sm border border-[var(--sea-line)] bg-[#f4fbf8]/70 px-6 py-16 text-center backdrop-blur-sm">
+            <p className="font-display text-2xl font-medium text-[var(--sea-ink)]">
+              Gallery awaits its first work
+            </p>
+            <p className="mt-2 text-sm text-[var(--sea-muted)]">
+              Add artworks anytime from the Studio panel.
+            </p>
+            <Link
+              href="/studio"
+              className="mt-5 inline-flex items-center rounded-sm bg-[#0f5c51] px-4 py-2 text-xs font-medium text-[#eff8f5] transition-colors hover:bg-[#0c4a41]"
+            >
+              Open Studio
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

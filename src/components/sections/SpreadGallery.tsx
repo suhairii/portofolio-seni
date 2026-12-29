@@ -8,12 +8,19 @@ import { MarineLifeLayer } from "@/components/sea/MarineLifeLayer";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface SpreadGalleryProps {
+  heading: string;
   spreads: Artwork[];
   onInspect: (art: Artwork) => void;
 }
 
-export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
+export function SpreadGallery({
+  heading,
+  spreads,
+  onInspect,
+}: SpreadGalleryProps) {
   const reduce = useReducedMotion();
+
+  if (spreads.length === 0) return null;
 
   return (
     <section
@@ -32,7 +39,7 @@ export function SpreadGallery({ spreads, onInspect }: SpreadGalleryProps) {
             transition={{ duration: 0.8, ease: EASE_OCEAN }}
             className="font-display text-3xl font-medium tracking-tight text-[var(--sea-ink)] sm:text-5xl"
           >
-            Panoramic Spreads
+            {heading}
           </motion.h2>
         </div>
 

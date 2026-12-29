@@ -1,12 +1,36 @@
-import { ARTWORKS } from "@/data/artworks";
+import { cache } from "react";
+import type { Metadata } from "next";
+import { getPortfolioCatalog } from "@/lib/catalog";
 import { PortfolioGallery } from "@/components/PortfolioGallery";
 import { Footer } from "@/components/layout/Footer";
 
-export default function HomePage() {
+export const revalidate = 60;
+
+const loadCatalog = cache(() => getPortfolioCatalog());
+
+export async function generateMetadata(): Promise<Metadata> {
+  const catalog = await loadCatalog();
+  const brand = catalog.site.brandName || "Portofolio";
+  const tagline = catalog.site.footerTagline || "Selected Sea Works";
+
+  return {
+    title: `${brand} | ${tagline}`,
+    description: catalog.site.heroSubtitle,
+    openGraph: {
+      title: `${brand} | ${tagline}`,
+      description: catalog.site.heroSubtitle,
+      type: "website",
+    },
+  };
+}
+
+export default async function HomePage() {
+  const catalog = await loadCatalog();
+
   return (
     <>
-      <PortfolioGallery artworks={ARTWORKS} />
-      <Footer />
+      <PortfolioGallery site={catalog.site} artworks={catalog.artworks} />
+      <Footer site={catalog.site} />
     </>
   );
 }

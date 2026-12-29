@@ -1,6 +1,6 @@
 export type ArtworkCategory = "Panoramas" | "Studies" | "Bookmarks" | "Posters";
 
-export type ArtworkFormat = "poster" | "spread" | "study" | "bookmark";
+export type ArtworkFormat = "poster" | "spread" | "study" | "bookmark" | "square";
 
 export interface Artwork {
   id: string;
@@ -20,6 +20,45 @@ export interface Artwork {
   featuredInBookmarks?: boolean;
   featuredInBook?: boolean;
 }
+
+export interface SiteSettings {
+  brandName: string;
+  heroPrefix: string;
+  heroAccent: string;
+  heroSuffix: string;
+  heroSubtitle: string;
+  spreadsHeading: string;
+  editionHeading: string;
+  archiveHeading: string;
+  footerTagline: string;
+}
+
+export interface PortfolioCatalog {
+  version: number;
+  updatedAt: string;
+  site: SiteSettings;
+  artworks: Artwork[];
+}
+
+export const FORMAT_ASPECT_MAP: Record<ArtworkFormat, string> = {
+  poster: "aspect-[3/4]",
+  spread: "aspect-[16/9]",
+  study: "aspect-[16/9]",
+  bookmark: "aspect-[9/16]",
+  square: "aspect-square",
+};
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  brandName: "Portofolio",
+  heroPrefix: "Selected",
+  heroAccent: "Sea",
+  heroSuffix: "Works",
+  heroSubtitle: "Watercolor & Printed Editions, 2025-2026",
+  spreadsHeading: "Panoramic Spreads",
+  editionHeading: "Printed Folio and Bookmarks",
+  archiveHeading: "Archive",
+  footerTagline: "Selected Sea Works",
+};
 
 export const ARTWORKS: Artwork[] = [
   {
@@ -188,6 +227,13 @@ export const ARTWORKS: Artwork[] = [
   },
 ];
 
+export const DEFAULT_CATALOG: PortfolioCatalog = {
+  version: 1,
+  updatedAt: "2026-12-28T00:00:00.000Z",
+  site: DEFAULT_SITE_SETTINGS,
+  artworks: ARTWORKS,
+};
+
 export const ARTWORK_CATEGORIES: Array<"All" | ArtworkCategory> = [
   "All",
   "Posters",
@@ -195,3 +241,13 @@ export const ARTWORK_CATEGORIES: Array<"All" | ArtworkCategory> = [
   "Studies",
   "Bookmarks",
 ];
+
+export function isExternalUnoptimizedUrl(src: string): boolean {
+  if (!src || src.startsWith("/")) return false;
+  try {
+    const parsed = new URL(src);
+    return !parsed.hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return true;
+  }
+}

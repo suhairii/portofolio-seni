@@ -12,13 +12,15 @@ import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 
 interface PrintedEditionRoomProps {
-  coverWork: Artwork;
+  heading: string;
+  coverWork?: Artwork;
   spreadWorks: Artwork[];
   bookmarks: Artwork[];
   onInspect: (art: Artwork) => void;
 }
 
 export function PrintedEditionRoom({
+  heading,
   coverWork,
   spreadWorks,
   bookmarks,
@@ -28,11 +30,15 @@ export function PrintedEditionRoom({
   const [spreadIndex, setSpreadIndex] = useState(0);
   const reduce = useReducedMotion();
 
-  const activeSpread = spreadWorks[spreadIndex] ?? spreadWorks[0] ?? coverWork;
+  if (!coverWork) return null;
+
+  const safeSpreads = spreadWorks.length > 0 ? spreadWorks : [coverWork];
+  const activeSpread =
+    safeSpreads[spreadIndex % safeSpreads.length] ?? coverWork;
 
   const turnPage = () => {
     setIsOpen(true);
-    setSpreadIndex((prev) => (prev + 1) % spreadWorks.length);
+    setSpreadIndex((prev) => (prev + 1) % safeSpreads.length);
   };
 
   return (
@@ -52,12 +58,18 @@ export function PrintedEditionRoom({
             transition={{ duration: 0.8, ease: EASE_OCEAN }}
             className="font-display text-3xl font-medium tracking-tight text-[#062420] sm:text-5xl"
           >
-            Printed Folio and Bookmarks
+            {heading}
           </motion.h2>
         </div>
 
         <div className="mt-8 grid grid-cols-1 items-center gap-10 sm:mt-10 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-6">
+          <div
+            className={
+              bookmarks.length > 0
+                ? "lg:col-span-6"
+                : "mx-auto w-full max-w-2xl lg:col-span-12"
+            }
+          >
             <FlatLayBook
               coverImage={coverWork.image}
               coverTitle={coverWork.title}
@@ -89,15 +101,17 @@ export function PrintedEditionRoom({
                   <SumiBrushUnderline active color="#e48a3b" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={turnPage}
-                  className="group relative inline-flex items-center gap-2 py-1 text-xs font-medium text-[#113f39] transition-colors hover:text-[#062420]"
-                >
-                  <ArrowsClockwise size={14} weight="light" />
-                  <span>Turn Page</span>
-                  <SumiBrushUnderline color="#0c4f45" />
-                </button>
+                {safeSpreads.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={turnPage}
+                    className="group relative inline-flex items-center gap-2 py-1 text-xs font-medium text-[#113f39] transition-colors hover:text-[#062420]"
+                  >
+                    <ArrowsClockwise size={14} weight="light" />
+                    <span>Turn Page</span>
+                    <SumiBrushUnderline color="#0c4f45" />
+                  </button>
+                )}
               </div>
 
               <span className="text-xs text-[#113f39]">
@@ -106,29 +120,31 @@ export function PrintedEditionRoom({
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
-              {bookmarks.map((mark, idx) => (
-                <motion.div
-                  key={mark.id}
-                  whileHover={reduce ? undefined : { y: -10 }}
-                  transition={SPRING_TIDE}
-                >
-                  <ArtPlateReveal
-                    src={mark.image}
-                    alt={mark.title}
-                    title={mark.title}
-                    aspectClass="aspect-[9/16]"
-                    sizes="(max-width: 640px) 44vw, 15vw"
-                    delay={idx * 0.07}
-                    titleClassName="text-base sm:text-lg"
-                    softShadow
-                    onClick={() => onInspect(mark)}
-                  />
-                </motion.div>
-              ))}
+          {bookmarks.length > 0 && (
+            <div className="lg:col-span-6">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-5">
+                {bookmarks.map((mark, idx) => (
+                  <motion.div
+                    key={mark.id}
+                    whileHover={reduce ? undefined : { y: -10 }}
+                    transition={SPRING_TIDE}
+                  >
+                    <ArtPlateReveal
+                      src={mark.image}
+                      alt={mark.title}
+                      title={mark.title}
+                      aspectClass="aspect-[9/16]"
+                      sizes="(max-width: 640px) 44vw, 15vw"
+                      delay={idx * 0.07}
+                      titleClassName="text-base sm:text-lg"
+                      softShadow
+                      onClick={() => onInspect(mark)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

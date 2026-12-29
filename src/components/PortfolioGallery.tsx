@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Artwork } from "@/data/artworks";
+import type { Artwork, SiteSettings } from "@/data/artworks";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { SeaMapContours } from "@/components/sea/SeaMapContours";
@@ -15,20 +15,33 @@ import { VisualIndex } from "@/components/sections/VisualIndex";
 import { ArtworkLightbox } from "@/components/ui/ArtworkLightbox";
 
 interface PortfolioGalleryProps {
+  site: SiteSettings;
   artworks: Artwork[];
 }
 
-export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
+export function PortfolioGallery({ site, artworks }: PortfolioGalleryProps) {
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
 
   const heroPoster =
     artworks.find((item) => item.featuredInHero) ?? artworks[0];
   const studyWork =
-    artworks.find((item) => item.format === "study") ?? artworks[1];
+    artworks.find(
+      (item) => item.format === "study" && item.id !== heroPoster?.id
+    ) ?? artworks.find((item) => item.id !== heroPoster?.id);
   const spreadWorks = artworks.filter((item) => item.featuredInSpreads);
   const featuredSpread =
-    spreadWorks.find((item) => item.id === "current-scroll") ?? spreadWorks[0];
+    spreadWorks.find((item) => item.id === "current-scroll") ??
+    spreadWorks.find(
+      (item) => item.id !== heroPoster?.id && item.id !== studyWork?.id
+    ) ??
+    spreadWorks[0] ??
+    artworks.find(
+      (item) => item.id !== heroPoster?.id && item.id !== studyWork?.id
+    );
   const bookmarkWorks = artworks.filter((item) => item.featuredInBookmarks);
+
+  const hasSpreads = spreadWorks.length > 0;
+  const hasEdition = Boolean(heroPoster);
 
   return (
     <>
@@ -36,40 +49,52 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
       <SeaMapContours />
       <GuidingWindLayer />
       <TapBrushCanvas />
-      <Navbar />
+      <Navbar
+        brandName={site.brandName}
+        hasSpreads={hasSpreads}
+        hasEdition={hasEdition}
+      />
       <main className="relative z-10">
         <EditorialBoardHero
+          site={site}
           poster={heroPoster}
           study={studyWork}
           featuredSpread={featuredSpread}
           onInspect={setSelectedArtwork}
         />
 
-        {/* Progressively deeper ocean current dividers */}
-        <ScrollWaveDivider
-          backColor="#89c8bc"
-          midColor="#65b3a5"
-          frontColor="#157062"
-        />
+        {hasSpreads && (
+          <>
+            <ScrollWaveDivider
+              backColor="#89c8bc"
+              midColor="#65b3a5"
+              frontColor="#157062"
+            />
+            <SpreadGallery
+              heading={site.spreadsHeading}
+              spreads={spreadWorks}
+              onInspect={setSelectedArtwork}
+            />
+          </>
+        )}
 
-        <SpreadGallery
-          spreads={spreadWorks}
-          onInspect={setSelectedArtwork}
-        />
-
-        <ScrollWaveDivider
-          backColor="#60a89c"
-          midColor="#459286"
-          frontColor="#0f5c51"
-          flip
-        />
-
-        <PrintedEditionRoom
-          coverWork={heroPoster}
-          spreadWorks={spreadWorks}
-          bookmarks={bookmarkWorks}
-          onInspect={setSelectedArtwork}
-        />
+        {hasEdition && (
+          <>
+            <ScrollWaveDivider
+              backColor="#60a89c"
+              midColor="#459286"
+              frontColor="#0f5c51"
+              flip
+            />
+            <PrintedEditionRoom
+              heading={site.editionHeading}
+              coverWork={heroPoster}
+              spreadWorks={spreadWorks.length > 0 ? spreadWorks : artworks.slice(0, 4)}
+              bookmarks={bookmarkWorks}
+              onInspect={setSelectedArtwork}
+            />
+          </>
+        )}
 
         <ScrollWaveDivider
           backColor="#357d74"
@@ -78,6 +103,7 @@ export function PortfolioGallery({ artworks }: PortfolioGalleryProps) {
         />
 
         <VisualIndex
+          heading={site.archiveHeading}
           artworks={artworks}
           onInspect={setSelectedArtwork}
         />
