@@ -171,11 +171,17 @@ export function EditorialBoardHero({
 
       <div
         className={`relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10 ${
-          isSilkRibbon ? "pb-2 sm:pb-4" : "pb-24 sm:pb-32"
+          isSilkRibbon ? "pb-0" : "pb-24 sm:pb-32"
         }`}
       >
         {/* Editorial Masthead */}
-        <div className="mb-8 pb-6 sm:mb-12 sm:pb-7">
+        <div
+          className={
+            isSilkRibbon
+              ? "mb-5 pb-4 sm:mb-7 sm:pb-5"
+              : "mb-8 pb-6 sm:mb-12 sm:pb-7"
+          }
+        >
           <div className={mastheadContainerClass}>
             <div className="overflow-hidden">
               <motion.h1

@@ -107,52 +107,23 @@ export function BrushPaintedBackground({
 
         {isHero && (
           <>
-            {/* Delicate Shanshui misty coastal mountains unveiling smoothly on load */}
+            {/* Whisper-soft lower coastal mist horizon (upper Hero sky stays pure & uncluttered for the Silk Flow!) */}
             <motion.g
-              initial={reduce ? false : { opacity: 0, y: 16 }}
+              initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.3, delay: 0.15, ease: EASE_OCEAN }}
             >
               <path
-                d="M0 588 C160 492, 265 418, 398 462 C510 500, 610 388, 762 436 C894 478, 1002 548, 1154 478 C1272 424, 1356 392, 1440 442 L1440 900 L0 900 Z"
+                d="M0 648 C180 582, 340 554, 510 594 C680 634, 860 562, 1060 606 C1220 642, 1340 596, 1440 626 L1440 900 L0 900 Z"
                 fill={`url(#shanshui-${safeId})`}
+                opacity="0.62"
               />
               <path
-                d="M0 706 C220 638, 386 592, 576 638 C744 678, 892 586, 1082 634 C1242 674, 1344 618, 1440 652 L1440 900 L0 900 Z"
+                d="M0 742 C240 692, 460 668, 690 710 C920 750, 1140 682, 1440 716 L1440 900 L0 900 Z"
                 fill={`url(#shanshui-${safeId})`}
-                opacity="0.85"
+                opacity="0.55"
               />
             </motion.g>
-
-            {/* Slender silky calligraphic brush strokes painting the Hero horizon */}
-            <motion.path
-              d="M-30 236 C250 182, 540 272, 870 202 C1120 148, 1290 212, 1470 176"
-              stroke={`url(#washA-${safeId})`}
-              strokeWidth="34"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.5, ease: EASE_OCEAN }}
-            />
-            <motion.path
-              d="M-20 228 C258 176, 546 264, 876 196 C1124 144, 1294 206, 1460 172"
-              stroke="#177a6b"
-              strokeOpacity="0.22"
-              strokeWidth="2"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.65, delay: 0.08, ease: EASE_OCEAN }}
-            />
-            <motion.path
-              d="M1470 726 C1190 676, 910 758, 620 704 C340 652, 150 724, -30 688"
-              stroke={`url(#washB-${safeId})`}
-              strokeWidth="28"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.6, delay: 0.22, ease: EASE_OCEAN }}
-            />
           </>
         )}
 
