@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { useState, useRef, useEffect } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useMotionValue,
+  useTransform,
+  animate,
+} from "motion/react";
 import {
   CaretLeft,
   CaretRight,
@@ -34,6 +41,95 @@ interface AnimationPreviewPickerProps {
   onChangeReveal: (next: RevealAnimation) => void;
 }
 
+interface MiniSlide {
+  id: string;
+  title: string;
+  series: string;
+  year: string;
+  image: string;
+}
+
+interface MiniFlight {
+  id: number;
+  fromIdx: number;
+  toIdx: number;
+  dir: 1 | -1;
+}
+
+const PAPER_EASE: [number, number, number, number] = [0.28, 0.08, 0.22, 1];
+
+function MiniLeftCottonPage({
+  slide,
+  label,
+  index,
+  total,
+}: {
+  slide: MiniSlide;
+  label: string;
+  index: number;
+  total: number;
+}) {
+  return (
+    <div className="book-paper-surface relative flex h-full w-full flex-col justify-between overflow-hidden p-3.5 pr-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6"
+        style={{
+          background:
+            "linear-gradient(270deg, rgba(12,38,34,0.20) 0%, transparent 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.07] mix-blend-multiply"
+      />
+      <div className="relative z-10">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#136d5f]/10 px-2 py-0.5 text-[9px] font-semibold text-[#136d5f]">
+          <BookOpen size={10} weight="light" />
+          {label}
+        </span>
+        <p className="mt-2 truncate font-display text-base font-medium text-[#15312c]">
+          {slide.title}
+        </p>
+        <p className="truncate text-[10px] text-[#486d65]">
+          {slide.series} · {slide.year}
+        </p>
+      </div>
+      <p className="relative z-10 font-mono text-[9px] text-[#5c7872]">
+        Spread 0{index + 1} / 0{total}
+      </p>
+    </div>
+  );
+}
+
+function MiniRightCottonPlate({ slide }: { slide: MiniSlide }) {
+  return (
+    <div className="book-paper-surface relative flex h-full w-full items-center justify-center overflow-hidden p-3 pl-4">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(12,38,34,0.18) 0%, rgba(255,255,255,0.22) 25%, transparent 100%)",
+        }}
+      />
+      {slide.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={slide.image}
+          alt={slide.title}
+          draggable={false}
+          className="h-full w-full object-contain mix-blend-multiply contrast-[1.03]"
+        />
+      ) : null}
+      <div
+        aria-hidden="true"
+        className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.075] mix-blend-multiply"
+      />
+    </div>
+  );
+}
+
 export function AnimationPreviewPicker({
   slideAnimation,
   revealAnimation,
@@ -49,8 +145,36 @@ export function AnimationPreviewPicker({
   const [activeGroup, setActiveGroup] = useState<"all" | SlidePresetGroup>(
     "all"
   );
+  const [miniFlight, setMiniFlight] = useState<MiniFlight | null>(null);
 
-  const demoSlides =
+  const flightCounterRef = useRef(0);
+  const activeIdRef = useRef(0);
+  const animRef = useRef<ReturnType<typeof animate> | null>(null);
+
+  const flipAngle = useMotionValue(0);
+  const sheetXProgress = useMotionValue(0);
+
+  const leftShadow = useTransform(
+    flipAngle,
+    [-180, -135, -90, 0],
+    [0.48, 0.3, 0, 0]
+  );
+  const rightShadow = useTransform(
+    flipAngle,
+    [-180, -90, -45, 0],
+    [0, 0, 0.3, 0.48]
+  );
+  const frontBend = useTransform(flipAngle, [-90, -45, 0], [0.38, 0.18, 0]);
+  const backBend = useTransform(flipAngle, [-180, -135, -90], [0, 0.18, 0.38]);
+  const sheetX = useTransform(sheetXProgress, [0, 1], ["0%", "-106%"]);
+
+  useEffect(() => {
+    return () => {
+      animRef.current?.stop();
+    };
+  }, []);
+
+  const demoSlides: MiniSlide[] =
     sampleArtworks.length >= 2
       ? sampleArtworks.slice(0, 6).map((a, idx) => ({
           id: a.id,
@@ -87,16 +211,74 @@ export function AnimationPreviewPicker({
     (p) => p.id === slideAnimation
   );
   const isBookStyle = activeMeta?.group === "book";
+  const usesPhysicalPaperDemo =
+    !reduce &&
+    (slideAnimation === "book-turn" ||
+      slideAnimation === "book-fold" ||
+      slideAnimation === "book-sheet");
 
   const visiblePresets =
     activeGroup === "all"
       ? SLIDE_ANIMATION_PRESETS
       : SLIDE_ANIMATION_PRESETS.filter((p) => p.group === activeGroup);
 
-  const triggerDemo = (dir: 1 | -1) => {
+  const triggerDemo = (dir: 1 | -1, forcedAnim?: SlideAnimation) => {
+    const mode = forcedAnim ?? slideAnimation;
+    const baseIdx = miniFlight ? miniFlight.toIdx : demoIdx;
+    const nextIdx = (baseIdx + dir + demoSlides.length) % demoSlides.length;
     setDemoDir(dir);
-    setDemoIdx((prev) => (prev + dir + demoSlides.length) % demoSlides.length);
+
+    const shouldUsePaper =
+      !reduce &&
+      (mode === "book-turn" || mode === "book-fold" || mode === "book-sheet");
+
+    if (!shouldUsePaper) {
+      animRef.current?.stop();
+      activeIdRef.current += 1;
+      setMiniFlight(null);
+      setDemoIdx(nextIdx);
+      return;
+    }
+
+    animRef.current?.stop();
+    flightCounterRef.current += 1;
+    const id = flightCounterRef.current;
+    activeIdRef.current = id;
+    setMiniFlight({ id, fromIdx: baseIdx, toIdx: nextIdx, dir });
+
+    if (mode === "book-sheet") {
+      sheetXProgress.set(dir === 1 ? 0 : 1);
+      animRef.current = animate(sheetXProgress, dir === 1 ? 1 : 0, {
+        duration: 0.56,
+        ease: PAPER_EASE,
+        onComplete: () => {
+          if (activeIdRef.current !== id) return;
+          setDemoIdx(nextIdx);
+          setMiniFlight(null);
+        },
+      });
+    } else {
+      flipAngle.set(dir === 1 ? 0 : -180);
+      animRef.current = animate(flipAngle, dir === 1 ? -180 : 0, {
+        duration: mode === "book-fold" ? 0.62 : 0.72,
+        ease: PAPER_EASE,
+        onComplete: () => {
+          if (activeIdRef.current !== id) return;
+          setDemoIdx(nextIdx);
+          setMiniFlight(null);
+        },
+      });
+    }
   };
+
+  const presetLabel = getSlidePresetLabel(slideAnimation);
+  const fromSlide = miniFlight
+    ? demoSlides[miniFlight.fromIdx % demoSlides.length]
+    : activeSlide;
+  const toSlide = miniFlight
+    ? demoSlides[miniFlight.toIdx % demoSlides.length]
+    : activeSlide;
+  const isFwd = miniFlight?.dir === 1;
 
   return (
     <div className="space-y-4 rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/80 p-4">
@@ -109,7 +291,7 @@ export function AnimationPreviewPicker({
                 <span>Artwork Swap &amp; Page-Turn Animations (12 Models)</span>
               </p>
               <p className="text-[11px] text-[#38665f]">
-                Plays whenever visitors swipe left/right or click arrows to flip between artworks (4 Book turns, 4 3D Cards, 4 Ocean reveals).
+                Plays whenever visitors drag, swipe, or click arrows to flip between artworks (4 physical Paper &amp; Book turns, 4 3D Cards, 4 Ocean reveals).
               </p>
             </div>
 
@@ -127,7 +309,7 @@ export function AnimationPreviewPicker({
                 onClick={() => triggerDemo(1)}
                 className="inline-flex items-center gap-1 rounded-full bg-[#136d5f] px-3 py-1 text-[10px] font-semibold text-white hover:bg-[#0e574c]"
               >
-                <span>Test Slide</span>
+                <span>Test Flip</span>
                 <CaretRight size={11} weight="bold" />
               </button>
             </div>
@@ -135,78 +317,259 @@ export function AnimationPreviewPicker({
 
           {/* Interactive Live Visual Spread Stage */}
           <div
-            className="relative mt-3 overflow-hidden rounded-xl border border-[#082e29]/14 px-4 py-4"
+            className="relative mt-3 overflow-hidden rounded-xl border border-[#082e29]/14 px-4 py-5"
             style={{
-              perspective: 1200,
+              perspective: 1400,
               background:
                 "linear-gradient(135deg, #cde7df 0%, #e6f5f0 50%, #c4e3da 100%)",
             }}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`${slideAnimation}-${demoIdx}`}
-                style={{ transformOrigin: slideMotion.transformOrigin }}
-                initial={slideMotion.initial}
-                animate={slideMotion.animate}
-                exit={slideMotion.exit}
-                transition={slideMotion.transition}
-                className={`relative mx-auto max-w-md overflow-hidden rounded-md shadow-md ${
-                  isBookStyle
-                    ? "border-2 border-[#165c52] bg-[#f8fcfa]"
-                    : "border border-[#082e29]/12 bg-white/95"
-                }`}
-              >
-                {/* Book Center Spine Crease visible on Book & Paper styles */}
-                {isBookStyle && (
+            {usesPhysicalPaperDemo ? (
+              /* REAL PHYSICAL 3D DOUBLE-SIDED MINI PAPER FLIP PREVIEW (ZERO FADE!) */
+              <div className="mx-auto max-w-md rounded-[6px] bg-gradient-to-br from-[#124c44] to-[#0e3e37] p-1.5 shadow-lg">
+                <div className="flex items-stretch">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-6 -translate-x-1/2"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, transparent 0%, rgba(8,46,41,0.12) 45%, rgba(8,46,41,0.24) 50%, rgba(255,255,255,0.45) 56%, transparent 100%)",
-                    }}
+                    className="book-stack-left w-1.5 shrink-0 rounded-l-[2px]"
                   />
-                )}
+                  <div
+                    className="book-paper-surface relative h-32 flex-1 rounded-[2px]"
+                    style={{
+                      perspective: "1100px",
+                      overflow:
+                        slideAnimation === "book-sheet" ? "hidden" : "visible",
+                    }}
+                  >
+                    {/* Center Sewn Spine Line */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-px -translate-x-1/2 bg-[#0e2d27]/20"
+                    />
 
-                <div className="grid grid-cols-12 items-center">
-                  <div className="col-span-6 p-3.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e2f3ec] px-2 py-0.5 text-[9px] font-semibold text-[#136d5f]">
-                      {isBookStyle ? (
-                        <BookOpen size={10} weight="light" />
-                      ) : activeMeta?.group === "cards" ? (
-                        <Stack size={10} weight="light" />
+                    {/* Static Solid Underlay */}
+                    <div className="grid h-full w-full grid-cols-2 overflow-hidden rounded-[2px]">
+                      {!miniFlight ? (
+                        <>
+                          <MiniLeftCottonPage
+                            slide={activeSlide}
+                            label={presetLabel}
+                            index={demoIdx % demoSlides.length}
+                            total={demoSlides.length}
+                          />
+                          <MiniRightCottonPlate slide={activeSlide} />
+                        </>
+                      ) : slideAnimation === "book-sheet" ? (
+                        <>
+                          <MiniLeftCottonPage
+                            slide={isFwd ? toSlide : fromSlide}
+                            label={presetLabel}
+                            index={
+                              (isFwd ? miniFlight.toIdx : miniFlight.fromIdx) %
+                              demoSlides.length
+                            }
+                            total={demoSlides.length}
+                          />
+                          <MiniRightCottonPlate
+                            slide={isFwd ? toSlide : fromSlide}
+                          />
+                        </>
                       ) : (
-                        <Waves size={10} weight="light" />
+                        <>
+                          <div className="relative h-full">
+                            <MiniLeftCottonPage
+                              slide={isFwd ? fromSlide : toSlide}
+                              label={presetLabel}
+                              index={
+                                (isFwd
+                                  ? miniFlight.fromIdx
+                                  : miniFlight.toIdx) % demoSlides.length
+                              }
+                              total={demoSlides.length}
+                            />
+                            <motion.div
+                              aria-hidden="true"
+                              style={{
+                                opacity: leftShadow,
+                                background:
+                                  "linear-gradient(270deg, rgba(10,32,28,0.45) 0%, transparent 100%)",
+                              }}
+                              className="pointer-events-none absolute inset-0 z-20"
+                            />
+                          </div>
+                          <div className="relative h-full">
+                            <MiniRightCottonPlate
+                              slide={isFwd ? toSlide : fromSlide}
+                            />
+                            <motion.div
+                              aria-hidden="true"
+                              style={{
+                                opacity: rightShadow,
+                                background:
+                                  "linear-gradient(90deg, rgba(10,32,28,0.45) 0%, transparent 100%)",
+                              }}
+                              className="pointer-events-none absolute inset-0 z-20"
+                            />
+                          </div>
+                        </>
                       )}
-                      {getSlidePresetLabel(slideAnimation)}
-                    </span>
-                    <p className="mt-2 truncate font-display text-base font-medium text-[#082e29]">
-                      {activeSlide.title}
-                    </p>
-                    <p className="truncate text-[10px] text-[#3b6a62]">
-                      {activeSlide.series} · {activeSlide.year}
-                    </p>
-                    <p className="mt-2 font-mono text-[9px] text-[#55827a]">
-                      Slide 0{(demoIdx % demoSlides.length) + 1} / 0
-                      {demoSlides.length}
-                    </p>
-                  </div>
+                    </div>
 
-                  <div className="col-span-6 h-28 bg-[#d4eae3] p-2">
-                    <div className="h-full w-full overflow-hidden rounded-[2px] bg-white shadow-xs">
-                      {activeSlide.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={activeSlide.image}
-                          alt={activeSlide.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
+                    {/* Physical Turning Sheet / 3D Leaf Overlay */}
+                    {miniFlight &&
+                      (slideAnimation === "book-sheet" ? (
+                        <motion.div
+                          key={`mini-sheet-${miniFlight.id}`}
+                          style={{ x: sheetX }}
+                          className="pointer-events-none absolute inset-0 z-30 grid grid-cols-2 overflow-hidden rounded-[2px] shadow-xl"
+                        >
+                          <MiniLeftCottonPage
+                            slide={isFwd ? fromSlide : toSlide}
+                            label={presetLabel}
+                            index={
+                              (isFwd ? miniFlight.fromIdx : miniFlight.toIdx) %
+                              demoSlides.length
+                            }
+                            total={demoSlides.length}
+                          />
+                          <MiniRightCottonPlate
+                            slide={isFwd ? fromSlide : toSlide}
+                          />
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key={`mini-leaf-${miniFlight.id}`}
+                          style={{
+                            rotateY: flipAngle,
+                            transformOrigin: "0% 50%",
+                            transformStyle: "preserve-3d",
+                          }}
+                          className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-1/2 will-change-transform"
+                        >
+                          <div
+                            style={{
+                              backfaceVisibility: "hidden",
+                              WebkitBackfaceVisibility: "hidden",
+                              transform: "translateZ(1px)",
+                            }}
+                            className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-md"
+                          >
+                            <MiniRightCottonPlate
+                              slide={isFwd ? fromSlide : toSlide}
+                            />
+                            <motion.div
+                              aria-hidden="true"
+                              style={{
+                                opacity: frontBend,
+                                background:
+                                  "linear-gradient(90deg, rgba(10,32,28,0.3) 0%, rgba(255,253,246,0.24) 40%, rgba(10,32,28,0.16) 100%)",
+                              }}
+                              className="pointer-events-none absolute inset-0 z-30"
+                            />
+                          </div>
+
+                          <div
+                            style={{
+                              backfaceVisibility: "hidden",
+                              WebkitBackfaceVisibility: "hidden",
+                              transform: "rotateY(180deg) translateZ(1px)",
+                            }}
+                            className="absolute inset-0 overflow-hidden border-l border-[#dfd8c9] shadow-md"
+                          >
+                            <MiniLeftCottonPage
+                              slide={isFwd ? toSlide : fromSlide}
+                              label={presetLabel}
+                              index={
+                                (isFwd
+                                  ? miniFlight.toIdx
+                                  : miniFlight.fromIdx) % demoSlides.length
+                              }
+                              total={demoSlides.length}
+                            />
+                            <motion.div
+                              aria-hidden="true"
+                              style={{
+                                opacity: backBend,
+                                background:
+                                  "linear-gradient(270deg, rgba(10,32,28,0.3) 0%, rgba(255,253,246,0.2) 40%, rgba(10,32,28,0.14) 100%)",
+                              }}
+                              className="pointer-events-none absolute inset-0 z-30"
+                            />
+                          </div>
+                        </motion.div>
+                      ))}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="book-stack-right w-1.5 shrink-0 rounded-r-[2px]"
+                  />
+                </div>
+              </div>
+            ) : (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`${slideAnimation}-${demoIdx}`}
+                  style={{ transformOrigin: slideMotion.transformOrigin }}
+                  initial={slideMotion.initial}
+                  animate={slideMotion.animate}
+                  exit={slideMotion.exit}
+                  transition={slideMotion.transition}
+                  className={`relative mx-auto max-w-md overflow-hidden rounded-md shadow-md ${
+                    isBookStyle
+                      ? "border-2 border-[#165c52] bg-[#f9f7f2]"
+                      : "border border-[#082e29]/12 bg-white/95"
+                  }`}
+                >
+                  {isBookStyle && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-6 -translate-x-1/2"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, transparent 0%, rgba(8,46,41,0.12) 45%, rgba(8,46,41,0.24) 50%, rgba(255,255,255,0.45) 56%, transparent 100%)",
+                      }}
+                    />
+                  )}
+
+                  <div className="grid grid-cols-12 items-center">
+                    <div className="col-span-6 p-3.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e2f3ec] px-2 py-0.5 text-[9px] font-semibold text-[#136d5f]">
+                        {isBookStyle ? (
+                          <BookOpen size={10} weight="light" />
+                        ) : activeMeta?.group === "cards" ? (
+                          <Stack size={10} weight="light" />
+                        ) : (
+                          <Waves size={10} weight="light" />
+                        )}
+                        {presetLabel}
+                      </span>
+                      <p className="mt-2 truncate font-display text-base font-medium text-[#082e29]">
+                        {activeSlide.title}
+                      </p>
+                      <p className="truncate text-[10px] text-[#3b6a62]">
+                        {activeSlide.series} · {activeSlide.year}
+                      </p>
+                      <p className="mt-2 font-mono text-[9px] text-[#55827a]">
+                        Slide 0{(demoIdx % demoSlides.length) + 1} / 0
+                        {demoSlides.length}
+                      </p>
+                    </div>
+
+                    <div className="col-span-6 h-28 bg-[#f9f7f2] p-2">
+                      <div className="flex h-full w-full items-center justify-center overflow-hidden">
+                        {activeSlide.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={activeSlide.image}
+                            alt={activeSlide.title}
+                            className="h-full w-full object-contain mix-blend-multiply"
+                          />
+                        ) : null}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                </motion.div>
+              </AnimatePresence>
+            )}
           </div>
 
           {/* Preset Category Tabs */}
@@ -230,7 +593,7 @@ export function AnimationPreviewPicker({
             })}
           </div>
 
-          {/* Selectable Slide Preset Grid (4 per group, zero orphan cells) */}
+          {/* Selectable Slide Preset Grid */}
           <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {visiblePresets.map((preset) => {
               const active = slideAnimation === preset.id;
@@ -240,7 +603,7 @@ export function AnimationPreviewPicker({
                   type="button"
                   onClick={() => {
                     onChangeSlide(preset.id);
-                    triggerDemo(1);
+                    triggerDemo(1, preset.id);
                   }}
                   className={`rounded-lg border p-2.5 text-left transition-colors ${
                     active

@@ -8,7 +8,6 @@ import {
   CaretRight,
   ArrowRight,
   BookOpen,
-  MagnifyingGlassPlus,
   HandSwipeLeft,
 } from "@phosphor-icons/react";
 import {
@@ -29,6 +28,7 @@ import {
 } from "@/components/sea/MarineLifeLayer";
 import { SumiBrushUnderline } from "@/components/ui/SumiBrushUnderline";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
+import { PhysicalBookStage } from "@/components/ui/PhysicalBookStage";
 
 interface SubgroupSliderSectionProps {
   section: PortfolioSection;
@@ -46,165 +46,6 @@ interface ChapterBucket {
   title: string;
   description?: string;
   items: Artwork[];
-}
-
-function BookPlatePage({
-  art,
-  pageNumber,
-  side,
-  onInspect,
-}: {
-  art: Artwork;
-  pageNumber: number;
-  side: "left" | "right";
-  onInspect: (art: Artwork) => void;
-}) {
-  return (
-    <div
-      className={`flex h-full flex-col justify-between bg-[#f8fcfa] p-4 sm:p-6 lg:p-8 ${
-        side === "left"
-          ? "md:border-r md:border-[#082e29]/10 md:pr-8 lg:pr-10"
-          : "md:pl-8 lg:pl-10"
-      }`}
-    >
-      {/* Top plate index */}
-      <div className="mb-3 flex items-center justify-between text-[10px] font-mono tracking-wider text-[#46756d]">
-        <span>PLATE {String(pageNumber).padStart(2, "0")}</span>
-        <span>{art.year}</span>
-      </div>
-
-      {/* Uncropped Matted Exhibition Plate (fits portrait, square & landscape gracefully) */}
-      <button
-        type="button"
-        onClick={() => onInspect(art)}
-        aria-label={`Inspect ${art.title} in full Lightbox`}
-        className="group relative flex aspect-[10/11] w-full items-center justify-center overflow-hidden rounded-[2px] border border-[#082e29]/10 bg-[#e9f3ef] p-2.5 transition-colors hover:border-[#136d5f]/40 sm:p-3.5"
-      >
-        <div className="relative h-full w-full">
-          <Image
-            src={art.image}
-            alt={art.title}
-            fill
-            sizes="(max-width: 768px) 84vw, 40vw"
-            unoptimized={isExternalUnoptimizedUrl(art.image)}
-            className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-          />
-        </div>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#082e29]/70 text-[#eff8f5] opacity-0 backdrop-blur-xs transition-opacity duration-300 group-hover:opacity-100"
-        >
-          <MagnifyingGlassPlus size={14} weight="light" />
-        </span>
-      </button>
-
-      {/* Bottom Book Plate Caption & Pigment Swatches */}
-      <div className="mt-4 flex items-end justify-between gap-3 border-t border-[#082e29]/10 pt-3">
-        <div className="min-w-0">
-          <button
-            type="button"
-            onClick={() => onInspect(art)}
-            className="block max-w-full truncate text-left font-display text-xl font-medium leading-snug text-[#082e29] transition-colors hover:text-[#136d5f] sm:text-2xl"
-          >
-            {art.title}
-          </button>
-          <p className="mt-0.5 truncate text-[11px] text-[#3a6860]">
-            {art.medium}
-          </p>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5 pb-0.5">
-          {art.palette.map((hex, i) => (
-            <span
-              key={`${hex}-${i}`}
-              className="h-3 w-3 rounded-full border border-[#082e29]/15"
-              style={{ backgroundColor: hex }}
-              title={hex}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BookNotesPage({
-  art,
-  chapterTitle,
-  totalInChapter,
-  onInspect,
-}: {
-  art: Artwork;
-  chapterTitle: string;
-  totalInChapter: number;
-  onInspect: (art: Artwork) => void;
-}) {
-  return (
-    <div className="flex h-full flex-col justify-between bg-[#f4faf7] p-6 sm:p-8 lg:p-10 md:pl-10">
-      <div>
-        <span className="font-mono text-[10px] uppercase tracking-widest text-[#136d5f]">
-          {chapterTitle} · {totalInChapter}{" "}
-          {totalInChapter === 1 ? "Work" : "Works"}
-        </span>
-
-        <h4 className="mt-5 font-display text-3xl font-medium leading-[1.1] text-[#082e29] sm:text-4xl">
-          {art.title}
-        </h4>
-
-        <p className="mt-2 text-xs font-medium text-[#3b6a62]">
-          {art.series} / {art.year}
-        </p>
-
-        {art.description && (
-          <p className="mt-5 max-w-[40ch] text-sm leading-relaxed text-[#2b5b53]">
-            {art.description}
-          </p>
-        )}
-      </div>
-
-      <div className="mt-8 space-y-4 border-t border-[#082e29]/12 pt-5">
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div>
-            <span className="block text-[10px] uppercase tracking-wider text-[#4e7c74]">
-              Medium
-            </span>
-            <span className="mt-0.5 block font-medium text-[#082e29]">
-              {art.medium}
-            </span>
-          </div>
-          <div>
-            <span className="block text-[10px] uppercase tracking-wider text-[#4e7c74]">
-              Dimensions
-            </span>
-            <span className="mt-0.5 block font-medium text-[#082e29]">
-              {art.dimensions}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center gap-2">
-            {art.palette.map((hex, i) => (
-              <span
-                key={`${hex}-${i}`}
-                className="h-5 w-5 rounded-full border border-[#082e29]/15"
-                style={{ backgroundColor: hex }}
-                title={hex}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => onInspect(art)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#136d5f] transition-opacity hover:opacity-75"
-          >
-            <span>Inspect Plate</span>
-            <ArrowRight size={13} weight="light" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export function SubgroupSliderSection({
@@ -536,18 +377,22 @@ export function SubgroupSliderSection({
                 className={`inline-flex items-center gap-1.5 text-[11px] ${mutedColor}`}
               >
                 <HandSwipeLeft size={14} weight="light" />
-                <span>Swipe or flip pages</span>
+                <span>
+                  {stageMode === "book"
+                    ? "Drag or flip pages"
+                    : "Swipe or flip plates"}
+                </span>
               </span>
             )}
           </div>
         )}
 
-        {/* ARTWORK SWAP STAGE (Swipe here swaps artworks INSIDE this chapter!) */}
+        {/* ARTWORK SWAP STAGE (Swipe/drag here swaps artworks INSIDE this chapter!) */}
         <div
           className="mt-6 touch-pan-y sm:mt-8"
-          style={{ perspective: 1350 }}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
+          style={stageMode === "book" ? undefined : { perspective: 1350 }}
+          onTouchStart={stageMode === "book" ? undefined : handleTouchStart}
+          onTouchEnd={stageMode === "book" ? undefined : handleTouchEnd}
         >
           {activeItems.length === 0 ? (
             <div
@@ -561,117 +406,21 @@ export function SubgroupSliderSection({
                 No artworks in {activeChapter?.title} yet.
               </p>
             </div>
-          ) : stageMode === "book" ? (
-            /* STAGE MODE 1 (DEFAULT): OPEN EXHIBITION ART BOOK WITH SWIPEABLE PAGE TURNS */
-            <div className="mx-auto max-w-5xl">
-              {/* Outer Linen Hardcover Binding Frame */}
-              <div className="relative rounded-[6px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0f423b] p-2 shadow-[0_28px_60px_-20px_rgba(5,28,24,0.45)] sm:p-3.5">
-                {/* Warm gold silk bookmark ribbon detail at top-right */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-0.5 right-9 z-30 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"
-                />
-
-                {/* Quick Side Page-Turn Buttons flanking the Book on Desktop */}
-                {totalPages > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => goToPage(currentPage - 1, -1)}
-                      aria-label={`Turn to previous page in ${activeChapter?.title}`}
-                      className="hidden lg:inline-flex absolute -left-5 top-1/2 z-30 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#082e29]/18 bg-[#f8fcfa]/95 text-[#082e29] shadow-lg backdrop-blur-xs transition-all hover:scale-105 hover:border-[#136d5f] hover:text-[#136d5f] active:scale-95"
-                    >
-                      <CaretLeft size={18} weight="bold" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => goToPage(currentPage + 1, 1)}
-                      aria-label={`Turn to next page in ${activeChapter?.title}`}
-                      className="hidden lg:inline-flex absolute -right-5 top-1/2 z-30 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#082e29]/18 bg-[#f8fcfa]/95 text-[#082e29] shadow-lg backdrop-blur-xs transition-all hover:scale-105 hover:border-[#136d5f] hover:text-[#136d5f] active:scale-95"
-                    >
-                      <CaretRight size={18} weight="bold" />
-                    </button>
-                  </>
-                )}
-
-                {/* Layered paper edge hint on left & right of open book */}
-                <div className="relative overflow-hidden rounded-[3px] border border-[#082e29]/15 bg-[#f8fcfa] shadow-inner">
-                  {/* Center Book Spine Gutter Shadow (Desktop 2-page spread) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-14 -translate-x-1/2 md:block"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, transparent 0%, rgba(8,46,41,0.08) 38%, rgba(8,46,41,0.22) 50%, rgba(255,255,255,0.45) 58%, transparent 100%)",
-                    }}
-                  />
-                  {/* Left Bound Spine Shadow (Mobile single-page sketchbook feel) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-0 z-20 w-5 md:hidden"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, rgba(8,46,41,0.18) 0%, rgba(8,46,41,0.05) 55%, transparent 100%)",
-                    }}
-                  />
-
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={`${activeChapter.id}-page-${currentPage}`}
-                      style={{ transformOrigin: swapMotion.transformOrigin }}
-                      initial={swapMotion.initial}
-                      animate={swapMotion.animate}
-                      exit={swapMotion.exit}
-                      transition={swapMotion.transition}
-                      className="grid grid-cols-1 md:grid-cols-2"
-                    >
-                      {visiblePageItems.length >= 2 ? (
-                        <>
-                          <BookPlatePage
-                            art={visiblePageItems[0]}
-                            pageNumber={pageStart + 1}
-                            side="left"
-                            onInspect={onInspect}
-                          />
-                          <BookPlatePage
-                            art={visiblePageItems[1]}
-                            pageNumber={pageStart + 2}
-                            side="right"
-                            onInspect={onInspect}
-                          />
-                        </>
-                      ) : visiblePageItems[0] ? (
-                        isDesktop ? (
-                          /* Single remaining artwork on Desktop spread -> Plate left + Curatorial Story right! */
-                          <>
-                            <BookPlatePage
-                              art={visiblePageItems[0]}
-                              pageNumber={pageStart + 1}
-                              side="left"
-                              onInspect={onInspect}
-                            />
-                            <BookNotesPage
-                              art={visiblePageItems[0]}
-                              chapterTitle={activeChapter.title}
-                              totalInChapter={activeItems.length}
-                              onInspect={onInspect}
-                            />
-                          </>
-                        ) : (
-                          /* Mobile single page -> Clean crisp full-width page card! */
-                          <BookPlatePage
-                            art={visiblePageItems[0]}
-                            pageNumber={pageStart + 1}
-                            side="left"
-                            onInspect={onInspect}
-                          />
-                        )
-                      ) : null}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-            </div>
+          ) : stageMode === "book" && activeChapter ? (
+            /* STAGE MODE 1 (DEFAULT): PHYSICAL 3D COTTON-PAPER EXHIBITION BOOK */
+            <PhysicalBookStage
+              chapterId={`${section.id}-${activeChapter.id}`}
+              chapterTitle={activeChapter.title}
+              items={activeItems}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              isDesktop={isDesktop}
+              slideAnimation={section.slideAnimation ?? "book-turn"}
+              swapDirection={swapDirection}
+              onTurnPage={(target, dir) => goToPage(target, dir)}
+              onInspect={onInspect}
+            />
           ) : stageMode === "single" ? (
             /* STAGE MODE 2: SINGLE MASTERPIECE SWAP */
             <AnimatePresence mode="wait" initial={false}>

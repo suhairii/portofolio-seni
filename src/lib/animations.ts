@@ -33,7 +33,7 @@ export const SLIDE_ANIMATION_PRESETS: SlidePresetMeta[] = [
     id: "book-turn",
     group: "book",
     label: "Hardcover Page Flip",
-    shortDesc: "Spine-hinged 3D page flip like turning a real art book",
+    shortDesc: "Real double-sided 3D cotton paper turn with live drag & cast shadows",
   },
   {
     id: "book-fold",

@@ -2,12 +2,20 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useMotionValue,
+  useTransform,
+  animate,
+} from "motion/react";
 import {
   CaretLeft,
   CaretRight,
   BookOpen,
   MagnifyingGlassPlus,
+  HandSwipeLeft,
 } from "@phosphor-icons/react";
 import {
   isExternalUnoptimizedUrl,
@@ -37,10 +45,186 @@ interface BookSpreadsSectionProps {
   onInspect: (art: Artwork) => void;
 }
 
+interface MonographFlight {
+  id: number;
+  fromIdx: number;
+  toIdx: number;
+  direction: 1 | -1;
+}
+
+const PAPER_EASE: [number, number, number, number] = [0.28, 0.08, 0.22, 1];
+
+function MonographNotesPage({
+  art,
+  plateIndex,
+  interactive = true,
+  onInspect,
+}: {
+  art: Artwork;
+  plateIndex: number;
+  interactive?: boolean;
+  onInspect: (art: Artwork) => void;
+}) {
+  return (
+    <div className="book-paper-surface relative flex h-full w-full flex-col justify-between overflow-hidden px-6 py-6 sm:px-9 sm:py-8 md:pr-11">
+      {/* Inner right spine curl shading */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-11 md:block"
+        style={{
+          background:
+            "linear-gradient(270deg, rgba(12,38,34,0.20) 0%, rgba(12,38,34,0.06) 40%, transparent 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.07] mix-blend-multiply"
+      />
+
+      <div className="relative z-10">
+        <div className="flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
+          <span>PLATE {String(plateIndex + 1).padStart(2, "0")}</span>
+          <span>{art.year}</span>
+        </div>
+
+        <h3 className="mt-5 font-display text-3xl font-medium leading-[1.1] text-[#15312c] sm:text-4xl">
+          {art.title}
+        </h3>
+
+        <p className="mt-2 text-xs font-medium text-[#136d5f]">{art.series}</p>
+
+        {art.description && (
+          <p className="mt-4 line-clamp-5 max-w-[40ch] text-sm leading-relaxed text-[#2d5750]">
+            {art.description}
+          </p>
+        )}
+      </div>
+
+      <div className="relative z-10 mt-6 space-y-4 border-t border-[#15312c]/12 pt-4">
+        <div className="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span className="block text-[10px] uppercase tracking-wider text-[#5a7c74]">
+              Medium
+            </span>
+            <span className="mt-0.5 block truncate font-medium text-[#15312c]">
+              {art.medium}
+            </span>
+          </div>
+          <div>
+            <span className="block text-[10px] uppercase tracking-wider text-[#5a7c74]">
+              Dimensions
+            </span>
+            <span className="mt-0.5 block truncate font-medium text-[#15312c]">
+              {art.dimensions}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center gap-2">
+            {art.palette.map((hex, i) => (
+              <span
+                key={`${hex}-${i}`}
+                className="h-4 w-4 rounded-full border border-[#15312c]/15"
+                style={{ backgroundColor: hex }}
+                title={hex}
+              />
+            ))}
+          </div>
+
+          {interactive && (
+            <button
+              type="button"
+              data-book-control="true"
+              onClick={() => onInspect(art)}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#136d5f] transition-opacity hover:opacity-75"
+            >
+              <MagnifyingGlassPlus size={14} weight="light" />
+              <span>Full Lightbox</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MonographPlatePage({
+  art,
+  plateIndex,
+  interactive = true,
+  onInspect,
+}: {
+  art: Artwork;
+  plateIndex: number;
+  interactive?: boolean;
+  onInspect: (art: Artwork) => void;
+}) {
+  return (
+    <div className="book-paper-surface relative flex h-full w-full flex-col justify-between px-5 py-6 sm:px-8 sm:py-8 md:pl-11">
+      {/* Left inner spine curl shading bonded OVER artwork edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-11"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(12,38,34,0.20) 0%, rgba(255,255,255,0.22) 18%, rgba(12,38,34,0.04) 45%, transparent 100%)",
+        }}
+      />
+
+      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-[#5c7872]">
+        <span>{art.year}</span>
+        <span>PLATE {String(plateIndex + 1).padStart(2, "0")}</span>
+      </div>
+
+      {/* Borderless ink-bonded artwork straight on archival cotton paper */}
+      <div className="relative my-4 flex flex-1 items-center justify-center">
+        <button
+          type="button"
+          disabled={!interactive}
+          onClick={() => interactive && onInspect(art)}
+          aria-label={`Inspect ${art.title} in full Lightbox`}
+          className="group relative block aspect-[4/5] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#136d5f]"
+        >
+          <div className="relative h-full w-full">
+            <Image
+              src={art.image}
+              alt={art.title}
+              fill
+              draggable={false}
+              sizes="(max-width: 768px) 88vw, 42vw"
+              unoptimized={isExternalUnoptimizedUrl(art.image)}
+              className="pointer-events-none select-none object-contain mix-blend-multiply contrast-[1.03] transition-transform duration-700 ease-out group-hover:scale-[1.018]"
+            />
+          </div>
+          {interactive && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1 right-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#143c35]/72 text-[#f9f7f2] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            >
+              <MagnifyingGlassPlus size={14} weight="light" />
+            </span>
+          )}
+        </button>
+      </div>
+
+      <p className="relative z-10 truncate text-right font-mono text-[10px] text-[#5c7872]">
+        {art.medium}
+      </p>
+
+      {/* Continuous cotton paper grain over paper + ink */}
+      <div
+        aria-hidden="true"
+        className="book-paper-grain pointer-events-none absolute inset-0 z-20 opacity-[0.075] mix-blend-multiply"
+      />
+    </div>
+  );
+}
+
 /**
- * Interactive Open Exhibition Book where visitors turn two-page gallery spreads
- * sideways (clicking arrows, page tabs, or swiping) with realistic center gutter
- * shadow and selectable page-turn animation choreography.
+ * Interactive Open Exhibition Art Book Monograph where each spread pairs
+ * curatorial notes on the left cotton page with an ink-bonded plate on the right,
+ * driven by a physical 3D double-sided hinged turning paper leaf (zero fade-in/out).
  */
 export function BookSpreadsSection({
   section,
@@ -55,10 +239,29 @@ export function BookSpreadsSection({
   const reduce = useReducedMotion();
   const isDeep = tone === "deep";
   const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const flightCounterRef = useRef(0);
+  const activeFlightIdRef = useRef(0);
+  const animRef = useRef<ReturnType<typeof animate> | null>(null);
 
+  const [isDesktop, setIsDesktop] = useState(true);
   const [activeGroup, setActiveGroup] = useState<string>("all");
-  const [pageIdx, setPageIdx] = useState(0);
+  const [committedIdx, setCommittedIdx] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [flight, setFlight] = useState<MonographFlight | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      animRef.current?.stop();
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     if (activeGroup === "all" || section.groups.length === 0) return artworks;
@@ -66,18 +269,81 @@ export function BookSpreadsSection({
   }, [artworks, activeGroup, section.groups.length]);
 
   useEffect(() => {
-    setPageIdx(0);
+    animRef.current?.stop();
+    activeFlightIdRef.current += 1;
+    setCommittedIdx(0);
+    setFlight(null);
   }, [activeGroup]);
 
-  const safeIdx = filtered.length > 0 ? pageIdx % filtered.length : 0;
+  const safeIdx =
+    filtered.length > 0 ? committedIdx % filtered.length : 0;
+  const displayedIdx = flight ? flight.toIdx : safeIdx;
   const activeArt = filtered[safeIdx];
 
-  const turnTo = (target: number) => {
+  const animStyle = section.slideAnimation ?? "book-turn";
+  const usesTruePaperFlip =
+    !reduce &&
+    isDesktop &&
+    (animStyle === "book-turn" || animStyle === "book-fold");
+
+  const flipAngle = useMotionValue(0);
+  const leafSkewY = useTransform(
+    flipAngle,
+    [-180, -90, 0],
+    [0, animStyle === "book-fold" ? -2.2 : -1.0, 0]
+  );
+  const leftShadowOpacity = useTransform(
+    flipAngle,
+    [-180, -135, -90, 0],
+    [0.52, 0.34, 0, 0]
+  );
+  const rightShadowOpacity = useTransform(
+    flipAngle,
+    [-180, -90, -45, 0],
+    [0, 0, 0.34, 0.52]
+  );
+  const frontSheenOpacity = useTransform(
+    flipAngle,
+    [-90, -52, -16, 0],
+    [0.42, 0.24, 0.08, 0]
+  );
+  const backSheenOpacity = useTransform(
+    flipAngle,
+    [-180, -164, -128, -90],
+    [0, 0.08, 0.24, 0.42]
+  );
+
+  const turnTo = (target: number, forcedDir?: 1 | -1) => {
     if (filtered.length <= 1) return;
+    const baseIdx = flight ? flight.toIdx : safeIdx;
     const wrapped = (target + filtered.length) % filtered.length;
-    if (wrapped === safeIdx) return;
-    setDirection(target > safeIdx ? 1 : -1);
-    setPageIdx(wrapped);
+    if (wrapped === baseIdx) return;
+
+    const dir: 1 | -1 = forcedDir ?? (target > baseIdx ? 1 : -1);
+    setDirection(dir);
+
+    if (!usesTruePaperFlip) {
+      setCommittedIdx(wrapped);
+      return;
+    }
+
+    animRef.current?.stop();
+    flightCounterRef.current += 1;
+    const id = flightCounterRef.current;
+    activeFlightIdRef.current = id;
+
+    setFlight({ id, fromIdx: baseIdx, toIdx: wrapped, direction: dir });
+    flipAngle.set(dir === 1 ? 0 : -180);
+
+    animRef.current = animate(flipAngle, dir === 1 ? -180 : 0, {
+      duration: animStyle === "book-fold" ? 0.66 : 0.74,
+      ease: PAPER_EASE,
+      onComplete: () => {
+        if (activeFlightIdRef.current !== id) return;
+        setCommittedIdx(wrapped);
+        setFlight(null);
+      },
+    });
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -91,13 +357,13 @@ export function BookSpreadsSection({
     const dx = t.clientX - touchRef.current.x;
     const dy = t.clientY - touchRef.current.y;
     touchRef.current = null;
-    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      turnTo(dx < 0 ? safeIdx + 1 : safeIdx - 1);
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      turnTo(dx < 0 ? displayedIdx + 1 : displayedIdx - 1, dx < 0 ? 1 : -1);
     }
   };
 
   const slideMotion = getSlideMotionConfig(
-    section.slideAnimation ?? "book-turn",
+    animStyle,
     direction,
     Boolean(reduce)
   );
@@ -107,6 +373,10 @@ export function BookSpreadsSection({
   const borderColor = isDeep
     ? "border-[#eff8f5]/18"
     : "border-[var(--sea-line)]";
+
+  const fromArt = flight ? filtered[flight.fromIdx] : null;
+  const toArt = flight ? filtered[flight.toIdx] : null;
+  const isForward = flight?.direction === 1;
 
   return (
     <section
@@ -143,17 +413,19 @@ export function BookSpreadsSection({
 
           {filtered.length > 1 && (
             <div className="flex items-center gap-3 self-end sm:self-auto">
-              <span className={`inline-flex items-center gap-1.5 font-mono text-xs tabular-nums ${mutedColor}`}>
+              <span
+                className={`inline-flex items-center gap-1.5 font-mono text-xs tabular-nums ${mutedColor}`}
+              >
                 <BookOpen size={14} weight="light" />
                 <span>
-                  Page {String(safeIdx + 1).padStart(2, "0")} /{" "}
+                  Spread {String(displayedIdx + 1).padStart(2, "0")} /{" "}
                   {String(filtered.length).padStart(2, "0")}
                 </span>
               </span>
               <button
                 type="button"
-                onClick={() => turnTo(safeIdx - 1)}
-                aria-label="Previous page"
+                onClick={() => turnTo(displayedIdx - 1, -1)}
+                aria-label="Previous spread"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
                     ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
@@ -164,8 +436,8 @@ export function BookSpreadsSection({
               </button>
               <button
                 type="button"
-                onClick={() => turnTo(safeIdx + 1)}
-                aria-label="Next page"
+                onClick={() => turnTo(displayedIdx + 1, 1)}
+                aria-label="Next spread"
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all active:scale-95 ${
                   isDeep
                     ? "border-[#eff8f5]/25 bg-[#103833]/55 text-[#eff8f5] hover:border-[#f2aa5c]"
@@ -225,151 +497,264 @@ export function BookSpreadsSection({
           </div>
         )}
 
-        {/* Open Hardcover Exhibition Book Stage */}
+        {/* Open Hardcover Cotton-Paper Monograph Stage */}
         {activeArt ? (
           <div
-            className="mt-8 sm:mt-10"
-            style={{ perspective: 1300 }}
+            className="mt-8 touch-pan-y sm:mt-10"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
-            <div className="mx-auto max-w-5xl rounded-[5px] bg-[#165c52] p-2 shadow-2xl sm:p-3.5">
-              <div className="relative overflow-hidden rounded-[2px] bg-[#f7fcfa]">
-                {/* Realistic Center Book Gutter Shadow */}
-                <div
+            <div className="mx-auto max-w-5xl">
+              <div className="relative rounded-[7px] bg-gradient-to-br from-[#124c44] via-[#176157] to-[#0e3e37] p-2 shadow-[0_32px_68px_-22px_rgba(5,28,24,0.52)] sm:p-3.5">
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-12 -translate-x-1/2 md:block"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, transparent 0%, rgba(8,46,41,0.10) 44%, rgba(8,46,41,0.22) 50%, rgba(255,255,255,0.4) 56%, transparent 100%)",
-                  }}
+                  className="pointer-events-none absolute -top-0.5 right-9 z-40 h-5 w-3 rounded-b-[2px] bg-[#e48a3b] shadow-xs sm:right-14 sm:h-6 sm:w-3.5"
                 />
 
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={activeArt.id}
-                    style={{ transformOrigin: slideMotion.transformOrigin }}
-                    initial={slideMotion.initial}
-                    animate={slideMotion.animate}
-                    exit={slideMotion.exit}
-                    transition={slideMotion.transition}
-                    className="grid grid-cols-1 md:grid-cols-2"
+                <div className="relative flex items-stretch rounded-[3px] shadow-inner">
+                  <div
+                    aria-hidden="true"
+                    className="book-stack-left hidden w-2.5 shrink-0 rounded-l-[2px] border-y border-l border-[#082e29]/20 sm:block"
+                  />
+
+                  <div
+                    className="book-paper-surface relative flex-1 overflow-hidden rounded-[2px] border border-[#082e29]/18 md:overflow-visible"
+                    style={{ perspective: "2200px" }}
                   >
-                    {/* Left Book Page: Curatorial Plaque & Pigment Notes */}
-                    <div className="flex flex-col justify-between border-b border-[#082e29]/10 p-6 sm:p-10 md:border-b-0 md:border-r md:border-[#082e29]/10">
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] font-mono text-[#38665f]">
-                          <span>
-                            PLATE {String(safeIdx + 1).padStart(2, "0")}
-                          </span>
-                          <span>{activeArt.year}</span>
-                        </div>
+                    {/* Sewn Center Crease */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-px -translate-x-1/2 bg-[#0e2d27]/20 md:block"
+                    />
 
-                        <h3 className="mt-6 font-display text-3xl font-medium leading-[1.1] text-[#082e29] sm:text-4xl">
-                          {activeArt.title}
-                        </h3>
-
-                        <p className="mt-2 text-xs font-medium text-[#136d5f]">
-                          {activeArt.series}
-                        </p>
-
-                        {activeArt.description && (
-                          <p className="mt-5 max-w-[40ch] text-sm leading-relaxed text-[#2d5e56]">
-                            {activeArt.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="mt-8 space-y-4 border-t border-[#082e29]/12 pt-5">
-                        <div className="grid grid-cols-2 gap-3 text-xs">
-                          <div>
-                            <span className="block text-[10px] uppercase tracking-wider text-[#4d7c74]">
-                              Medium
-                            </span>
-                            <span className="mt-0.5 block font-medium text-[#082e29]">
-                              {activeArt.medium}
-                            </span>
-                          </div>
-                          <div>
-                            <span className="block text-[10px] uppercase tracking-wider text-[#4d7c74]">
-                              Dimensions
-                            </span>
-                            <span className="mt-0.5 block font-medium text-[#082e29]">
-                              {activeArt.dimensions}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between pt-1">
-                          <div className="flex items-center gap-2">
-                            {activeArt.palette.map((hex, i) => (
-                              <span
-                                key={`${hex}-${i}`}
-                                className="h-5 w-5 rounded-full border border-[#082e29]/15"
-                                style={{ backgroundColor: hex }}
-                                title={hex}
-                              />
-                            ))}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => onInspect(activeArt)}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#136d5f] transition-opacity hover:opacity-75"
-                          >
-                            <MagnifyingGlassPlus size={14} weight="light" />
-                            <span>Full Lightbox</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right Book Page: Framed Exhibition Plate */}
-                    <div className="flex items-center justify-center bg-[#eff7f4] p-5 sm:p-9">
+                    {/* Clickable Bottom-Right Corner Peel */}
+                    {filtered.length > 1 && !flight && (
                       <button
                         type="button"
-                        onClick={() => onInspect(activeArt)}
-                        className="group relative block w-full overflow-hidden rounded-[2px] bg-white p-2 shadow-md transition-transform duration-500 hover:scale-[1.015]"
+                        onClick={() => turnTo(displayedIdx + 1, 1)}
+                        aria-label="Turn next monograph spread"
+                        className="group absolute bottom-0 right-0 z-30 h-12 w-12 cursor-pointer overflow-hidden focus:outline-none"
                       >
-                        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#e4f0ec]">
-                          <Image
-                            src={activeArt.image}
-                            alt={activeArt.title}
-                            fill
-                            sizes="(max-width: 768px) 88vw, 42vw"
-                            unoptimized={isExternalUnoptimizedUrl(
-                              activeArt.image
-                            )}
-                            className="object-contain"
-                          />
-                        </div>
+                        <span
+                          aria-hidden="true"
+                          className="block h-full w-full origin-bottom-right transition-transform duration-300 ease-out group-hover:scale-125"
+                          style={{
+                            background:
+                              "linear-gradient(315deg, rgba(20,58,52,0.24) 0%, rgba(235,230,218,0.94) 34%, rgba(255,255,255,0.96) 48%, transparent 50%)",
+                          }}
+                        />
                       </button>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
+                    )}
+
+                    {usesTruePaperFlip ? (
+                      <div className="relative w-full">
+                        {/* Solid Underlay Spread */}
+                        <div className="grid grid-cols-2 overflow-hidden rounded-[2px]">
+                          <div className="relative">
+                            <MonographNotesPage
+                              art={
+                                flight && fromArt && toArt
+                                  ? isForward
+                                    ? fromArt
+                                    : toArt
+                                  : activeArt
+                              }
+                              plateIndex={
+                                flight
+                                  ? isForward
+                                    ? flight.fromIdx
+                                    : flight.toIdx
+                                  : safeIdx
+                              }
+                              interactive={!flight}
+                              onInspect={onInspect}
+                            />
+                            {flight && (
+                              <motion.div
+                                aria-hidden="true"
+                                style={{
+                                  opacity: leftShadowOpacity,
+                                  background:
+                                    "linear-gradient(270deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 52%, transparent 100%)",
+                                }}
+                                className="pointer-events-none absolute inset-0 z-20"
+                              />
+                            )}
+                          </div>
+
+                          <div className="relative">
+                            <MonographPlatePage
+                              art={
+                                flight && fromArt && toArt
+                                  ? isForward
+                                    ? toArt
+                                    : fromArt
+                                  : activeArt
+                              }
+                              plateIndex={
+                                flight
+                                  ? isForward
+                                    ? flight.toIdx
+                                    : flight.fromIdx
+                                  : safeIdx
+                              }
+                              interactive={!flight}
+                              onInspect={onInspect}
+                            />
+                            {flight && (
+                              <motion.div
+                                aria-hidden="true"
+                                style={{
+                                  opacity: rightShadowOpacity,
+                                  background:
+                                    "linear-gradient(90deg, rgba(10,32,28,0.50) 0%, rgba(10,32,28,0.16) 52%, transparent 100%)",
+                                }}
+                                className="pointer-events-none absolute inset-0 z-20"
+                              />
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Turning 3D Double-Sided Hinged Paper Leaf */}
+                        {flight && fromArt && toArt && (
+                          <motion.div
+                            key={`mono-leaf-${flight.id}`}
+                            style={{
+                              rotateY: flipAngle,
+                              skewY: leafSkewY,
+                              transformOrigin: "0% 50%",
+                              transformStyle: "preserve-3d",
+                            }}
+                            className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-1/2 will-change-transform"
+                          >
+                            {/* Front Face (Right Plate at 0deg) */}
+                            <div
+                              style={{
+                                backfaceVisibility: "hidden",
+                                WebkitBackfaceVisibility: "hidden",
+                                transform: "translateZ(1px)",
+                              }}
+                              className="absolute inset-0 overflow-hidden border-r border-[#dfd8c9] shadow-[0_6px_32px_rgba(8,32,28,0.24)]"
+                            >
+                              <MonographPlatePage
+                                art={isForward ? fromArt : toArt}
+                                plateIndex={
+                                  isForward ? flight.fromIdx : flight.toIdx
+                                }
+                                interactive={false}
+                                onInspect={onInspect}
+                              />
+                              <motion.div
+                                aria-hidden="true"
+                                style={{
+                                  opacity: frontSheenOpacity,
+                                  background:
+                                    "linear-gradient(90deg, rgba(10,32,28,0.34) 0%, rgba(255,253,246,0.24) 38%, rgba(10,32,28,0.18) 100%)",
+                                }}
+                                className="pointer-events-none absolute inset-0 z-30"
+                              />
+                            </div>
+
+                            {/* Back Face (Left Curatorial Notes at -180deg) */}
+                            <div
+                              style={{
+                                backfaceVisibility: "hidden",
+                                WebkitBackfaceVisibility: "hidden",
+                                transform: "rotateY(180deg) translateZ(1px)",
+                              }}
+                              className="absolute inset-0 overflow-hidden border-l border-[#dfd8c9] shadow-[0_6px_32px_rgba(8,32,28,0.24)]"
+                            >
+                              <MonographNotesPage
+                                art={isForward ? toArt : fromArt}
+                                plateIndex={
+                                  isForward ? flight.toIdx : flight.fromIdx
+                                }
+                                interactive={false}
+                                onInspect={onInspect}
+                              />
+                              <motion.div
+                                aria-hidden="true"
+                                style={{
+                                  opacity: backSheenOpacity,
+                                  background:
+                                    "linear-gradient(270deg, rgba(10,32,28,0.34) 0%, rgba(255,253,246,0.22) 38%, rgba(10,32,28,0.16) 100%)",
+                                }}
+                                className="pointer-events-none absolute inset-0 z-30"
+                              />
+                            </div>
+                          </motion.div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="overflow-hidden rounded-[2px]">
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.div
+                            key={activeArt.id}
+                            style={{
+                              transformOrigin: slideMotion.transformOrigin,
+                            }}
+                            initial={slideMotion.initial}
+                            animate={slideMotion.animate}
+                            exit={slideMotion.exit}
+                            transition={slideMotion.transition}
+                            className="grid grid-cols-1 md:grid-cols-2"
+                          >
+                            <MonographNotesPage
+                              art={activeArt}
+                              plateIndex={safeIdx}
+                              interactive
+                              onInspect={onInspect}
+                            />
+                            <MonographPlatePage
+                              art={activeArt}
+                              plateIndex={safeIdx}
+                              interactive
+                              onInspect={onInspect}
+                            />
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    aria-hidden="true"
+                    className="book-stack-right hidden w-2.5 shrink-0 rounded-r-[2px] border-y border-r border-[#082e29]/20 sm:block"
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Bottom Page Turn Dots */}
+            {/* Bottom Page Turn Dots + Gesture Cue */}
             {filtered.length > 1 && (
-              <div className="mt-6 flex items-center justify-center gap-2">
-                {filtered.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => turnTo(idx)}
-                    aria-label={`Turn to ${item.title}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === safeIdx
-                        ? isDeep
-                          ? "w-8 bg-[#f2aa5c]"
-                          : "w-8 bg-[#136d5f]"
-                        : isDeep
-                        ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
-                        : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
-                    }`}
-                  />
-                ))}
+              <div className="mt-6 flex flex-col items-center gap-3">
+                <span
+                  className={`inline-flex items-center gap-1.5 text-[11px] ${mutedColor}`}
+                >
+                  <HandSwipeLeft size={13} weight="light" />
+                  <span>Flip pages with arrows, swipe, or the bottom-right corner</span>
+                </span>
+                <div className="flex items-center justify-center gap-2">
+                  {filtered.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() =>
+                        turnTo(idx, idx >= displayedIdx ? 1 : -1)
+                      }
+                      aria-label={`Turn to ${item.title}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        idx === displayedIdx
+                          ? isDeep
+                            ? "w-8 bg-[#f2aa5c]"
+                            : "w-8 bg-[#136d5f]"
+                          : isDeep
+                          ? "w-2 bg-[#eff8f5]/30 hover:bg-[#eff8f5]/55"
+                          : "w-2 bg-[#082e29]/22 hover:bg-[#082e29]/45"
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </div>
