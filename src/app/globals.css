@@ -732,6 +732,30 @@ body {
   }
 }
 
+/* V28 Gentle Surging & Receding Ocean Waves Climbing onto Segment 7 */
+@keyframes waveClimbA {
+  0%,
+  100% {
+    transform: translate3d(0, 2px, 0) scaleY(0.985);
+  }
+  45% {
+    transform: translate3d(6px, -7px, 0) scaleY(1.032);
+  }
+  75% {
+    transform: translate3d(3px, -3px, 0) scaleY(1.012);
+  }
+}
+
+@keyframes waveClimbB {
+  0%,
+  100% {
+    transform: translate3d(0, 3px, 0) scaleY(0.982);
+  }
+  52% {
+    transform: translate3d(-6px, -6.5px, 0) scaleY(1.03);
+  }
+}
+
 .animate-sun-breathe {
   animation: sunBreathe 9s ease-in-out infinite;
 }
@@ -919,6 +943,16 @@ body {
   transform-origin: bottom center;
   animation: waterSwellB 12s ease-in-out -3.4s infinite;
 }
+.animate-wave-climb-a {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: waveClimbA 8.6s ease-in-out infinite;
+}
+.animate-wave-climb-b {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: waveClimbB 10.4s ease-in-out -2.8s infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -972,7 +1006,9 @@ body {
   .animate-ocean-glide-b,
   .animate-ocean-glide-c,
   .animate-water-swell-a,
-  .animate-water-swell-b {
+  .animate-water-swell-b,
+  .animate-wave-climb-a,
+  .animate-wave-climb-b {
     animation: none !important;
   }
 }

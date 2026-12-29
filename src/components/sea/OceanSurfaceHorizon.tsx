@@ -92,7 +92,7 @@ export function OceanSurfaceHorizon() {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none relative z-30 -mt-24 w-full select-none sm:-mt-36"
+      className="pointer-events-none relative z-30 -mt-32 w-full select-none sm:-mt-44"
     >
       {/* 1. 5 VOLUMETRIC UNDERWATER CAUSTIC GOD RAYS (Feathered top & bottom - ZERO seam line!) */}
       <div
@@ -331,9 +331,9 @@ export function OceanSurfaceHorizon() {
                 filter="url(#v27FoamGlow)"
               />
 
-              {/* MAIN ASYMMETRIC SMOOTH OCEAN BLUE WAVE BODY */}
+              {/* MAIN ASYMMETRIC SMOOTH OCEAN BLUE WAVE BODY (Right-center crest rises slightly higher to weld seamlessly into Seg 7 climbing waves!) */}
               <path
-                d="M0,162 C148,130 292,120 440,150 C544,170 624,126 724,122 C818,118 870,172 968,158 C1048,148 1092,106 1172,108 C1218,109 1252,128 1288,140 C1344,160 1408,152 1472,138 C1526,128 1568,132 1600,140 L1600,360 L0,360 Z"
+                d="M0,162 C148,130 292,120 440,150 C544,170 624,126 724,122 C818,118 870,168 964,150 C1044,136 1094,94 1176,96 C1222,97 1256,120 1292,136 C1346,158 1408,150 1472,138 C1526,128 1568,132 1600,140 L1600,360 L0,360 Z"
                 fill="url(#v27HeroBody)"
               />
 
