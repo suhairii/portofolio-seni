@@ -619,6 +619,98 @@ body {
   }
 }
 
+/* V26 Hero Liquid-Silk Flowing Highlight, Branching Splash Sway, & Smooth Ocean Glide */
+@keyframes liquidFlowDown {
+  0% {
+    stroke-dashoffset: 1850;
+    opacity: 0.25;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  84% {
+    opacity: 0.82;
+  }
+  100% {
+    stroke-dashoffset: -1850;
+    opacity: 0.25;
+  }
+}
+
+@keyframes splashTendrilSway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3.5px, -2.5px, 0) scale(1.012);
+  }
+}
+
+@keyframes splashTendrilSwayAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3px, 2.5px, 0) scale(1.01);
+  }
+}
+
+@keyframes dropletFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(2.5px, -4.5px, 0) scale(1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes dropletFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate3d(-2.5px, -3.5px, 0) scale(1.06);
+    opacity: 0.98;
+  }
+}
+
+@keyframes oceanGlideA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2.2%, 3px, 0);
+  }
+}
+
+@keyframes oceanGlideB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2.4%, -2.5px, 0);
+  }
+}
+
+@keyframes oceanGlideC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-1.8%, -2px, 0);
+  }
+}
+
 .animate-sun-breathe {
   animation: sunBreathe 9s ease-in-out infinite;
 }
@@ -759,6 +851,43 @@ body {
 .animate-critter-perch {
   animation: critterPerchIdle 3.8s ease-in-out infinite;
 }
+.animate-liquid-flow {
+  stroke-dasharray: 280 1570;
+  animation: liquidFlowDown 14s linear infinite;
+}
+.animate-liquid-flow-slow {
+  stroke-dasharray: 210 1640;
+  animation: liquidFlowDown 19s linear -7.5s infinite;
+}
+.animate-splash-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splashTendrilSway 7.8s ease-in-out infinite;
+}
+.animate-splash-sway-alt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splashTendrilSwayAlt 9.2s ease-in-out -2.4s infinite;
+}
+.animate-droplet-float-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dropletFloatA 5.6s ease-in-out infinite;
+}
+.animate-droplet-float-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dropletFloatB 6.8s ease-in-out -2.1s infinite;
+}
+.animate-ocean-glide-a {
+  animation: oceanGlideA 28s ease-in-out infinite;
+}
+.animate-ocean-glide-b {
+  animation: oceanGlideB 22s ease-in-out -4s infinite;
+}
+.animate-ocean-glide-c {
+  animation: oceanGlideC 18s ease-in-out -1.5s infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -801,7 +930,16 @@ body {
   .animate-fin-flutter,
   .animate-seahorse-bob,
   .animate-caustic-shimmer,
-  .animate-critter-perch {
+  .animate-critter-perch,
+  .animate-liquid-flow,
+  .animate-liquid-flow-slow,
+  .animate-splash-sway,
+  .animate-splash-sway-alt,
+  .animate-droplet-float-a,
+  .animate-droplet-float-b,
+  .animate-ocean-glide-a,
+  .animate-ocean-glide-b,
+  .animate-ocean-glide-c {
     animation: none !important;
   }
 }
