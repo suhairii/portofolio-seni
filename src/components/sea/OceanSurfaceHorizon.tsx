@@ -114,7 +114,15 @@ export function OceanSurfaceHorizon() {
       </div>
 
       {/* 2. MAIN HORIZON WATERLINE & 3-LAYER FOAMING OCEAN WAVES */}
-      <div className="relative h-36 w-full overflow-hidden sm:h-44">
+      <div className="relative h-40 w-full overflow-hidden sm:h-48">
+        {/* Full-bleed atmospheric sky-to-sea mist band softening the bottom of Hero Band 3 edge-to-edge */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[44%]"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(218,238,231,0) 0%, rgba(216,238,231,0.58) 58%, rgba(162,212,201,0.78) 100%)",
+          }}
+        />
         {/* Crisp Horizon Sky-Sea Interface Glow Line */}
         <div
           className="absolute inset-x-0 top-[24%] h-[2px]"
@@ -169,8 +177,9 @@ export function OceanSurfaceHorizon() {
               <defs>
                 <linearGradient id="horizonWaveBack" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#85c4b8" stopOpacity="0.68" />
-                  <stop offset="55%" stopColor="#75bbae" stopOpacity="0.82" />
-                  <stop offset="100%" stopColor="#a0d3c7" stopOpacity="0.95" />
+                  <stop offset="48%" stopColor="#75bbae" stopOpacity="0.58" />
+                  <stop offset="82%" stopColor="#78bdb0" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#78bdb0" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path
@@ -194,9 +203,10 @@ export function OceanSurfaceHorizon() {
             >
               <defs>
                 <linearGradient id="horizonWaveMid" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#66b3a5" stopOpacity="0.65" />
-                  <stop offset="48%" stopColor="#88c5b8" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#a6d7cb" stopOpacity="1" />
+                  <stop offset="0%" stopColor="#5eab9d" stopOpacity="0.72" />
+                  <stop offset="42%" stopColor="#72bab0" stopOpacity="0.56" />
+                  <stop offset="80%" stopColor="#7abeb1" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#7abeb1" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path
@@ -231,9 +241,10 @@ export function OceanSurfaceHorizon() {
             >
               <defs>
                 <linearGradient id="horizonWaveFront" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#72bcae" stopOpacity="0.78" />
-                  <stop offset="40%" stopColor="#94ccc0" stopOpacity="0.96" />
-                  <stop offset="100%" stopColor="#a4d6ca" stopOpacity="1" />
+                  <stop offset="0%" stopColor="#62b2a4" stopOpacity="0.84" />
+                  <stop offset="36%" stopColor="#74bdb0" stopOpacity="0.62" />
+                  <stop offset="76%" stopColor="#7cbeb1" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#7cbeb1" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="foamCrestGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#f5fcf9" stopOpacity="0.78" />

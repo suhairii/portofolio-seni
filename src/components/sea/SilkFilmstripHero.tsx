@@ -191,7 +191,7 @@ export function SilkFilmstripHero({
       initial={reduce ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.95, delay: 0.12, ease: EASE_OCEAN }}
-      className="relative -mx-5 pb-16 sm:-mx-10 sm:pb-24"
+      className="relative left-1/2 w-screen -translate-x-1/2 pb-16 sm:pb-24"
     >
       {/* Subtle Whisper Gallery Count Tag tucked cleanly above Band 1 */}
       <div className="relative z-30 mx-auto mb-3.5 flex max-w-[1380px] items-center justify-between px-5 text-[11px] font-medium text-[#2c5d55] sm:mb-5 sm:px-10">
@@ -296,15 +296,6 @@ export function SilkFilmstripHero({
         >
           <SoftCloud idPrefix="ribbon-cl-bl" className="h-auto w-full" />
         </div>
-
-        {/* Subtle warm atmospheric sky mist along bottom so Band 3 melts into the ocean surface waves */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-28 sm:h-36"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(218,238,231,0) 0%, rgba(218,238,231,0.52) 60%, rgba(168,216,204,0.85) 100%)",
-          }}
-        />
       </div>
     </motion.div>
   );
