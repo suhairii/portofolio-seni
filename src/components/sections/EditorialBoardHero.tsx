@@ -145,8 +145,14 @@ export function EditorialBoardHero({
       ? "flex flex-col items-start gap-2.5"
       : "flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end";
 
+  // For Silk Flow Hero: prefer explicitly curated heroArtworkIds (if user picked >= 4 in Studio),
+  // otherwise pass full catalog so SilkFilmstripHero evenly samples 11 varied showcase works!
   const ribbonArtworks =
-    allArtworks && allArtworks.length > 0 ? allArtworks : carouselItems;
+    (site.heroArtworkIds?.length ?? 0) >= 4
+      ? heroArtworks
+      : allArtworks && allArtworks.length > 0
+      ? allArtworks
+      : carouselItems;
   const isSilkRibbon = layoutMode === "silk-film-ribbon";
 
   return (

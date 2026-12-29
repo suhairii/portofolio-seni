@@ -122,12 +122,6 @@ export function BrushPaintedBackground({
                 fill={`url(#shanshui-${safeId})`}
                 opacity="0.85"
               />
-              {/* Tiny distant ink-brush cranes */}
-              <g stroke="#0e5b50" strokeWidth="1.4" strokeLinecap="round" opacity="0.34">
-                <path d="M984 222 Q992 214 1000 222 Q1008 214 1016 222" />
-                <path d="M1032 200 Q1038 194 1044 200 Q1050 194 1056 200" />
-                <path d="M950 242 Q956 236 962 242 Q968 236 974 242" />
-              </g>
             </motion.g>
 
             {/* Slender silky calligraphic brush strokes painting the Hero horizon */}
@@ -170,10 +164,6 @@ export function BrushPaintedBackground({
                 d="M0 648 C280 578, 590 698, 920 622 C1170 564, 1320 640, 1440 606 L1440 900 L0 900 Z"
                 fill={`url(#shanshui-${safeId})`}
               />
-              <g stroke="#0f5f53" strokeWidth="1.4" strokeLinecap="round" opacity="0.28">
-                <path d="M210 156 Q218 148 226 156 Q234 148 242 156" />
-                <path d="M254 138 Q260 132 266 138 Q272 132 278 138" />
-              </g>
             </motion.g>
 
             {/* Slender graceful watercolor strokes drawn smoothly on scroll */}

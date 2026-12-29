@@ -77,8 +77,8 @@ const HERO_LAYOUT_CARDS: Array<{
 }> = [
   {
     id: "silk-film-ribbon",
-    label: "Sculpted Silk S-Ribbon (All Works)",
-    desc: "Static curved S-ribbon emerging from sky clouds, displaying all artworks edge-to-edge & diving into ocean waves",
+    label: "In the Flow of Silk (Curated 11 Works)",
+    desc: "Static 7-segment asymmetric S-curve silk cascade with pure soft-fade edges emerging from clouds into ocean waves",
     icon: FilmStrip,
   },
   {
@@ -1610,17 +1610,8 @@ export function StudioDashboard({
                 </div>
               </div>
 
-              {/* Hero Artworks Count & Curator (1 to 12 works; automatic All Works in Silk Filmstrip Ribbon) */}
-              {siteDraft.heroLayout === "silk-film-ribbon" ? (
-                <div className="rounded-xl border border-[#136d5f]/20 bg-[#edf7f4]/80 p-4">
-                  <p className="text-xs font-semibold text-[#082e29]">
-                    All {catalog.artworks.length} Artworks Included Automatically
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#38665f]">
-                    Sculpted Silk S-Ribbon automatically showcases every work along a static curved S-ribbon emerging from sunlit clouds and descending into ocean surface waves. Switch to Editorial Triptych or Gallery Strip if you want to hand-pick 1 to 12 artworks instead.
-                  </p>
-                </div>
-              ) : siteDraft.heroLayout !== "minimal" && (
+              {/* Hero Artworks Count & Curator (1 to 12 works; Silk Flow uses up to 11 curated works) */}
+              {siteDraft.heroLayout !== "minimal" && (
                 <div className="rounded-xl border border-[#082e29]/12 bg-[#edf7f4]/75 p-4 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -2091,41 +2082,28 @@ export function StudioDashboard({
                   <div className="mt-3">
                     {siteDraft.heroLayout === "silk-film-ribbon" ? (
                       <div className="space-y-1.5 overflow-hidden py-1">
-                        {[0, 1, 2].map((band) => {
-                          const slice = catalog.artworks
-                            .filter((_, idx) => idx % 3 === band)
-                            .slice(0, 5);
-                          const items =
-                            slice.length > 0
-                              ? slice
-                              : catalog.artworks.slice(0, 4);
-                          return (
-                            <div
-                              key={`mini-band-${band}`}
-                              className={`flex gap-1 rounded-[2px] border-y border-white/75 bg-white/45 px-1.5 py-1 ${
-                                band === 1
-                                  ? "rotate-[1.2deg]"
-                                  : "-rotate-[1.4deg]"
-                              }`}
-                            >
-                              {items.map((art) => (
-                                <div
-                                  key={`mb-${band}-${art.id}`}
-                                  className="aspect-[4/3] flex-1 overflow-hidden rounded-[1px] bg-white/70"
-                                >
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img
-                                    src={art.image}
-                                    alt={art.title}
-                                    className="h-full w-full object-cover"
-                                  />
-                                </div>
-                              ))}
-                            </div>
-                          );
-                        })}
+                        <div className="mx-auto max-w-[140px] space-y-1">
+                          <div className="w-[46%] overflow-hidden rounded-tr-xl bg-white/50">
+                            {catalog.artworks[0]?.image && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={catalog.artworks[0].image} alt="Silk 1" className="aspect-[4/3] w-full object-cover" />
+                            )}
+                          </div>
+                          <div className="grid w-[70%] grid-cols-3 gap-0.5 overflow-hidden rounded-l-lg bg-white/50">
+                            {catalog.artworks.slice(3, 6).map((a) => (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img key={`m4-${a.id}`} src={a.image} alt={a.title} className="aspect-[3/4] w-full object-cover" />
+                            ))}
+                          </div>
+                          <div className="grid w-[92%] grid-cols-3 gap-0.5 overflow-hidden rounded-r-xl bg-white/50">
+                            {catalog.artworks.slice(6, 9).map((a) => (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img key={`m5-${a.id}`} src={a.image} alt={a.title} className="aspect-[4/3] w-full object-cover" />
+                            ))}
+                          </div>
+                        </div>
                         <div className="pt-1 text-center text-[9px] font-medium text-[#1b5a51]">
-                          3 Flowing Silk Bands ({catalog.artworks.length} works) -&gt; Ocean Surface Waves
+                          Curated 11-Work Silk Flow (1-1-1-3-3-1-1)
                         </div>
                       </div>
                     ) : siteDraft.heroLayout === "minimal" ? (
