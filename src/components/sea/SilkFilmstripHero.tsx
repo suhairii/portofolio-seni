@@ -1,14 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
-import Image from "next/image";
+import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { isExternalUnoptimizedUrl, type Artwork } from "@/data/artworks";
+import type { Artwork } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
-import {
-  getArtworkRotationStyle,
-  normalizeRotationDeg,
-} from "@/lib/rotation";
+import { normalizeRotationDeg } from "@/lib/rotation";
 import { SoftCloud } from "@/components/sea/SurfaceAtmosphereTop";
 
 interface SilkFilmstripHeroProps {
@@ -16,78 +12,21 @@ interface SilkFilmstripHeroProps {
   onInspect: (art: Artwork) => void;
 }
 
-interface SilkCellProps {
+interface HoveredSilkItem {
   art: Artwork;
-  onInspect: (art: Artwork) => void;
-  sizes: string;
-  priority?: boolean;
-  /** Subtle focal position bias keeping faces & primary subjects above the lower mist fade */
-  focalClass?: string;
+  /** Percentage center X inside the 1000x1140 silk canvas */
+  cxPct: number;
+  /** Percentage safe Y inside the 1000x1140 silk canvas */
+  cyPct: number;
 }
 
 /**
- * Pure flush silk-printed artwork cell:
- * - Zero box borders, zero hard frames, zero running marquee animation.
- * - Upper-weighted focal framing (`object-[50%_24%]`) keeps faces & primary subjects
- *   crystal clear inside the luminous upper curve while lower areas dissolve into mist.
- * - Subtle gallery hover bloom & click-to-inspect Lightbox.
- */
-function SilkArtworkCell({
-  art,
-  onInspect,
-  sizes,
-  priority = false,
-  focalClass = "object-[50%_24%]",
-}: SilkCellProps) {
-  const deg = normalizeRotationDeg(art.rotation);
-  const isRotated = deg !== 0;
-
-  return (
-    <button
-      type="button"
-      onClick={() => onInspect(art)}
-      aria-label={`Inspect ${art.title}`}
-      className="group relative h-full w-full cursor-pointer overflow-hidden bg-[#e7f1ed] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#136d5f]"
-    >
-      <div
-        className={`relative h-full w-full ${
-          isRotated ? "flex items-center justify-center bg-[#f3f2eb]" : ""
-        }`}
-        style={isRotated ? getArtworkRotationStyle(deg) : undefined}
-      >
-        <Image
-          src={art.image}
-          alt={art.title}
-          fill
-          priority={priority}
-          sizes={sizes}
-          unoptimized={isExternalUnoptimizedUrl(art.image)}
-          className={`${
-            isRotated ? "object-contain" : `object-cover ${focalClass}`
-          } opacity-[0.95] transition-transform duration-700 ease-out group-hover:scale-[1.038] group-hover:opacity-100`}
-        />
-      </div>
-
-      {/* Whisper-soft warm silk veil harmonizing artwork contrast with sunlit ocean sky */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#fffef8]/8 via-transparent to-[#cde6df]/42 transition-opacity duration-300 group-hover:opacity-0"
-      />
-
-      {/* Minimal hover title revealed cleanly in the upper-middle safe zone */}
-      <span className="pointer-events-none absolute inset-x-2 top-[34%] -translate-y-1/2 rounded-[2px] bg-[#082e29]/78 px-2.5 py-1 text-center font-display text-[11px] font-medium leading-tight text-[#f8fcfa] opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100 sm:text-xs">
-        <span className="block truncate">{art.title}</span>
-      </span>
-    </button>
-  );
-}
-
-/**
- * Smart automatic curation for the 7-segment poster cascade (1-1-1-3-3-1-1 = 11 works):
- * - Excludes rotated works from automatic default selection so Segment 1 never shows
- *   a sideways portrait (explicit Studio `heroArtworkIds` <= 11 are always preserved as-is!).
- * - Prioritizes richly toned paintings/portraits in the upper silk bends for strong
- *   sculptural contrast against the bright sunlit sky.
+ * Curates 11 upright fine-art showcase works for the exact 7-segment poster
+ * flow (1 - 1 - 1 - 3 - 3 - 1 - 1):
+ * - If user explicitly curated works in Studio (`items.length <= 11`), honors their exact order.
+ * - Otherwise auto-curates upright, richly shaded fine-art & scenic illustrations
+ *   (prioritizing Colored Pencil & Watercolor first so Segment 1 opens with a striking upright piece,
+ *   while avoiding white-box infographics/shirts in the default Hero silk flow).
  */
 function selectPosterSilkWorks(items: Artwork[]): Artwork[] {
   if (items.length <= 11) return items;
@@ -95,34 +34,41 @@ function selectPosterSilkWorks(items: Artwork[]): Artwork[] {
   const upright = items.filter((a) => normalizeRotationDeg(a.rotation) === 0);
   const pool = upright.length >= 11 ? upright : items;
 
-  const ordered = [...pool].sort((a, b) => {
-    const score = (art: Artwork) => {
-      const m = `${art.medium} ${art.series} ${art.title}`.toLowerCase();
-      if (m.includes("shirt") || m.includes("infographic")) return 2;
-      if (
-        m.includes("colored pencil") ||
-        m.includes("watercolor") ||
-        m.includes("graphite")
-      ) {
-        return 0;
+  const scored = [...pool].sort((a, b) => {
+    const rank = (art: Artwork) => {
+      const m = `${art.medium} ${art.series} ${art.title} ${art.groupId ?? ""}`.toLowerCase();
+      if (m.includes("infographic") || m.includes("siklus") || m.includes("shirt") || m.includes("kaos")) {
+        return 4;
       }
-      return 1;
+      if (m.includes("black and white") || m.includes("bnw")) {
+        return 2;
+      }
+      if (m.includes("colored pencil")) return 0;
+      if (m.includes("watercolor")) return 1;
+      return 3;
     };
-    return score(a) - score(b);
+    return rank(a) - rank(b);
   });
 
+  // Take rich fine-art works + balanced architectural/digital scenic works (excluding tier 4 if enough exist)
+  const preferred = scored.filter((art) => {
+    const m = `${art.medium} ${art.series} ${art.title}`.toLowerCase();
+    return !(m.includes("infographic") || m.includes("siklus") || m.includes("shirt"));
+  });
+  const finalPool = preferred.length >= 11 ? preferred : scored;
+
   const picked: Artwork[] = [];
-  const step = (ordered.length - 1) / 10;
+  const step = (finalPool.length - 1) / 10;
   const used = new Set<string>();
   for (let i = 0; i < 11; i++) {
     const idx = Math.round(i * step);
-    const candidate = ordered[idx];
+    const candidate = finalPool[idx];
     if (candidate && !used.has(candidate.id)) {
       picked.push(candidate);
       used.add(candidate.id);
     }
   }
-  for (const item of ordered) {
+  for (const item of finalPool) {
     if (picked.length >= 11) break;
     if (!used.has(item.id)) {
       picked.push(item);
@@ -133,19 +79,23 @@ function selectPosterSilkWorks(items: Artwork[]): Artwork[] {
 }
 
 /**
- * V23 Museum-Grade "In the Flow of Silk" 7-Segment Hero Sculpture:
- * - Exact continuous tangential alignment across all 7 bends (48% -> 31% -> 60% -> 6% -> 92% -> 64%).
- * - Zero thick white strokes or hard box walls: sculpted purely by organic SVG clipPaths,
- *   3D cylindrical silk-fold wrap shading, subtle atmospheric silk mist behind the spine,
- *   and deep multi-edge watercolor fade emerging from top-left clouds into soft sea waves.
- * - Upper-right sky stays open for the revealed Golden Sun, shifted backlit clouds, and
- *   detailed layered watercolor seabirds.
+ * V24 Awwwards Unified Isotropic C1 Silk Ribbon Hero (`viewBox="0 0 1000 1140"`):
+ * - Entire 7-segment "In the Flow of Silk" sculpture lives in ONE single isotropic
+ *   SVG coordinate space so zooming (25%-400%) or resizing NEVER breaks a single bend!
+ * - Exact mathematical C1 vertical-tangent continuity (dx/dt = 0, dy/dt > 0) at ALL
+ *   6 turning creases (x = 492, 316, 608, 64, 932, 646) -> ZERO sharp V-spikes,
+ *   ZERO pointy beaks, ZERO disconnected corners!
+ * - True SVG grayscale `<mask>` directional fades aligned perpendicular to diagonal
+ *   ribbon slants + 3D cylindrical wrap shading & fold ambient occlusion (ZERO white strokes!).
+ * - Completely static & poised, with crisp floating museum hover title & Lightbox click.
  */
 export function SilkFilmstripHero({
   artworks,
   onInspect,
 }: SilkFilmstripHeroProps) {
   const reduce = useReducedMotion();
+  const [hovered, setHovered] = useState<HoveredSilkItem | null>(null);
+
   const works = useMemo(() => selectPosterSilkWorks(artworks), [artworks]);
 
   const seg1 = works[0];
@@ -156,433 +106,599 @@ export function SilkFilmstripHero({
   const seg6 = works[9];
   const seg7 = works[10];
 
-  // Deep exponential-feel bottom watercolor mist dissolution (keeps upper 40% vivid, bottom dissolves to 0)
-  const deepSilkFade = {
-    maskImage:
-      "linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.98) 38%, rgba(0,0,0,0.68) 62%, rgba(0,0,0,0.22) 84%, rgba(0,0,0,0) 100%)",
-    WebkitMaskImage:
-      "linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.98) 38%, rgba(0,0,0,0.68) 62%, rgba(0,0,0,0.22) 84%, rgba(0,0,0,0) 100%)",
+  const handleKeyActivate = (e: React.KeyboardEvent, art: Artwork) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onInspect(art);
+    }
   };
+
+  // Seg 4 spans x: 64 -> 608 (width 544 split cleanly into 3 equal slices of ~181.3)
+  const seg4Slots = [
+    { x: 64, w: 182, cx: 155, cy: 545 },
+    { x: 246, w: 181, cx: 336, cy: 496 },
+    { x: 427, w: 181, cx: 517, cy: 446 },
+  ];
+
+  // Seg 5 spans x: 64 -> 932 (width 868 split cleanly into 3 equal slices of ~289.3)
+  const seg5Slots = [
+    { x: 64, w: 290, cx: 209, cy: 710 },
+    { x: 354, w: 289, cx: 498, cy: 710 },
+    { x: 643, w: 289, cx: 787, cy: 710 },
+  ];
 
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.95, delay: 0.08, ease: EASE_OCEAN }}
-      className="relative mx-auto w-full max-w-[1060px] pb-4 sm:pb-10"
+      className="relative mx-auto w-full max-w-[1040px] pb-2 sm:pb-8"
     >
-      {/* Global active SVG clipPath definitions (never display:none for Chromium/Safari) */}
-      <svg
-        aria-hidden="true"
-        width="0"
-        height="0"
-        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
-      >
-        <defs>
-          {/* Seg 1 (left 9% -> right tangent 48%): Soft entry curving into round right apex */}
-          <clipPath id="silk-v23-s1" clipPathUnits="objectBoundingBox">
-            <path d="M 0,0.03 C 0.34,0.00 0.72,0.05 0.91,0.22 C 1.03,0.36 1.02,0.62 0.86,0.77 C 0.72,0.88 0.58,0.90 0.54,1.00 L 0,1.00 Z" />
-          </clipPath>
-
-          {/* Seg 2 (left tangent 31% -> right tangent 48%): Inner crescent bend tucked cleanly under Seg 1 */}
-          <clipPath id="silk-v23-s2" clipPathUnits="objectBoundingBox">
-            <path d="M 1.00,0.02 C 0.78,0.24 0.38,0.34 0.12,0.52 C -0.02,0.64 -0.02,0.86 0.16,0.96 C 0.44,1.02 0.78,0.98 1.00,0.90 Z" />
-          </clipPath>
-
-          {/* Seg 3 (left tangent 31% -> right tangent 60%): Smooth sweep down-right into rounded lobe */}
-          <clipPath id="silk-v23-s3" clipPathUnits="objectBoundingBox">
-            <path d="M 0.00,0.02 C 0.20,0.18 0.58,0.28 0.86,0.42 C 1.02,0.52 1.03,0.76 0.92,0.90 C 0.78,1.00 0.40,1.00 0.00,1.00 Z" />
-          </clipPath>
-
-          {/* Seg 4 (left tangent 6% -> right tangent 60%): Sweeping diagonal down-left 3-work arc */}
-          <clipPath id="silk-v23-s4" clipPathUnits="objectBoundingBox">
-            <path d="M 1.00,0.02 C 0.74,0.18 0.38,0.30 0.13,0.49 C -0.01,0.62 -0.02,0.84 0.09,0.96 L 1.00,1.00 Z" />
-          </clipPath>
-
-          {/* Seg 5 (left tangent 6% -> right tangent 92%): Grand 3-work centerpiece sweeping left-to-right */}
-          <clipPath id="silk-v23-s5" clipPathUnits="objectBoundingBox">
-            <path d="M 0.00,0.02 C 0.03,0.14 0.14,0.15 0.38,0.14 C 0.66,0.13 0.89,0.18 0.97,0.36 C 1.03,0.50 1.00,0.76 0.89,0.90 C 0.75,0.99 0.40,1.00 0.00,1.00 Z" />
-          </clipPath>
-
-          {/* Seg 6 (left tangent 64% -> right tangent 92%): Lower-right diagonal curve down-left */}
-          <clipPath id="silk-v23-s6" clipPathUnits="objectBoundingBox">
-            <path d="M 1.00,0.02 C 0.88,0.26 0.56,0.44 0.18,0.63 C 0.01,0.74 0.00,0.92 0.14,1.00 L 1.00,1.00 Z" />
-          </clipPath>
-
-          {/* Seg 7 (left tangent 64% -> right 98%): Final gentle scoop dissolving into ocean surface mist */}
-          <clipPath id="silk-v23-s7" clipPathUnits="objectBoundingBox">
-            <path d="M 0.00,0.02 C 0.10,0.15 0.46,0.22 1.00,0.24 L 1.00,1.00 L 0.00,1.00 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
-      {/* Unified Proportional Editorial Poster Canvas (Exact 1-1-1-3-3-1-1 geometry on Desktop & Mobile!) */}
-      <div className="relative mx-auto h-[620px] w-full sm:h-[920px] lg:h-[1040px]">
-        {/* SUBTLE ATMOSPHERIC SILK-MIST AURA BEHIND THE S-CURVE SPINE (Pure soft blur, ZERO hard lines!) */}
-        <svg
+      {/* Unified Isotropic Poster Container (exact 1000:1140 aspect ratio at every viewport & zoom!) */}
+      <div className="relative mx-auto w-full aspect-[1000/1140]">
+        {/* Soft morning sky clouds cradling Segment 1's top-left emergence */}
+        <div
           aria-hidden="true"
-          viewBox="0 0 1000 1040"
-          preserveAspectRatio="none"
+          className="pointer-events-none absolute -top-[4.5%] -left-[9%] z-20 w-[34%] opacity-88"
+        >
+          <SoftCloud idPrefix="v24-entry-cl-a" className="h-auto w-full" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[1.5%] -left-[4%] z-20 w-[23%] opacity-68"
+        >
+          <SoftCloud idPrefix="v24-entry-cl-b" backlit className="h-auto w-full" />
+        </div>
+
+        {/* =================================================================== */}
+        {/* SINGLE UNIFIED ISOTROPIC SVG SILK RIBBON (1000 x 1140)              */}
+        {/* Every turn shares exact C1 vertical-tangent geometry (0 sharp tips) */}
+        {/* =================================================================== */}
+        <svg
+          viewBox="0 0 1000 1140"
           fill="none"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-55 blur-[22px]"
+          className="relative z-10 block h-full w-full overflow-visible select-none"
+          aria-label="Curated portfolio artworks arranged in a flowing silk S-curve"
         >
           <defs>
-            <linearGradient id="silkAuraWash" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#fffef8" stopOpacity="0.65" />
-              <stop offset="45%" stopColor="#eef8f4" stopOpacity="0.48" />
-              <stop offset="100%" stopColor="#c9eae0" stopOpacity="0.32" />
+            {/* ------------------------------------------------------------- */}
+            {/* 1. EXACT C1 VERTICAL-TANGENT CLIP PATHS (ALL 7 SILK SEGMENTS) */}
+            {/* Turning x-axes locked: 492 -> 316 -> 608 -> 64 -> 932 -> 646  */}
+            {/* ------------------------------------------------------------- */}
+
+            {/* SEG 1: Top-left emergence -> pure vertical tangent at (492, 78) -> 180deg return arc */}
+            <clipPath id="v24-c1">
+              <path d="M 80,12 C 245,8 400,15 460,40 C 484,50 492,64 492,78 C 492,114 446,138 338,162 L 296,172 L 296,216 L 80,216 Z" />
+            </clipPath>
+
+            {/* SEG 2: Pure vertical tangent at (492, 102) -> parallel return curve -> pure vertical tangent at (316, 212) */}
+            <clipPath id="v24-c2">
+              <path d="M 492,102 C 492,138 446,162 365,180 C 334,187 316,198 316,212 L 316,282 L 492,262 Z" />
+            </clipPath>
+
+            {/* SEG 3: Starts IN FRONT at exact (316, 212) vertical tangent -> sweeps down-right -> pure vertical tangent at (608, 344) -> 180deg return arc */}
+            <clipPath id="v24-c3">
+              <path d="M 316,212 C 316,242 372,258 486,280 C 566,296 608,316 608,344 C 608,380 554,404 430,432 L 316,454 Z" />
+            </clipPath>
+
+            {/* SEG 4: Pure vertical tangent at (608, 368) -> sweeping diagonal down-left -> pure vertical tangent at (64, 592) */}
+            <clipPath id="v24-c4">
+              <path d="M 608,368 C 608,404 556,428 430,456 C 280,490 156,516 98,546 C 72,560 64,574 64,592 L 64,742 L 608,610 Z" />
+            </clipPath>
+
+            {/* SEG 5: Starts IN FRONT at exact (64, 592) vertical tangent -> grand centerpiece sweep -> pure vertical tangent at (932, 728) -> 180deg return arc */}
+            <clipPath id="v24-c5">
+              <path d="M 64,592 C 64,626 112,642 230,642 L 690,642 C 830,642 932,664 932,728 C 932,786 864,818 730,852 L 64,894 Z" />
+            </clipPath>
+
+            {/* SEG 6: Pure vertical tangent at (932, 754) -> diagonal lower-right sweep -> pure vertical tangent at (646, 942) */}
+            <clipPath id="v24-c6">
+              <path d="M 932,754 C 932,810 864,844 745,876 C 680,894 646,914 646,942 L 646,1050 L 932,990 Z" />
+            </clipPath>
+
+            {/* SEG 7: Starts IN FRONT at exact (646, 942) vertical tangent -> smooth lower plunge into ocean horizon */}
+            <clipPath id="v24-c7">
+              <path d="M 646,942 C 646,972 694,988 818,992 L 990,994 L 990,1140 L 646,1140 Z" />
+            </clipPath>
+
+            {/* Individual vertical column clip slices for multi-work bands (Seg 4 & Seg 5) */}
+            {seg4Slots.map((slot, i) => (
+              <clipPath key={`c4s-${i}`} id={`v24-c4-s${i}`}>
+                <rect x={slot.x} y={350} width={slot.w} height={410} />
+              </clipPath>
+            ))}
+            {seg5Slots.map((slot, i) => (
+              <clipPath key={`c5s-${i}`} id={`v24-c5-s${i}`}>
+                <rect x={slot.x} y={580} width={slot.w} height={330} />
+              </clipPath>
+            ))}
+
+            {/* ------------------------------------------------------------- */}
+            {/* 2. DIRECTIONAL PERPENDICULAR SILK-FADE GRADIENTS & MASKS      */}
+            {/* ------------------------------------------------------------- */}
+
+            {/* Seg 1 dual-axis mask: soft cloud left fade + soft silky bottom fade */}
+            <linearGradient id="v24-g1-v" gradientUnits="userSpaceOnUse" x1="286" y1="20" x2="286" y2="206">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="44%" stopColor="white" stopOpacity="0.98" />
+              <stop offset="72%" stopColor="white" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
             </linearGradient>
+            <linearGradient id="v24-g1-h" gradientUnits="userSpaceOnUse" x1="80" y1="100" x2="215" y2="100">
+              <stop offset="0%" stopColor="black" stopOpacity="1" />
+              <stop offset="38%" stopColor="black" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="black" stopOpacity="0" />
+            </linearGradient>
+            <mask id="v24-m1" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="80" y="0" width="420" height="220" fill="url(#v24-g1-v)" />
+              <rect x="80" y="0" width="145" height="220" fill="url(#v24-g1-h)" />
+            </mask>
+
+            {/* Seg 2 mask: perpendicular to slant from (492,102) -> (316,212) */}
+            <linearGradient id="v24-g2" gradientUnits="userSpaceOnUse" x1="392" y1="148" x2="424" y2="254">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="56%" stopColor="white" stopOpacity="0.95" />
+              <stop offset="84%" stopColor="white" stopOpacity="0.36" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask id="v24-m2" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="310" y="96" width="190" height="190" fill="url(#v24-g2)" />
+            </mask>
+
+            {/* Seg 3 mask: smooth downward-left perpendicular silk dissolution */}
+            <linearGradient id="v24-g3" gradientUnits="userSpaceOnUse" x1="470" y1="242" x2="438" y2="438">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="48%" stopColor="white" stopOpacity="0.96" />
+              <stop offset="76%" stopColor="white" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask id="v24-m3" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="310" y="205" width="305" height="255" fill="url(#v24-g3)" />
+            </mask>
+
+            {/* Seg 4 mask: EXACT PERPENDICULAR NORMAL to diagonal slant (608,368 -> 64,592)!
+                Ensures all 3 artworks across the diagonal have identical lush silk height! */}
+            <linearGradient id="v24-g4" gradientUnits="userSpaceOnUse" x1="312" y1="452" x2="386" y2="634">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="44%" stopColor="white" stopOpacity="0.98" />
+              <stop offset="74%" stopColor="white" stopOpacity="0.46" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask id="v24-m4" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="58" y="360" width="558" height="390" fill="url(#v24-g4)" />
+            </mask>
+
+            {/* Seg 5 mask: Grand centerpiece silky horizontal fade */}
+            <linearGradient id="v24-g5" gradientUnits="userSpaceOnUse" x1="498" y1="615" x2="498" y2="884">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="44%" stopColor="white" stopOpacity="0.98" />
+              <stop offset="74%" stopColor="white" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask id="v24-m5" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="58" y="586" width="882" height="314" fill="url(#v24-g5)" />
+            </mask>
+
+            {/* Seg 6 mask: EXACT PERPENDICULAR NORMAL to lower-right diagonal slant (932,754 -> 646,942)! */}
+            <linearGradient id="v24-g6" gradientUnits="userSpaceOnUse" x1="775" y1="836" x2="848" y2="996">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="46%" stopColor="white" stopOpacity="0.96" />
+              <stop offset="78%" stopColor="white" stopOpacity="0.38" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <mask id="v24-m6" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="640" y="748" width="300" height="310" fill="url(#v24-g6)" />
+            </mask>
+
+            {/* Seg 7 dual-axis mask: melts softly right & downward straight into 5-layer ocean waves */}
+            <linearGradient id="v24-g7-v" gradientUnits="userSpaceOnUse" x1="818" y1="952" x2="818" y2="1136">
+              <stop offset="0%" stopColor="white" stopOpacity="1" />
+              <stop offset="38%" stopColor="white" stopOpacity="0.95" />
+              <stop offset="70%" stopColor="white" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="v24-g7-r" gradientUnits="userSpaceOnUse" x1="885" y1="1040" x2="990" y2="1040">
+              <stop offset="0%" stopColor="black" stopOpacity="0" />
+              <stop offset="60%" stopColor="black" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="black" stopOpacity="1" />
+            </linearGradient>
+            <mask id="v24-m7" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1140">
+              <rect x="640" y="936" width="355" height="206" fill="url(#v24-g7-v)" />
+              <rect x="880" y="936" width="115" height="206" fill="url(#v24-g7-r)" />
+            </mask>
+
+            {/* ------------------------------------------------------------- */}
+            {/* 3. 3D CYLINDRICAL SILK-FOLD LIGHTING & AMBIENT OCCLUSION      */}
+            {/* (Zero white borders - pure painterly wrap light & depth!)     */}
+            {/* ------------------------------------------------------------- */}
+            <linearGradient id="v24-shade-r" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#fffef8" stopOpacity="0.04" />
+              <stop offset="50%" stopColor="#fffef8" stopOpacity="0.14" />
+              <stop offset="78%" stopColor="#0e4d44" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#07312b" stopOpacity="0.26" />
+            </linearGradient>
+
+            <linearGradient id="v24-shade-both" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#07312b" stopOpacity="0.26" />
+              <stop offset="14%" stopColor="#0e4d44" stopOpacity="0.04" />
+              <stop offset="54%" stopColor="#fffef8" stopOpacity="0.14" />
+              <stop offset="84%" stopColor="#0e4d44" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#07312b" stopOpacity="0.26" />
+            </linearGradient>
+
+            <linearGradient id="v24-shade-l" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#07312b" stopOpacity="0.24" />
+              <stop offset="18%" stopColor="#0e4d44" stopOpacity="0.04" />
+              <stop offset="58%" stopColor="#fffef8" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#fffef8" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="v24-shade-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#07312b" stopOpacity="0.28" />
+              <stop offset="48%" stopColor="#0e4d44" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#07312b" stopOpacity="0.22" />
+            </linearGradient>
+
+            {/* Atmospheric pastel-silk aura softly glowing behind the entire S-spine */}
+            <linearGradient id="v24-aura" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#fffef9" stopOpacity="0.72" />
+              <stop offset="48%" stopColor="#edf8f4" stopOpacity="0.52" />
+              <stop offset="100%" stopColor="#c4e8de" stopOpacity="0.34" />
+            </linearGradient>
+
+            <filter id="v24-aura-blur" x="-15%" y="-10%" width="130%" height="120%">
+              <feGaussianBlur stdDeviation="24" />
+            </filter>
           </defs>
+
+          {/* LAYER 0: Whisper-soft atmospheric silk aura unifying the winding negative space */}
           <path
-            d="M 140,70 C 380,60 510,120 440,165 C 330,195 340,245 550,285 C 620,315 260,385 110,455 C 55,495 160,545 520,545 C 880,545 960,645 810,725 C 655,785 675,865 890,940"
-            stroke="url(#silkAuraWash)"
-            strokeWidth="120"
+            d="M 150,76 C 365,62 500,90 440,148 C 330,192 332,256 540,312 C 625,356 260,446 110,552 C 58,602 180,660 510,666 C 865,672 955,754 810,836 C 655,902 685,990 885,1050"
+            stroke="url(#v24-aura)"
+            strokeWidth="128"
             strokeLinecap="round"
+            filter="url(#v24-aura-blur)"
+            opacity="0.58"
           />
+
+          {/* =============================================================== */}
+          {/* LAYER 1: SEGMENT 1 (Top-Left Emergence -> Right Vertical 492)   */}
+          {/* =============================================================== */}
+          {seg1 && (
+            <g mask="url(#v24-m1)">
+              <g
+                clipPath="url(#v24-c1)"
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect ${seg1.title}`}
+                onClick={() => onInspect(seg1)}
+                onKeyDown={(e) => handleKeyActivate(e, seg1)}
+                onMouseEnter={() =>
+                  setHovered({ art: seg1, cxPct: 30, cyPct: 8 })
+                }
+                onMouseLeave={() => setHovered(null)}
+                className="cursor-pointer outline-none"
+              >
+                <rect x="80" y="0" width="416" height="220" fill="#e6f1ed" />
+                <image
+                  href={seg1.image}
+                  x="80"
+                  y="4"
+                  width="414"
+                  height="216"
+                  preserveAspectRatio="xMidYMin slice"
+                  opacity={hovered?.art.id === seg1.id ? 1 : 0.94}
+                  className="transition-opacity duration-300"
+                />
+                <rect
+                  x="80"
+                  y="0"
+                  width="414"
+                  height="220"
+                  fill="url(#v24-shade-r)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* =============================================================== */}
+          {/* LAYER 2: SEGMENT 2 (Inner Crescent Curl: 492 -> 316, Behind S3) */}
+          {/* =============================================================== */}
+          {seg2 && (
+            <g mask="url(#v24-m2)">
+              <g
+                clipPath="url(#v24-c2)"
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect ${seg2.title}`}
+                onClick={() => onInspect(seg2)}
+                onKeyDown={(e) => handleKeyActivate(e, seg2)}
+                onMouseEnter={() =>
+                  setHovered({ art: seg2, cxPct: 40.5, cyPct: 16.5 })
+                }
+                onMouseLeave={() => setHovered(null)}
+                className="cursor-pointer outline-none"
+              >
+                <rect x="316" y="100" width="178" height="184" fill="#e6f1ed" />
+                <image
+                  href={seg2.image}
+                  x="316"
+                  y="100"
+                  width="178"
+                  height="180"
+                  preserveAspectRatio="xMidYMin slice"
+                  opacity={hovered?.art.id === seg2.id ? 1 : 0.92}
+                  className="transition-opacity duration-300"
+                />
+                <rect
+                  x="316"
+                  y="100"
+                  width="178"
+                  height="184"
+                  fill="url(#v24-shade-inner)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* =============================================================== */}
+          {/* LAYER 3: SEGMENT 3 (In Front at 316 -> Right Vertical 608)      */}
+          {/* =============================================================== */}
+          {seg3 && (
+            <g mask="url(#v24-m3)">
+              <g
+                clipPath="url(#v24-c3)"
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect ${seg3.title}`}
+                onClick={() => onInspect(seg3)}
+                onKeyDown={(e) => handleKeyActivate(e, seg3)}
+                onMouseEnter={() =>
+                  setHovered({ art: seg3, cxPct: 46, cyPct: 28 })
+                }
+                onMouseLeave={() => setHovered(null)}
+                className="cursor-pointer outline-none"
+              >
+                <rect x="316" y="210" width="294" height="248" fill="#e6f1ed" />
+                <image
+                  href={seg3.image}
+                  x="316"
+                  y="210"
+                  width="294"
+                  height="245"
+                  preserveAspectRatio="xMidYMin slice"
+                  opacity={hovered?.art.id === seg3.id ? 1 : 0.94}
+                  className="transition-opacity duration-300"
+                />
+                <rect
+                  x="316"
+                  y="210"
+                  width="294"
+                  height="248"
+                  fill="url(#v24-shade-both)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* =============================================================== */}
+          {/* LAYER 4: SEGMENT 4 (Diagonal Down-Left 3 Works: 608 -> 64)      */}
+          {/* =============================================================== */}
+          {seg4.length > 0 && (
+            <g mask="url(#v24-m4)">
+              <g clipPath="url(#v24-c4)">
+                <rect x="64" y="366" width="546" height="380" fill="#e6f1ed" />
+                {seg4.map((art, i) => {
+                  const slot = seg4Slots[i];
+                  if (!slot) return null;
+                  // Align each image's top Y smoothly along the diagonal ribbon slope
+                  const imgY = i === 0 ? 485 : i === 1 ? 430 : 368;
+                  return (
+                    <g
+                      key={art.id}
+                      clipPath={`url(#v24-c4-s${i})`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Inspect ${art.title}`}
+                      onClick={() => onInspect(art)}
+                      onKeyDown={(e) => handleKeyActivate(e, art)}
+                      onMouseEnter={() =>
+                        setHovered({
+                          art,
+                          cxPct: slot.cx / 10,
+                          cyPct: (slot.cy / 1140) * 100,
+                        })
+                      }
+                      onMouseLeave={() => setHovered(null)}
+                      className="cursor-pointer outline-none"
+                    >
+                      <image
+                        href={art.image}
+                        x={slot.x}
+                        y={imgY}
+                        width={slot.w + 1}
+                        height={265}
+                        preserveAspectRatio="xMidYMin slice"
+                        opacity={hovered?.art.id === art.id ? 1 : 0.94}
+                        className="transition-opacity duration-300"
+                      />
+                    </g>
+                  );
+                })}
+                {/* Ultra-subtle hairline silk seams between adjacent artworks */}
+                <line x1="246" y1="450" x2="246" y2="700" stroke="#fffef8" strokeOpacity="0.22" strokeWidth="1" pointerEvents="none" />
+                <line x1="427" y1="400" x2="427" y2="660" stroke="#fffef8" strokeOpacity="0.22" strokeWidth="1" pointerEvents="none" />
+                {/* Continuous 3D cylindrical wrap lighting across the diagonal fold */}
+                <rect
+                  x="64"
+                  y="366"
+                  width="546"
+                  height="380"
+                  fill="url(#v24-shade-both)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* =============================================================== */}
+          {/* LAYER 5: SEGMENT 5 (Grand Centerpiece 3 Works: 64 -> 932)       */}
+          {/* =============================================================== */}
+          {seg5.length > 0 && (
+            <g mask="url(#v24-m5)">
+              <g clipPath="url(#v24-c5)">
+                <rect x="64" y="590" width="870" height="310" fill="#e6f1ed" />
+                {seg5.map((art, i) => {
+                  const slot = seg5Slots[i];
+                  if (!slot) return null;
+                  return (
+                    <g
+                      key={art.id}
+                      clipPath={`url(#v24-c5-s${i})`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Inspect ${art.title}`}
+                      onClick={() => onInspect(art)}
+                      onKeyDown={(e) => handleKeyActivate(e, art)}
+                      onMouseEnter={() =>
+                        setHovered({
+                          art,
+                          cxPct: slot.cx / 10,
+                          cyPct: (slot.cy / 1140) * 100,
+                        })
+                      }
+                      onMouseLeave={() => setHovered(null)}
+                      className="cursor-pointer outline-none"
+                    >
+                      <image
+                        href={art.image}
+                        x={slot.x}
+                        y={612}
+                        width={slot.w + 1}
+                        height={285}
+                        preserveAspectRatio="xMidYMin slice"
+                        opacity={hovered?.art.id === art.id ? 1 : 0.95}
+                        className="transition-opacity duration-300"
+                      />
+                    </g>
+                  );
+                })}
+                <line x1="354" y1="635" x2="354" y2="890" stroke="#fffef8" strokeOpacity="0.2" strokeWidth="1" pointerEvents="none" />
+                <line x1="643" y1="635" x2="643" y2="890" stroke="#fffef8" strokeOpacity="0.2" strokeWidth="1" pointerEvents="none" />
+                <rect
+                  x="64"
+                  y="590"
+                  width="870"
+                  height="310"
+                  fill="url(#v24-shade-both)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* =============================================================== */}
+          {/* LAYER 6: SEGMENT 6 (Lower-Right Turn: 932 -> 646, Behind S7)    */}
+          {/* =============================================================== */}
+          {seg6 && (
+            <g mask="url(#v24-m6)">
+              <g
+                clipPath="url(#v24-c6)"
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect ${seg6.title}`}
+                onClick={() => onInspect(seg6)}
+                onKeyDown={(e) => handleKeyActivate(e, seg6)}
+                onMouseEnter={() =>
+                  setHovered({ art: seg6, cxPct: 79, cyPct: 79 })
+                }
+                onMouseLeave={() => setHovered(null)}
+                className="cursor-pointer outline-none"
+              >
+                <rect x="646" y="752" width="288" height="300" fill="#e6f1ed" />
+                <image
+                  href={seg6.image}
+                  x="646"
+                  y="756"
+                  width="288"
+                  height="285"
+                  preserveAspectRatio="xMidYMin slice"
+                  opacity={hovered?.art.id === seg6.id ? 1 : 0.94}
+                  className="transition-opacity duration-300"
+                />
+                <rect
+                  x="646"
+                  y="752"
+                  width="288"
+                  height="300"
+                  fill="url(#v24-shade-both)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* =============================================================== */}
+          {/* LAYER 7: SEGMENT 7 (In Front at 646 -> Plunging into Ocean!)    */}
+          {/* =============================================================== */}
+          {seg7 && (
+            <g mask="url(#v24-m7)">
+              <g
+                clipPath="url(#v24-c7)"
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect ${seg7.title}`}
+                onClick={() => onInspect(seg7)}
+                onKeyDown={(e) => handleKeyActivate(e, seg7)}
+                onMouseEnter={() =>
+                  setHovered({ art: seg7, cxPct: 80, cyPct: 91 })
+                }
+                onMouseLeave={() => setHovered(null)}
+                className="cursor-pointer outline-none"
+              >
+                <rect x="646" y="940" width="346" height="202" fill="#e6f1ed" />
+                <image
+                  href={seg7.image}
+                  x="646"
+                  y="954"
+                  width="346"
+                  height="190"
+                  preserveAspectRatio="xMidYMin slice"
+                  opacity={hovered?.art.id === seg7.id ? 1 : 0.94}
+                  className="transition-opacity duration-300"
+                />
+                <rect
+                  x="646"
+                  y="940"
+                  width="346"
+                  height="202"
+                  fill="url(#v24-shade-l)"
+                  pointerEvents="none"
+                />
+              </g>
+            </g>
+          )}
         </svg>
 
-        {/* Cloud mist bank softly cradling Segment 1's top-left emergence (zero hard left edge!) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-10 -left-14 z-20 w-[210px] opacity-86 sm:-top-14 sm:-left-18 sm:w-[340px]"
-        >
-          <SoftCloud idPrefix="silk-entry-cloud-a" className="h-auto w-full" />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-2 -left-8 z-20 w-[140px] opacity-68 sm:top-3 sm:-left-10 sm:w-[220px]"
-        >
-          <SoftCloud idPrefix="silk-entry-cloud-b" backlit className="h-auto w-full" />
-        </div>
-
-        {/* ================================================================= */}
-        {/* SEGMENT 1: Top-Left Cloud Emergence (left 9% -> right tangent 48%) */}
-        {/* ================================================================= */}
-        {seg1 && (
+        {/* Crisp Floating Museum Hover Caption Pill (never clipped by SVG masks) */}
+        {hovered && (
           <div
-            className="absolute z-10"
+            aria-hidden="true"
             style={{
-              left: "9%",
-              top: "0%",
-              width: "39%",
-              height: "15.8%",
+              left: `${hovered.cxPct}%`,
+              top: `${hovered.cyPct}%`,
             }}
+            className="pointer-events-none absolute z-30 max-w-[210px] -translate-x-1/2 -translate-y-1/2 rounded-[3px] border border-[#fffef8]/25 bg-[#082e29]/82 px-3 py-1.5 text-center shadow-lg backdrop-blur-xs transition-opacity duration-200"
           >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s1)",
-                WebkitClipPath: "url(#silk-v23-s1)",
-                // Left cloud emergence fade removes any sharp left vertical wall!
-                maskImage:
-                  "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.72) 10%, rgba(0,0,0,1) 24%, rgba(0,0,0,1) 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.72) 10%, rgba(0,0,0,1) 24%, rgba(0,0,0,1) 100%)",
-              }}
-            >
-              <div className="relative h-full w-full" style={deepSilkFade}>
-                <SilkArtworkCell
-                  art={seg1}
-                  onInspect={onInspect}
-                  priority
-                  sizes="(max-width: 640px) 42vw, 410px"
-                />
-                {/* 3D Cylindrical Silk Wrap Shading: sunlit belly + velvety right-turn shadow */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(255,253,246,0.06) 0%, rgba(255,253,246,0.14) 48%, rgba(12,62,54,0.05) 76%, rgba(8,46,41,0.22) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* SEGMENT 2: Inner Crescent Curl (left tangent 31% -> right 48%)    */}
-        {/* ================================================================= */}
-        {seg2 && (
-          <div
-            className="absolute z-10"
-            style={{
-              left: "31%",
-              top: "10.0%",
-              width: "17%",
-              height: "8.8%",
-            }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s2)",
-                WebkitClipPath: "url(#silk-v23-s2)",
-              }}
-            >
-              <div
-                className="relative h-full w-full"
-                style={{
-                  maskImage:
-                    "linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.94) 58%, rgba(0,0,0,0.28) 100%)",
-                  WebkitMaskImage:
-                    "linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.94) 58%, rgba(0,0,0,0.28) 100%)",
-                }}
-              >
-                <SilkArtworkCell
-                  art={seg2}
-                  onInspect={onInspect}
-                  priority
-                  sizes="(max-width: 640px) 22vw, 195px"
-                />
-                {/* Inner recessed fold shadow creating authentic 3D ribbon turn depth */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(125deg, rgba(8,46,41,0.24) 0%, rgba(8,46,41,0.06) 44%, rgba(255,253,246,0.12) 78%, rgba(8,46,41,0.18) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* SEGMENT 3: Upper-Mid Right Lobe (left tangent 31% -> right 60%)   */}
-        {/* ================================================================= */}
-        {seg3 && (
-          <div
-            className="absolute z-10"
-            style={{
-              left: "31%",
-              top: "15.8%",
-              width: "29%",
-              height: "15.4%",
-            }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s3)",
-                WebkitClipPath: "url(#silk-v23-s3)",
-              }}
-            >
-              <div className="relative h-full w-full" style={deepSilkFade}>
-                <SilkArtworkCell
-                  art={seg3}
-                  onInspect={onInspect}
-                  priority
-                  sizes="(max-width: 640px) 34vw, 320px"
-                />
-                {/* Cylindrical silk lighting: shaded left fold -> luminous center -> wrapped right bend */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(8,46,41,0.20) 0%, rgba(8,46,41,0.04) 16%, rgba(255,253,246,0.14) 54%, rgba(12,62,54,0.06) 80%, rgba(8,46,41,0.22) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* SEGMENT 4: Diagonal Sweep Down-Left (3 works, left 6% -> right 60%) */}
-        {/* ================================================================= */}
-        {seg4.length > 0 && (
-          <div
-            className="absolute z-10"
-            style={{
-              left: "6%",
-              top: "25.4%",
-              width: "54%",
-              height: "22.4%",
-            }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s4)",
-                WebkitClipPath: "url(#silk-v23-s4)",
-                // Subtle softening along the far-right receding fold edge
-                maskImage:
-                  "linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 92%, rgba(0,0,0,0.72) 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 92%, rgba(0,0,0,0.72) 100%)",
-              }}
-            >
-              <div
-                className="relative grid h-full w-full divide-x divide-[#fffdf8]/16"
-                style={{
-                  gridTemplateColumns: `repeat(${seg4.length}, minmax(0, 1fr))`,
-                  ...deepSilkFade,
-                }}
-              >
-                {seg4.map((art) => (
-                  <SilkArtworkCell
-                    key={art.id}
-                    art={art}
-                    onInspect={onInspect}
-                    sizes="(max-width: 640px) 20vw, 200px"
-                  />
-                ))}
-                {/* 3D Cylindrical diagonal silk shading */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(8,46,41,0.22) 0%, rgba(8,46,41,0.04) 15%, rgba(255,253,246,0.12) 52%, rgba(8,46,41,0.04) 84%, rgba(8,46,41,0.20) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* SEGMENT 5: Grand Centerpiece Wave (3 BIG works, left 6% -> right 92%) */}
-        {/* ================================================================= */}
-        {seg5.length > 0 && (
-          <div
-            className="absolute z-10"
-            style={{
-              left: "6%",
-              top: "44.6%",
-              width: "86%",
-              height: "25%",
-            }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s5)",
-                WebkitClipPath: "url(#silk-v23-s5)",
-              }}
-            >
-              <div
-                className="relative grid h-full w-full divide-x divide-[#fffdf8]/16"
-                style={{
-                  gridTemplateColumns: `repeat(${seg5.length}, minmax(0, 1fr))`,
-                  ...deepSilkFade,
-                }}
-              >
-                {seg5.map((art) => (
-                  <SilkArtworkCell
-                    key={art.id}
-                    art={art}
-                    onInspect={onInspect}
-                    sizes="(max-width: 640px) 32vw, 315px"
-                  />
-                ))}
-                {/* Grand centerpiece cylindrical silk lighting catching upper-right sunlight */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(8,46,41,0.18) 0%, rgba(8,46,41,0.03) 10%, rgba(255,253,246,0.14) 56%, rgba(12,62,54,0.05) 85%, rgba(8,46,41,0.22) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* SEGMENT 6: Lower-Right Turn (left tangent 64% -> right 92%)       */}
-        {/* ================================================================= */}
-        {seg6 && (
-          <div
-            className="absolute z-10"
-            style={{
-              left: "64%",
-              top: "58.6%",
-              width: "28%",
-              height: "19%",
-            }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s6)",
-                WebkitClipPath: "url(#silk-v23-s6)",
-              }}
-            >
-              <div className="relative h-full w-full" style={deepSilkFade}>
-                <SilkArtworkCell
-                  art={seg6}
-                  onInspect={onInspect}
-                  sizes="(max-width: 640px) 32vw, 300px"
-                />
-                {/* Cylindrical fold shading curving down-left from right centerpiece apex */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(8,46,41,0.22) 0%, rgba(8,46,41,0.04) 18%, rgba(255,253,246,0.12) 55%, rgba(8,46,41,0.18) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* SEGMENT 7: Final Ocean Plunge (left tangent 64% -> soft right fade) */}
-        {/* ================================================================= */}
-        {seg7 && (
-          <div
-            className="absolute z-10"
-            style={{
-              left: "64%",
-              top: "74.6%",
-              width: "34%",
-              height: "22%",
-            }}
-          >
-            <div
-              className="relative h-full w-full overflow-hidden"
-              style={{
-                clipPath: "url(#silk-v23-s7)",
-                WebkitClipPath: "url(#silk-v23-s7)",
-                // Soft right-edge mist dissolution removes any sharp vertical cliff on the right!
-                maskImage:
-                  "linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 76%, rgba(0,0,0,0.45) 92%, rgba(0,0,0,0) 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(90deg, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 76%, rgba(0,0,0,0.45) 92%, rgba(0,0,0,0) 100%)",
-              }}
-            >
-              <div
-                className="relative h-full w-full"
-                style={{
-                  maskImage:
-                    "linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.94) 34%, rgba(0,0,0,0.44) 68%, rgba(0,0,0,0) 100%)",
-                  WebkitMaskImage:
-                    "linear-gradient(180deg, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.94) 34%, rgba(0,0,0,0.44) 68%, rgba(0,0,0,0) 100%)",
-                }}
-              >
-                <SilkArtworkCell
-                  art={seg7}
-                  onInspect={onInspect}
-                  sizes="(max-width: 640px) 38vw, 360px"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(8,46,41,0.18) 0%, rgba(8,46,41,0.03) 18%, rgba(255,253,246,0.10) 58%, transparent 100%)",
-                  }}
-                />
-              </div>
-            </div>
+            <p className="truncate font-display text-xs font-medium text-[#f8fcfa] sm:text-sm">
+              {hovered.art.title}
+            </p>
+            <p className="truncate text-[10px] text-[#b9e1d6]">
+              {hovered.art.medium}
+            </p>
           </div>
         )}
       </div>
