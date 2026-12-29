@@ -231,6 +231,7 @@ export function EditorialBoardHero({
                 spreadTitle={activeBookSpread.title}
                 spreadYear={activeBookSpread.year}
                 isOpen={bookOpen}
+                slideAnimation={slideAnim}
                 onToggleOpen={() => setBookOpen((v) => !v)}
               />
 
@@ -338,6 +339,7 @@ export function EditorialBoardHero({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeSlideArt.id}
+                style={{ transformOrigin: slideMotion.transformOrigin }}
                 initial={slideMotion.initial}
                 animate={slideMotion.animate}
                 exit={slideMotion.exit}

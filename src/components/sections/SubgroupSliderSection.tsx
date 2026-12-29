@@ -326,6 +326,7 @@ export function SubgroupSliderSection({
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeBucket?.id ?? "empty"}
+              style={{ transformOrigin: slideMotion.transformOrigin }}
               initial={slideMotion.initial}
               animate={slideMotion.animate}
               exit={slideMotion.exit}

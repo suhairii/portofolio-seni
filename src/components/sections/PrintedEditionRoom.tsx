@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { BookOpen, Book, ArrowsClockwise } from "@phosphor-icons/react";
-import type { Artwork, RevealAnimation } from "@/data/artworks";
+import type { Artwork, RevealAnimation, SlideAnimation } from "@/data/artworks";
 import { EASE_OCEAN, SPRING_TIDE } from "@/lib/motion";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
 import {
@@ -29,6 +29,7 @@ interface PrintedEditionRoomProps {
   brushVariant?: PaintedRegionVariant;
   brushDirection?: "ltr" | "rtl";
   showStrips?: boolean;
+  slideAnimation?: SlideAnimation;
   revealStyle?: RevealAnimation;
   showMarineLife?: boolean;
   onInspect: (art: Artwork) => void;
@@ -46,6 +47,7 @@ export function PrintedEditionRoom({
   brushVariant = "edition",
   brushDirection = "rtl",
   showStrips = true,
+  slideAnimation = "book-turn",
   revealStyle = "curtain",
   showMarineLife = true,
   onInspect,
@@ -115,6 +117,7 @@ export function PrintedEditionRoom({
               spreadTitle={activeSpread.title}
               spreadYear={activeSpread.year}
               isOpen={isOpen}
+              slideAnimation={slideAnimation}
               onToggleOpen={() => setIsOpen((v) => !v)}
             />
 

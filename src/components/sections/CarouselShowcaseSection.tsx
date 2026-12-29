@@ -292,6 +292,7 @@ export function CarouselShowcaseSection({
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={activeArt.id}
+                    style={{ transformOrigin: slideMotion.transformOrigin }}
                     initial={slideMotion.initial}
                     animate={slideMotion.animate}
                     exit={slideMotion.exit}
@@ -379,6 +380,7 @@ export function CarouselShowcaseSection({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeArt.id}
+                style={{ transformOrigin: slideMotion.transformOrigin }}
                 initial={slideMotion.initial}
                 animate={slideMotion.animate}
                 exit={slideMotion.exit}

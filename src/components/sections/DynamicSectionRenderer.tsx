@@ -200,6 +200,7 @@ export function DynamicSectionRenderer({
                   .slice(0, 4)
           }
           showStrips={section.showBookStrips !== false}
+          slideAnimation={section.slideAnimation}
           tone={tone}
           marineZone={marineZone}
           brushVariant={brushVariant}

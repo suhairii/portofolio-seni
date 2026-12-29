@@ -20,12 +20,19 @@ export type HeroLayoutMode =
 export type HeroAlignment = "split" | "left" | "center";
 
 export type SlideAnimation =
-  | "glide"
-  | "cards-depth"
   | "book-turn"
+  | "book-fold"
+  | "book-sheet"
+  | "folio-spread"
+  | "cards-depth"
+  | "deck-shuffle"
+  | "cube-swing"
+  | "spring-snap"
+  | "glide"
   | "curtain-wipe"
-  | "fade-drift"
-  | "spring-snap";
+  | "ink-dissolve"
+  | "ocean-swell"
+  | "fade-drift";
 
 export type RevealAnimation =
   | "curtain"

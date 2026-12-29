@@ -67,12 +67,19 @@ const VALID_HERO_LAYOUTS: HeroLayoutMode[] = [
 const VALID_HERO_ALIGNMENTS: HeroAlignment[] = ["split", "left", "center"];
 const VALID_HERO_SLOTS: HeroSlot[] = ["poster", "study", "spread"];
 const VALID_SLIDE_ANIMS: SlideAnimation[] = [
-  "glide",
-  "cards-depth",
   "book-turn",
-  "curtain-wipe",
-  "fade-drift",
+  "book-fold",
+  "book-sheet",
+  "folio-spread",
+  "cards-depth",
+  "deck-shuffle",
+  "cube-swing",
   "spring-snap",
+  "glide",
+  "curtain-wipe",
+  "ink-dissolve",
+  "ocean-swell",
+  "fade-drift",
 ];
 const VALID_REVEAL_ANIMS: RevealAnimation[] = [
   "curtain",

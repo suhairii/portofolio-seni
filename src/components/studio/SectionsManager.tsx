@@ -92,7 +92,7 @@ const LAYOUT_OPTIONS: Array<{
     label: "Hardcover Folio & Strips",
     badge: "Folio Book",
     desc: "Interactive closeable hardcover art book + 9:16 vertical strips",
-    supportsSlide: false,
+    supportsSlide: true,
     icon: BookOpen,
   },
   {
@@ -332,7 +332,7 @@ export function SectionsManager({
               Homepage Sections, Layouts &amp; Animations
             </p>
             <p className="text-xs text-[#38665f]">
-              Choose from 8 exhibition layouts (carousels, books, sliders, grids) and 6 slide animations per section.
+              Choose from 8 exhibition layouts (carousels, books, sliders, grids) and 12 slide animation models per section.
             </p>
           </div>
 

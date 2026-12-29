@@ -72,9 +72,9 @@ const STEPS = [
     icon: Slideshow,
     highlights: [
       {
-        label: "6 Horizontal Slide Transitions",
+        label: "12 Side-Slide Transition Models",
         detail:
-          "Test Ocean Glide, Depth Cards, Folio Page Turn, Archival Curtain Wipe, Soft Mist Drift, and Tactile Spring directly with the Test Slide button.",
+          "Test 4 Book & Paper turns (Hardcover Page Flip, Orihon Accordion Fold, Archival Sheet Lift, Center Folio Unfold), 4 3D Cards & Cube models (3D Coverflow, Card Deck Fan, Gallery Cube Turn, Tactile Spring), and 4 Ocean & Editorial reveals right inside Studio.",
       },
       {
         label: "5 Scroll Reveal Presets & Optional Auto-Slide",
