@@ -241,28 +241,16 @@ export function SilkFilmstripHero({
           />
         </svg>
 
-        {/* Quiet Editorial Curatorial Annotations in Open Negative-Space Sky Pockets */}
+        {/* Quiet Editorial Curatorial Annotation in Open Top-Right Sky Pocket */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[5.5%] right-[3%] z-10 hidden max-w-[205px] text-right lg:block"
+          className="pointer-events-none absolute top-[4%] right-[3%] z-10 hidden max-w-[205px] text-right lg:block"
         >
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#285c54]/85">
             {artworks.length} Exhibited Works
           </p>
           <p className="mt-1 font-display text-sm italic text-[#174b43]/80">
             Select any work within the silk flow to inspect
-          </p>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-[27%] left-[2.5%] z-10 hidden max-w-[165px] lg:block"
-        >
-          <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#285c54]/70">
-            Above The Tide
-          </p>
-          <p className="mt-1 font-display text-xs italic leading-relaxed text-[#184b43]/75">
-            From sunlit cloud mist into calm coastal waters
           </p>
         </div>
 
