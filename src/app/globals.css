@@ -1152,82 +1152,88 @@ body {
   }
 }
 
-/* V48 Intermittent Oceanic Alarm Pulse: double-ring shiver + 3D expanding wave ripples + splash burst */
+/* V49 Energetic Intermittent Oceanic Alarm Pulse: vigorous double-ring rattle + 3D wave rings + under-bottle bubble plume */
 @keyframes letterAlarmShiver {
   0% {
-    transform: translate3d(0, 0, 0) rotate(-9deg);
+    transform: translate3d(0, 0, 0) rotate(-9deg) scale(1);
   }
-  7% {
-    transform: translate3d(-1.5px, -4px, 0) rotate(-16deg);
+  5% {
+    transform: translate3d(-3.5px, -7px, 0) rotate(-20deg) scale(1.035);
   }
-  14% {
-    transform: translate3d(1.5px, -4.5px, 0) rotate(-2.5deg);
+  11% {
+    transform: translate3d(3.5px, -8px, 0) rotate(2deg) scale(1.04);
   }
-  21% {
-    transform: translate3d(-1px, -3.5px, 0) rotate(-14.5deg);
+  17% {
+    transform: translate3d(-3px, -6.5px, 0) rotate(-19deg) scale(1.03);
   }
-  28% {
-    transform: translate3d(1px, -2.5px, 0) rotate(-4.5deg);
+  23% {
+    transform: translate3d(3px, -7px, 0) rotate(1deg) scale(1.03);
+  }
+  29% {
+    transform: translate3d(-2.2px, -4.5px, 0) rotate(-16.5deg) scale(1.02);
   }
   35% {
-    transform: translate3d(0, -1.5px, 0) rotate(-11.5deg);
+    transform: translate3d(1.8px, -2px, 0) rotate(-2.5deg) scale(1.01);
   }
   42%,
   50% {
-    transform: translate3d(0, -1px, 0) rotate(-9deg);
+    transform: translate3d(0, 2.5px, 0) rotate(-9deg) scale(0.99);
   }
-  57% {
-    transform: translate3d(-1.5px, -3.5px, 0) rotate(-15.5deg);
+  56% {
+    transform: translate3d(-3.2px, -6.5px, 0) rotate(-19.5deg) scale(1.035);
   }
-  64% {
-    transform: translate3d(1.5px, -4px, 0) rotate(-3deg);
+  62% {
+    transform: translate3d(3.2px, -7.5px, 0) rotate(1.5deg) scale(1.04);
   }
-  71% {
-    transform: translate3d(-1px, -3px, 0) rotate(-13.5deg);
+  68% {
+    transform: translate3d(-2.8px, -6px, 0) rotate(-18deg) scale(1.03);
   }
-  78% {
-    transform: translate3d(0.8px, -2px, 0) rotate(-5.5deg);
+  74% {
+    transform: translate3d(2.4px, -5px, 0) rotate(-0.5deg) scale(1.02);
   }
-  86% {
-    transform: translate3d(0, -0.8px, 0) rotate(-10.5deg);
+  81% {
+    transform: translate3d(-1.5px, -2.5px, 0) rotate(-14deg) scale(1.01);
+  }
+  88% {
+    transform: translate3d(0.8px, -0.5px, 0) rotate(-6.5deg) scale(1);
   }
   100% {
-    transform: translate3d(0, 0, 0) rotate(-9deg);
+    transform: translate3d(0, 0, 0) rotate(-9deg) scale(1);
   }
 }
 
 @keyframes letterAlarmWaveRing {
   0% {
-    transform: translate3d(-50%, -50%, 0) scale(0.54);
+    transform: translate3d(-50%, -50%, 0) scale(0.50);
     opacity: 0;
   }
-  14% {
-    opacity: 0.92;
+  12% {
+    opacity: 0.98;
   }
-  52% {
-    opacity: 0.56;
+  50% {
+    opacity: 0.64;
   }
   100% {
-    transform: translate3d(-50%, -50%, 0) scale(2.45);
+    transform: translate3d(-50%, -50%, 0) scale(2.75);
     opacity: 0;
   }
 }
 
 @keyframes letterAlarmSplashCrest {
   0% {
-    transform: translate3d(0, 4px, 0) scale(0.55);
+    transform: translate3d(0, 5px, 0) scale(0.55);
     opacity: 0;
   }
   22% {
-    transform: translate3d(var(--sx, 8px), -6px, 0) scale(1.04);
-    opacity: 0.86;
+    transform: translate3d(var(--sx, 12px), -9px, 0) scale(1.16);
+    opacity: 0.94;
   }
   65% {
-    transform: translate3d(var(--sx-end, 16px), -2px, 0) scale(1.12);
-    opacity: 0.36;
+    transform: translate3d(var(--sx-end, 26px), -3px, 0) scale(1.22);
+    opacity: 0.42;
   }
   100% {
-    transform: translate3d(var(--sx-end, 16px), 4px, 0) scale(0.92);
+    transform: translate3d(var(--sx-end, 26px), 5px, 0) scale(0.92);
     opacity: 0;
   }
 }
@@ -1250,6 +1256,29 @@ body {
   }
 }
 
+/* Underwater bubble plume erupting from BELOW the glass punt all the way up to break the ocean surface */
+@keyframes letterUnderBottleBubble {
+  0% {
+    transform: translate3d(0, 10px, 0) scale(0.32);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  52% {
+    transform: translate3d(var(--ux-mid, 8px), var(--uy-mid, -52px), 0) scale(0.96);
+    opacity: 0.88;
+  }
+  84% {
+    transform: translate3d(var(--ux-end, -6px), var(--uy-end, -96px), 0) scale(1.14);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(var(--ux-end, -6px), var(--uy-pop, -112px), 0) scale(1.28);
+    opacity: 0;
+  }
+}
+
 @keyframes letterBeaconPulse {
   0%,
   100% {
@@ -1257,15 +1286,15 @@ body {
   }
   18%,
   26% {
-    opacity: 0.64;
+    opacity: 0.74;
   }
   44%,
   52% {
-    opacity: 0.14;
+    opacity: 0.16;
   }
   66%,
   74% {
-    opacity: 0.58;
+    opacity: 0.68;
   }
   92% {
     opacity: 0;
@@ -1282,23 +1311,27 @@ body {
 }
 .animate-letter-alarm-shiver {
   will-change: transform;
-  animation: letterAlarmShiver 1.24s ease-in-out forwards;
+  animation: letterAlarmShiver 1.38s ease-in-out forwards;
 }
 .animate-letter-alarm-wave {
   will-change: transform, opacity;
-  animation: letterAlarmWaveRing 1.36s cubic-bezier(0.18, 0.72, 0.28, 1) forwards;
+  animation: letterAlarmWaveRing 1.42s cubic-bezier(0.18, 0.72, 0.28, 1) forwards;
 }
 .animate-letter-alarm-splash {
   will-change: transform, opacity;
-  animation: letterAlarmSplashCrest 0.92s ease-out forwards;
+  animation: letterAlarmSplashCrest 0.96s ease-out forwards;
 }
 .animate-letter-alarm-bubble {
   will-change: transform, opacity;
   animation: letterAlarmBurstBubble 1.24s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
 }
+.animate-letter-under-bubble {
+  will-change: transform, opacity;
+  animation: letterUnderBottleBubble 1.42s cubic-bezier(0.20, 0.78, 0.34, 1) forwards;
+}
 .animate-letter-beacon-pulse {
   will-change: opacity;
-  animation: letterBeaconPulse 1.28s ease-in-out forwards;
+  animation: letterBeaconPulse 1.38s ease-in-out forwards;
 }
 .animate-letter-bubble-rise {
   will-change: transform, opacity;
@@ -1617,6 +1650,7 @@ body {
   .animate-letter-alarm-wave,
   .animate-letter-alarm-splash,
   .animate-letter-alarm-bubble,
+  .animate-letter-under-bubble,
   .animate-letter-beacon-pulse,
   .animate-letter-bubble-rise,
   .animate-letter-ripple-arc,

@@ -1080,27 +1080,45 @@ function LayeredGlassBottle({
 }
 
 const LETTER_DISCOVERY_BUBBLES = [
-  { leftPct: 22, bottomPct: 16, sizePx: 6, delay: "0s", dur: "4.4s" },
-  { leftPct: 76, bottomPct: 22, sizePx: 5, delay: "1.4s", dur: "4.9s" },
-  { leftPct: 36, bottomPct: 10, sizePx: 7, delay: "2.7s", dur: "5.2s" },
-  { leftPct: 64, bottomPct: 13, sizePx: 4.5, delay: "3.6s", dur: "4.2s" },
+  { leftPct: 26, bottomPct: -4, sizePx: 6, delay: "0s", dur: "4.6s" },
+  { leftPct: 72, bottomPct: 2, sizePx: 5.5, delay: "1.4s", dur: "5.0s" },
+  { leftPct: 48, bottomPct: -8, sizePx: 7, delay: "2.7s", dur: "5.3s" },
+  { leftPct: 62, bottomPct: 4, sizePx: 4.5, delay: "3.6s", dur: "4.4s" },
 ];
 
 const ALARM_WAVE_RINGS = [
-  { delay: "0ms", dur: "1.26s", strokeW: 2.2, op: 0.94 },
-  { delay: "170ms", dur: "1.34s", strokeW: 1.7, op: 0.78 },
-  { delay: "560ms", dur: "1.30s", strokeW: 2.2, op: 0.96 },
-  { delay: "740ms", dur: "1.38s", strokeW: 1.7, op: 0.80 },
-  { delay: "920ms", dur: "1.46s", strokeW: 1.35, op: 0.64 },
+  { delay: "0ms", dur: "1.28s", strokeW: 2.5, op: 0.98 },
+  { delay: "140ms", dur: "1.36s", strokeW: 2.0, op: 0.86 },
+  { delay: "300ms", dur: "1.42s", strokeW: 1.5, op: 0.72 },
+  { delay: "560ms", dur: "1.34s", strokeW: 2.5, op: 1.0 },
+  { delay: "720ms", dur: "1.42s", strokeW: 2.0, op: 0.86 },
+  { delay: "900ms", dur: "1.50s", strokeW: 1.5, op: 0.70 },
+];
+
+/**
+ * 12 Sculpted Sea-Glass Underwater Bubbles erupting from BELOW the glass punt (topPct 90%..114%)
+ * and streaming briskly all the way up past the bottle body to break at the ocean surface!
+ */
+const ALARM_UNDER_BOTTLE_BUBBLES = [
+  { leftPct: 24, topPct: 106, sizePx: 9.0, delay: "20ms", dur: "1.32s", uxMid: "-14px", uxEnd: "-20px", riseFactor: 1.02 },
+  { leftPct: 46, topPct: 112, sizePx: 7.5, delay: "80ms", dur: "1.38s", uxMid: "7px", uxEnd: "-4px", riseFactor: 1.08 },
+  { leftPct: 70, topPct: 104, sizePx: 8.5, delay: "130ms", dur: "1.30s", uxMid: "14px", uxEnd: "22px", riseFactor: 1.00 },
+  { leftPct: 34, topPct: 98, sizePx: 5.5, delay: "190ms", dur: "1.22s", uxMid: "-9px", uxEnd: "-15px", riseFactor: 0.92 },
+  { leftPct: 60, topPct: 110, sizePx: 6.5, delay: "260ms", dur: "1.36s", uxMid: "10px", uxEnd: "15px", riseFactor: 1.05 },
+  { leftPct: 82, topPct: 94, sizePx: 5.0, delay: "320ms", dur: "1.18s", uxMid: "16px", uxEnd: "26px", riseFactor: 0.88 },
+  { leftPct: 18, topPct: 102, sizePx: 7.0, delay: "560ms", dur: "1.34s", uxMid: "-16px", uxEnd: "-24px", riseFactor: 0.98 },
+  { leftPct: 50, topPct: 114, sizePx: 9.5, delay: "610ms", dur: "1.42s", uxMid: "-6px", uxEnd: "5px", riseFactor: 1.12 },
+  { leftPct: 74, topPct: 106, sizePx: 8.0, delay: "670ms", dur: "1.36s", uxMid: "15px", uxEnd: "24px", riseFactor: 1.04 },
+  { leftPct: 38, topPct: 108, sizePx: 6.0, delay: "740ms", dur: "1.32s", uxMid: "-10px", uxEnd: "-16px", riseFactor: 1.02 },
+  { leftPct: 64, topPct: 96, sizePx: 5.5, delay: "820ms", dur: "1.20s", uxMid: "9px", uxEnd: "14px", riseFactor: 0.90 },
+  { leftPct: 28, topPct: 92, sizePx: 4.5, delay: "900ms", dur: "1.16s", uxMid: "-12px", uxEnd: "-18px", riseFactor: 0.86 },
 ];
 
 const ALARM_BURST_BUBBLES = [
-  { leftPct: 16, topPct: 58, sizePx: 6.5, delay: "60ms", bx: "-12px", bxEnd: "-20px" },
-  { leftPct: 84, topPct: 60, sizePx: 5.5, delay: "140ms", bx: "11px", bxEnd: "18px" },
-  { leftPct: 34, topPct: 66, sizePx: 4.5, delay: "230ms", bx: "-6px", bxEnd: "-10px" },
-  { leftPct: 78, topPct: 56, sizePx: 7.0, delay: "610ms", bx: "14px", bxEnd: "22px" },
-  { leftPct: 22, topPct: 62, sizePx: 5.0, delay: "700ms", bx: "-11px", bxEnd: "-17px" },
-  { leftPct: 62, topPct: 68, sizePx: 4.0, delay: "820ms", bx: "7px", bxEnd: "12px" },
+  { leftPct: 14, topPct: 58, sizePx: 6.5, delay: "60ms", bx: "-14px", bxEnd: "-24px" },
+  { leftPct: 86, topPct: 60, sizePx: 5.5, delay: "140ms", bx: "14px", bxEnd: "22px" },
+  { leftPct: 78, topPct: 56, sizePx: 7.0, delay: "610ms", bx: "16px", bxEnd: "26px" },
+  { leftPct: 22, topPct: 62, sizePx: 5.5, delay: "700ms", bx: "-13px", bxEnd: "-20px" },
 ];
 
 /**
@@ -1167,7 +1185,7 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
       clearTimerRef.current = window.setTimeout(() => {
         clearTimerRef.current = null;
         setIsRinging(false);
-      }, 2250);
+      }, 2480);
     };
 
     // First gentle alarm call-out fires early at 2.0s so visitors notice right away; repeats every 8.8s
@@ -1810,12 +1828,12 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
             ))}
           </div>
 
-          {/* 2 Sculpted Flank Splash Wave Crests kicking up cleanly on Ring #1 & Ring #2 */}
+          {/* 2 Sculpted Flank Splash Wave Crests kicking up vigorously on Ring #1 & Ring #2 */}
           {[
-            { side: "left", delay: "40ms", sx: "-10px", sxEnd: "-22px" },
-            { side: "right", delay: "120ms", sx: "10px", sxEnd: "22px" },
-            { side: "left", delay: "600ms", sx: "-11px", sxEnd: "-24px" },
-            { side: "right", delay: "680ms", sx: "11px", sxEnd: "24px" },
+            { side: "left", delay: "30ms", sx: "-13px", sxEnd: "-28px" },
+            { side: "right", delay: "100ms", sx: "13px", sxEnd: "28px" },
+            { side: "left", delay: "580ms", sx: "-14px", sxEnd: "-30px" },
+            { side: "right", delay: "660ms", sx: "14px", sxEnd: "30px" },
           ].map((sp, idx) => (
             <svg
               key={`sp-${uid}-${idx}`}
@@ -1836,16 +1854,46 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
                 <path
                   d="M 32,20 C 24,18 16,12 10,5 C 8,10 12,17 20,21"
                   stroke="#eefcff"
-                  strokeOpacity="0.86"
-                  strokeWidth="2.0"
+                  strokeOpacity="0.90"
+                  strokeWidth="2.1"
                   strokeLinecap="round"
                 />
-                <circle cx="7" cy="4" r="1.6" fill="#ffffff" fillOpacity="0.82" />
+                <circle cx="7" cy="4" r="1.7" fill="#ffffff" fillOpacity="0.88" />
               </g>
             </svg>
           ))}
 
-          {/* 6 Sparkling Sea-Glass Splash Micro-Bubbles bursting upward from waterline turbulence */}
+          {/* 12 Underwater Sea-Glass Bubbles erupting from BELOW the bottle punt all the way up to the surface! */}
+          {ALARM_UNDER_BOTTLE_BUBBLES.map((ub, idx) => {
+            const baseRisePx = compact ? 66 : 106;
+            const midY = -Math.round(baseRisePx * 0.52 * ub.riseFactor);
+            const endY = -Math.round(baseRisePx * 0.92 * ub.riseFactor);
+            const popY = -Math.round(baseRisePx * 1.06 * ub.riseFactor);
+            const sz = compact ? Math.max(3.5, ub.sizePx * 0.68) : ub.sizePx;
+            return (
+              <span
+                key={`aub-${uid}-${idx}`}
+                style={
+                  {
+                    left: `${ub.leftPct}%`,
+                    top: `${ub.topPct}%`,
+                    width: `${sz}px`,
+                    height: `${sz}px`,
+                    animationDelay: ub.delay,
+                    animationDuration: ub.dur,
+                    "--ux-mid": ub.uxMid,
+                    "--ux-end": ub.uxEnd,
+                    "--uy-mid": `${midY}px`,
+                    "--uy-end": `${endY}px`,
+                    "--uy-pop": `${popY}px`,
+                  } as CSSProperties
+                }
+                className="animate-letter-under-bubble absolute rounded-full border border-white/92 bg-[#dcfaff]/48 shadow-[inset_1.5px_1.5px_3px_rgba(255,255,255,0.96),0_0_8px_rgba(164,242,255,0.56)]"
+              />
+            );
+          })}
+
+          {/* 4 Surface Splash Micro-Bubbles popping outward at waterline flanks */}
           {ALARM_BURST_BUBBLES.map((bb, idx) => (
             <span
               key={`abb-${uid}-${idx}`}
