@@ -1092,9 +1092,85 @@ body {
   }
 }
 
+/* V46 Slender Message-in-a-Bottle Discovery Animations (60fps GPU-only) */
+@keyframes letterBottleBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-10.5deg);
+  }
+  35% {
+    transform: translate3d(0, -6px, 0) rotate(-7deg);
+  }
+  70% {
+    transform: translate3d(0, 3.5px, 0) rotate(-11.2deg);
+  }
+}
+
+@keyframes letterBubbleRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.55);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  72% {
+    transform: translate3d(3px, -42px, 0) scale(0.95);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-2px, -68px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes letterWaterRing {
+  0%,
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(0.86);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) scale(1.16);
+    opacity: 0.62;
+  }
+}
+
+@keyframes letterGlassGlint {
+  0%,
+  62%,
+  100% {
+    transform: translate3d(-90px, 30px, 0) rotate(-24deg);
+    opacity: 0;
+  }
+  74% {
+    opacity: 0.62;
+  }
+  88% {
+    transform: translate3d(130px, -45px, 0) rotate(-24deg);
+    opacity: 0;
+  }
+}
+
 .animate-bottle-buoyancy {
   will-change: transform;
   animation: bottleBuoyancy 7.8s ease-in-out infinite;
+}
+.animate-letter-bottle-bob {
+  will-change: transform;
+  animation: letterBottleBob 4.8s ease-in-out infinite;
+}
+.animate-letter-bubble-rise {
+  will-change: transform, opacity;
+  animation: letterBubbleRise 4.6s ease-out infinite;
+}
+.animate-letter-water-ring {
+  will-change: transform, opacity;
+  animation: letterWaterRing 4.2s ease-in-out infinite;
+}
+.animate-letter-glass-glint {
+  will-change: transform, opacity;
+  animation: letterGlassGlint 6.4s ease-in-out infinite;
 }
 .animate-inner-bubble-rise {
   will-change: transform, opacity;
@@ -1396,6 +1472,10 @@ body {
   .animate-hero-bird-glide,
   .animate-scroll-drop,
   .animate-meniscus-sway,
+  .animate-letter-bottle-bob,
+  .animate-letter-bubble-rise,
+  .animate-letter-water-ring,
+  .animate-letter-glass-glint,
   .animate-book-caustic-a,
   .animate-book-caustic-b,
   .animate-book-rim-glint {

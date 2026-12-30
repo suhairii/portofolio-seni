@@ -20,6 +20,7 @@ interface OceanBottleSplitHeroProps {
   site: SiteSettings;
   artworks: Artwork[];
   onInspect: (art: Artwork) => void;
+  onOpenLetterBottle?: () => void;
 }
 
 interface InnerBubbleSlot {
@@ -1078,6 +1079,489 @@ function LayeredGlassBottle({
   );
 }
 
+const LETTER_DISCOVERY_BUBBLES = [
+  { leftPct: 22, bottomPct: 16, sizePx: 6, delay: "0s", dur: "4.4s" },
+  { leftPct: 76, bottomPct: 22, sizePx: 5, delay: "1.4s", dur: "4.9s" },
+  { leftPct: 36, bottomPct: 10, sizePx: 7, delay: "2.7s", dur: "5.2s" },
+  { leftPct: 64, bottomPct: 13, sizePx: 4.5, delay: "3.6s", dur: "4.2s" },
+];
+
+/**
+ * V46 SLENDER BLOWN-GLASS MESSAGE-IN-A-BOTTLE:
+ * - Tall, elongated vintage glass silhouette (aspect 140x340) with 4-layer Fresnel wall thickness
+ *   matching the main V35 blown-glass bottle 1:1 (zero plastic look, zero dark underwater shadow).
+ * - Holds a handcrafted rolled archival parchment letter tied with warm terracotta twine & tiny wax seal.
+ * - Subtle Awwwards discovery cues (nimble buoyant bob -10.5deg..-7deg, 4 rising micro-bubbles,
+ *   breathing waterline shimmer ring, sweeping glass glint, tactile hover lift & glow).
+ * - Interactive button ready for future post-click experience (intentional no-op until requested).
+ */
+const SlenderMessageBottle = memo(function SlenderMessageBottle({
+  uid,
+  reduce,
+  compact = false,
+  onClick,
+  onHoverChange,
+}: {
+  uid: string;
+  reduce: boolean;
+  compact?: boolean;
+  onClick?: () => void;
+  onHoverChange: (hovered: boolean) => void;
+}) {
+  // Tall, slender elongated glass silhouette with graceful long neck & rounded solid punt
+  const OUTER_PATH =
+    "M 53,62 L 87,62 L 89,116 C 91,134 111,148 112,174 L 112,292 C 112,312 96,322 70,322 C 44,322 28,312 28,292 L 28,174 C 29,148 49,134 51,116 Z";
+  const INNER_CAVITY_PATH =
+    "M 60,66 L 80,66 L 82,118 C 84,138 103,151 104,175 L 104,284 C 104,299 90,306 70,306 C 50,306 36,299 36,284 L 36,175 C 37,151 56,138 58,118 Z";
+
+  return (
+    <div
+      className={`pointer-events-auto relative select-none ${
+        compact ? "w-[52px]" : "w-[76px] lg:w-[84px]"
+      } aspect-[140/340]`}
+    >
+      {/* Breathing waterline shimmer ring right where slender glass pierces the ocean surface */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-[57%] left-1/2 h-[18px] w-[142%] rounded-full border border-[#dcfaff]/70 shadow-[0_0_16px_rgba(168,242,255,0.45)] ${
+          reduce ? "-translate-x-1/2 -translate-y-1/2 opacity-40" : "animate-letter-water-ring"
+        }`}
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(226,252,255,0.32) 0%, rgba(126,226,248,0.12) 55%, transparent 78%)",
+        }}
+      />
+
+      {/* Rising discovery micro-bubbles detaching softly from the submerged glass base */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-visible">
+        {LETTER_DISCOVERY_BUBBLES.map((b, i) => (
+          <span
+            key={`lmb-${uid}-${i}`}
+            style={{
+              left: `${b.leftPct}%`,
+              bottom: `${b.bottomPct}%`,
+              width: `${compact ? Math.max(3.5, b.sizePx * 0.72) : b.sizePx}px`,
+              height: `${compact ? Math.max(3.5, b.sizePx * 0.72) : b.sizePx}px`,
+              animationDelay: b.delay,
+              animationDuration: b.dur,
+            }}
+            className={`absolute rounded-full border border-white/85 bg-[#e6fcff]/45 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.95),0_0_6px_rgba(166,240,255,0.42)] ${
+              reduce ? "opacity-50" : "animate-letter-bubble-rise"
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Buoyant bobbing wrapper (slightly livelier than main bottle so user notices immediately) */}
+      <div
+        className={`relative z-20 h-full w-full ${
+          reduce ? "-rotate-[9deg]" : "animate-letter-bottle-bob"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => onClick?.()}
+          onMouseEnter={() => onHoverChange(true)}
+          onMouseLeave={() => onHoverChange(false)}
+          onFocus={() => onHoverChange(true)}
+          onBlur={() => onHoverChange(false)}
+          aria-label="Message in a bottle"
+          className="group relative block h-full w-full cursor-pointer transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-[1.06] focus-visible:-translate-y-2 focus-visible:scale-[1.06] focus-visible:outline-none active:scale-[0.98]"
+        >
+          {/* Subtle sunlit aqua-gold rim halo revealed on hover/focus */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+            style={{
+              background:
+                "radial-gradient(ellipse 68% 72% at 50% 52%, rgba(212,250,255,0.34) 0%, rgba(255,226,174,0.16) 44%, transparent 74%)",
+            }}
+          />
+
+          <svg
+            viewBox="0 0 140 340"
+            fill="none"
+            className="h-full w-full overflow-visible transition-[filter] duration-300 group-hover:drop-shadow-[0_0_16px_rgba(196,246,255,0.58)] group-focus-visible:drop-shadow-[0_0_16px_rgba(255,232,188,0.68)]"
+          >
+            <defs>
+              <linearGradient id={`msgCork-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#7c522d" />
+                <stop offset="28%" stopColor="#dfb786" />
+                <stop offset="58%" stopColor="#c69560" />
+                <stop offset="86%" stopColor="#926337" />
+                <stop offset="100%" stopColor="#633f1f" />
+              </linearGradient>
+              <linearGradient id={`msgCorkSub-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#463a30" stopOpacity="0.72" />
+                <stop offset="40%" stopColor="#9e7f5e" stopOpacity="0.62" />
+                <stop offset="80%" stopColor="#725a42" stopOpacity="0.68" />
+                <stop offset="100%" stopColor="#3a332d" stopOpacity="0.74" />
+              </linearGradient>
+              <linearGradient id={`msgBackGlass-${uid}`} x1="18%" y1="0%" x2="82%" y2="100%">
+                <stop offset="0%" stopColor="#effdfb" stopOpacity="0.46" />
+                <stop offset="42%" stopColor="#b4ebec" stopOpacity="0.24" />
+                <stop offset="60%" stopColor="#3daac0" stopOpacity="0.30" />
+                <stop offset="100%" stopColor="#0c5a7c" stopOpacity="0.46" />
+              </linearGradient>
+              <linearGradient id={`msgWallSlab-${uid}`} x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stopColor="#bcf4ee" stopOpacity="0.54" />
+                <stop offset="48%" stopColor="#64d2d6" stopOpacity="0.46" />
+                <stop offset="72%" stopColor="#1e8ea6" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#0c6480" stopOpacity="0.66" />
+              </linearGradient>
+              <linearGradient id={`msgDarkCore-${uid}`} x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stopColor="#0a4868" stopOpacity="0.44" />
+                <stop offset="50%" stopColor="#074a6a" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#042e48" stopOpacity="0.62" />
+              </linearGradient>
+              <linearGradient id={`msgOuterRim-${uid}`} x1="25%" y1="0%" x2="75%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.94" />
+                <stop offset="48%" stopColor="#f0feff" stopOpacity="0.86" />
+                <stop offset="60%" stopColor="#9cecf6" stopOpacity="0.66" />
+                <stop offset="100%" stopColor="#46b6d6" stopOpacity="0.42" />
+              </linearGradient>
+              <linearGradient id={`msgInnerRim-${uid}`} x1="25%" y1="0%" x2="75%" y2="100%">
+                <stop offset="0%" stopColor="#eafffe" stopOpacity="0.66" />
+                <stop offset="55%" stopColor="#aef2f4" stopOpacity="0.44" />
+                <stop offset="100%" stopColor="#5ecae2" stopOpacity="0.28" />
+              </linearGradient>
+              <linearGradient id={`msgFrontSheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.48" />
+                <stop offset="12%" stopColor="#0b5072" stopOpacity="0.16" />
+                <stop offset="28%" stopColor="#dcf9fc" stopOpacity="0.04" />
+                <stop offset="74%" stopColor="#dcf9fc" stopOpacity="0.04" />
+                <stop offset="90%" stopColor="#0a4e70" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.42" />
+              </linearGradient>
+              <linearGradient id={`msgTorusLip-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.86" />
+                <stop offset="34%" stopColor="#b8f0ec" stopOpacity="0.60" />
+                <stop offset="70%" stopColor="#3ba4be" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#0b4f70" stopOpacity="0.64" />
+              </linearGradient>
+              <linearGradient id={`msgPunt-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#126888" stopOpacity="0.26" />
+                <stop offset="44%" stopColor="#4ec2d6" stopOpacity="0.48" />
+                <stop offset="76%" stopColor="#9cf0f4" stopOpacity="0.60" />
+                <stop offset="100%" stopColor="#0b4e70" stopOpacity="0.64" />
+              </linearGradient>
+              <linearGradient id={`msgMirrorStrip-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+                <stop offset="48%" stopColor="#ebfcff" stopOpacity="0.44" />
+                <stop offset="80%" stopColor="#9ae8f6" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#72d2ec" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id={`msgSubmerged-${uid}`} x1="30%" y1="0%" x2="70%" y2="100%">
+                <stop offset="0%" stopColor="#5ec8e8" stopOpacity="0.14" />
+                <stop offset="50%" stopColor="#197ca8" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#0a567e" stopOpacity="0.34" />
+              </linearGradient>
+              {/* Warm rolled archival parchment scroll gradient */}
+              <linearGradient id={`msgParchment-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#b59870" />
+                <stop offset="18%" stopColor="#ecdcbe" />
+                <stop offset="42%" stopColor="#fffbf2" />
+                <stop offset="72%" stopColor="#ead8b7" />
+                <stop offset="92%" stopColor="#c9ae84" />
+                <stop offset="100%" stopColor="#9f835c" />
+              </linearGradient>
+              <linearGradient id={`msgParchmentTop-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#e8d6b4" />
+                <stop offset="55%" stopColor="#b7986e" />
+                <stop offset="100%" stopColor="#896b45" />
+              </linearGradient>
+              <linearGradient id={`msgGlintSweep-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset="50%" stopColor="#fff9eb" stopOpacity="0.72" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id={`msgLensCaustic-${uid}`} cx="50%" cy="24%" r="64%">
+                <stop offset="0%" stopColor="#bdf7ff" stopOpacity="0.40" />
+                <stop offset="48%" stopColor="#58c8e6" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#16729e" stopOpacity="0" />
+              </radialGradient>
+              <clipPath id={`msgOuterClip-${uid}`}>
+                <path d={OUTER_PATH} />
+              </clipPath>
+              <clipPath id={`msgInnerClip-${uid}`}>
+                <path d={INNER_CAVITY_PATH} />
+              </clipPath>
+            </defs>
+
+            {/* Luminous downward aqua lens caustics below glass punt (ZERO dark shadow!) */}
+            <ellipse
+              cx="70"
+              cy="329"
+              rx="48"
+              ry="16"
+              fill={`url(#msgLensCaustic-${uid})`}
+            />
+
+            {/* Submerged cork plug magnified inside thick slender glass neck */}
+            <path
+              d="M 59,56 L 81,56 L 79,79 C 74,81 66,81 61,79 Z"
+              fill={`url(#msgCorkSub-${uid})`}
+            />
+            <ellipse cx="70" cy="61" rx="11.5" ry="2.2" fill="#1b2c38" fillOpacity="0.42" />
+
+            {/* Natural porous cork stopper crown */}
+            <path
+              d="M 56,17 C 56,12 84,12 84,17 L 81,56 C 75,58 65,58 59,56 Z"
+              fill={`url(#msgCork-${uid})`}
+            />
+            <ellipse cx="70" cy="17" rx="14" ry="3.4" fill="#ead0a6" />
+            <ellipse
+              cx="70"
+              cy="17"
+              rx="11"
+              ry="2.0"
+              stroke="#fff4df"
+              strokeOpacity="0.52"
+              strokeWidth="0.9"
+            />
+            <g fill="#5b391a" fillOpacity="0.42">
+              <circle cx="63" cy="27" r="1.2" />
+              <circle cx="75" cy="25" r="1.0" />
+              <circle cx="68" cy="37" r="1.3" />
+              <circle cx="77" cy="41" r="1.1" />
+              <circle cx="62" cy="45" r="1.0" />
+              <ellipse cx="72" cy="49" rx="1.9" ry="0.7" />
+            </g>
+
+            {/* Back Sea-Glass Body & Solid Thick Glass Wall Ring */}
+            <path d={OUTER_PATH} fill={`url(#msgBackGlass-${uid})`} />
+            <path
+              d={`${OUTER_PATH} ${INNER_CAVITY_PATH}`}
+              fill={`url(#msgWallSlab-${uid})`}
+              fillRule="evenodd"
+            />
+
+            {/* HANDCRAFTED ROLLED ARCHIVAL PARCHMENT LETTER INSIDE DRY GLASS CAVITY */}
+            <g clipPath={`url(#msgInnerClip-${uid})`}>
+              <g transform="rotate(3.5 70 220)">
+                {/* Soft inner ambient contact shadow of parchment inside glass */}
+                <path
+                  d="M 50,154 L 91,152 L 94,284 C 81,289 61,289 49,284 Z"
+                  fill="#0b415e"
+                  fillOpacity="0.22"
+                />
+                {/* Main rolled parchment cylinder */}
+                <path
+                  d="M 48,152 C 58,157 82,157 92,152 L 90,282 C 80,287 60,287 50,282 Z"
+                  fill={`url(#msgParchment-${uid})`}
+                  stroke="#a4865f"
+                  strokeOpacity="0.52"
+                  strokeWidth="0.9"
+                />
+                {/* Curled paper overlap flap line down the scroll front */}
+                <path
+                  d="M 79,155 C 80,196 79,240 78,284"
+                  stroke="#9c7e56"
+                  strokeOpacity="0.46"
+                  strokeWidth="1.0"
+                />
+                <path
+                  d="M 77.6,155 C 78.6,196 77.6,240 76.6,284"
+                  stroke="#fffcf5"
+                  strokeOpacity="0.62"
+                  strokeWidth="0.9"
+                />
+                {/* Top open rolled spiral paper mouth */}
+                <ellipse
+                  cx="70"
+                  cy="152"
+                  rx="22"
+                  ry="5.2"
+                  fill={`url(#msgParchmentTop-${uid})`}
+                  stroke="#f7ebd4"
+                  strokeWidth="1.1"
+                />
+                <path
+                  d="M 55,152 C 58,149.4 79,149.4 82,152 C 84,154 63,154.6 62,152.3 C 62,151 73,150.8 74,152"
+                  stroke="#7b5e3c"
+                  strokeOpacity="0.65"
+                  strokeWidth="1.0"
+                  strokeLinecap="round"
+                />
+                {/* Delicate faint handwritten script lines peeking on the rolled paper */}
+                <g stroke="#7d6447" strokeOpacity="0.34" strokeWidth="0.95" strokeLinecap="round">
+                  <path d="M 56,174 C 62,173.4 68,174.4 73,173.8" />
+                  <path d="M 55,183 C 61,182.6 69,183.4 74,182.8" />
+                  <path d="M 56,192 C 62,191.5 67,192.4 72,191.9" />
+                  <path d="M 56,236 C 63,235.5 69,236.2 74,235.8" />
+                  <path d="M 55,245 C 61,244.6 68,245.5 73,244.9" />
+                  <path d="M 57,254 C 62,253.6 66,254.2 70,253.9" />
+                </g>
+                {/* Warm terracotta/amber twine ribbon tied cleanly around scroll waist */}
+                <path
+                  d="M 48.5,213 C 60,217.5 80,217.5 91.5,213 L 91.5,218.5 C 80,223 60,223 48.5,218.5 Z"
+                  fill="#df8335"
+                />
+                <path
+                  d="M 49,214.2 C 60,218.2 80,218.2 91,214.2"
+                  stroke="#ffd6a3"
+                  strokeOpacity="0.72"
+                  strokeWidth="0.9"
+                />
+                {/* Graceful hanging ribbon tails + tiny wax-seal knot */}
+                <path
+                  d="M 68,219 C 64,227 61,234 59,240"
+                  stroke="#cc6e26"
+                  strokeWidth="2.0"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 71,219 C 74,227 77,233 79,238"
+                  stroke="#e89448"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="69.5"
+                  cy="218.5"
+                  r="3.8"
+                  fill="#cf5e30"
+                  stroke="#f7b382"
+                  strokeWidth="0.8"
+                />
+                <circle cx="68.3" cy="217.3" r="1.1" fill="#ffe6d2" fillOpacity="0.78" />
+              </g>
+            </g>
+
+            {/* Submerged Ocean Veil, Diagonal Glint Sweep & Dark Internal Reflection Core */}
+            <g clipPath={`url(#msgOuterClip-${uid})`}>
+              {/* Gravity-true counter-tilted (+9deg) underwater refraction veil on lower half */}
+              <path
+                d="M 18,184 C 52,189 88,194 124,199 L 128,334 L 16,334 Z"
+                fill={`url(#msgSubmerged-${uid})`}
+              />
+              {/* Periodic sweeping specular gleam across glass & parchment */}
+              {!reduce && (
+                <rect
+                  x="0"
+                  y="110"
+                  width="36"
+                  height="210"
+                  fill={`url(#msgGlintSweep-${uid})`}
+                  className="animate-letter-glass-glint"
+                />
+              )}
+              {/* Deep bottle-teal total internal reflection core right inside glass contour */}
+              <path
+                d="M 56,65 L 84,65 L 86,117 C 88,136 107,150 108,175 L 108,290 C 108,308 93,317 70,317 C 47,317 32,308 32,290 L 32,175 C 33,150 52,136 54,117 Z"
+                stroke={`url(#msgDarkCore-${uid})`}
+                strokeWidth="4.2"
+              />
+            </g>
+
+            {/* Outer Dielectric Fresnel Film & Optical Rim + Inner Cavity Glass Rim */}
+            <path
+              d={OUTER_PATH}
+              fill={`url(#msgFrontSheen-${uid})`}
+              stroke={`url(#msgOuterRim-${uid})`}
+              strokeWidth="1.8"
+            />
+            <path
+              d={INNER_CAVITY_PATH}
+              stroke={`url(#msgInnerRim-${uid})`}
+              strokeWidth="1.15"
+            />
+
+            {/* Fire-Polished Molded Glass Torus Neck Lip */}
+            <path
+              d="M 47,54 C 47,48 53,46 70,46 C 87,46 93,48 93,54 C 93,61 87,64 70,64 C 53,64 47,61 47,54 Z"
+              fill={`url(#msgTorusLip-${uid})`}
+              stroke="#ffffff"
+              strokeOpacity="0.88"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M 52,64 C 61,66.5 79,66.5 88,64"
+              stroke="#083d5c"
+              strokeOpacity="0.54"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 53,50.5 C 61,48.5 74,48.5 82,50"
+              stroke="#ffffff"
+              strokeOpacity="0.95"
+              strokeWidth="2.0"
+              strokeLinecap="round"
+            />
+
+            {/* Razor-Crisp Sky-Window Specular Strip & Double-Wall Echo */}
+            <path
+              d="M 35,174 C 37,151 52,137 56,120 L 58,72 C 55,86 55,112 52,122 C 47,138 42,154 41,174 L 41,274 C 37,272 35,268 35,263 Z"
+              fill={`url(#msgMirrorStrip-${uid})`}
+            />
+            <path
+              d="M 38,172 C 40,152 52,139 56,124"
+              stroke="#ffffff"
+              strokeOpacity="0.94"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 46,173 C 48,158 55,146 60,136"
+              stroke="#d8fbff"
+              strokeOpacity="0.50"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 103,178 L 103,276"
+              stroke="#9aeef8"
+              strokeOpacity="0.46"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            {/* Diamond glass catchlights */}
+            <circle cx="54" cy="50.5" r="1.8" fill="#ffffff" fillOpacity="0.96" />
+            <circle cx="48" cy="144" r="1.5" fill="#ffffff" fillOpacity="0.92" />
+
+            {/* Crisp Waterline Meniscus Collar Embracing the Bottle Waist */}
+            <path
+              d="M 24,185 C 54,190 86,195 116,199"
+              stroke="#f2feff"
+              strokeOpacity="0.90"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 28,189 C 56,194 86,199 112,202"
+              stroke="#084d70"
+              strokeOpacity="0.32"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+
+            {/* Heavy Concave Solid-Glass Punt Base */}
+            <path
+              d="M 29,288 C 31,311 48,321 70,321 C 92,321 109,311 111,288 C 103,300 88,305 70,305 C 52,305 37,300 29,288 Z"
+              fill={`url(#msgPunt-${uid})`}
+            />
+            <path
+              d="M 42,304 C 54,296 86,296 98,304"
+              stroke="#aef2f6"
+              strokeOpacity="0.54"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 46,311 C 58,316 82,316 94,311"
+              stroke="#d4fcff"
+              strokeOpacity="0.72"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+});
+
 function HeroEditorialMasthead({
   site,
   reduce,
@@ -1145,9 +1629,11 @@ export function OceanBottleSplitHero({
   site,
   artworks,
   onInspect,
+  onOpenLetterBottle,
 }: OceanBottleSplitHeroProps) {
   const reduce = useReducedMotion();
   const [hoveredArt, setHoveredArt] = useState<Artwork | null>(null);
+  const [hoveredLetter, setHoveredLetter] = useState(false);
 
   const selectedArtworks = useMemo(
     () => selectBubbleArtworks(artworks, site.heroArtworkIds),
@@ -1470,8 +1956,18 @@ export function OceanBottleSplitHero({
         </div>
       </div>
 
-      {/* 8. WATERLINE-LOCKED OUTER BUBBLES: 5 ART BUBBLES + 3 CLEAR GLASS BUBBLES (Zero-Overlap) */}
+      {/* 8. WATERLINE-LOCKED OUTER BUBBLES: 5 ART BUBBLES + 3 CLEAR GLASS BUBBLES + SLENDER MESSAGE BOTTLE (Zero-Overlap) */}
       <div className="pointer-events-none absolute inset-x-0 top-[52%] z-30 mx-auto hidden h-0 max-w-[1440px] md:block">
+        {/* V46 Slender Elongated Message-in-a-Bottle centered cleanly between left & right outer bubbles (0 existing bubbles moved!) */}
+        <div className="pointer-events-none absolute -top-[116px] left-[32.0%] z-30 -translate-x-1/2 lg:-top-[120px]">
+          <SlenderMessageBottle
+            uid="letter-desk"
+            reduce={Boolean(reduce)}
+            onClick={onOpenLetterBottle}
+            onHoverChange={setHoveredLetter}
+          />
+        </div>
+
         {EMPTY_AMBIENT_BUBBLES_DESKTOP.map((eb, idx) => (
           <EmptyAmbientBubble
             key={`eb-dt-${idx}`}
@@ -1520,6 +2016,17 @@ export function OceanBottleSplitHero({
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 top-[49%] z-30 mx-auto h-0 max-w-[540px] md:hidden">
+        {/* V46 Mobile Slender Message-in-a-Bottle anchored cleanly in open waterline pocket */}
+        <div className="pointer-events-none absolute -top-[72px] left-[33%] z-30 -translate-x-1/2">
+          <SlenderMessageBottle
+            uid="letter-mob"
+            reduce={Boolean(reduce)}
+            compact
+            onClick={onOpenLetterBottle}
+            onHoverChange={setHoveredLetter}
+          />
+        </div>
+
         {OCEAN_CLEAR_HERO_BUBBLES_MOBILE.map((cb, idx) => (
           <ClearOceanGlassBubble
             key={`clear-mb-${idx}`}
@@ -1579,18 +2086,31 @@ export function OceanBottleSplitHero({
         </span>
       </div>
 
-      {/* Floating Glass Caption Pill on Bubble Hover */}
-      {hoveredArt && (
+      {/* Floating Glass Caption Pill on Bubble or Message-Bottle Hover */}
+      {(hoveredArt || hoveredLetter) && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed bottom-6 left-6 z-40 hidden max-w-[290px] rounded-full border border-white/35 bg-[#082c44]/80 px-4 py-2 text-left shadow-lg backdrop-blur-md transition-opacity duration-200 md:block"
         >
-          <p className="truncate font-display text-sm font-medium text-[#f4fbff]">
-            {hoveredArt.title}
-          </p>
-          <p className="truncate text-[11px] text-[#b4dff2]">
-            {hoveredArt.medium} · Click bubble to view
-          </p>
+          {hoveredArt ? (
+            <>
+              <p className="truncate font-display text-sm font-medium text-[#f4fbff]">
+                {hoveredArt.title}
+              </p>
+              <p className="truncate text-[11px] text-[#b4dff2]">
+                {hoveredArt.medium} · Click bubble to view
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="truncate font-display text-sm font-medium text-[#fff6e5]">
+                Message in a Bottle
+              </p>
+              <p className="truncate text-[11px] text-[#b4dff2]">
+                A rolled letter drifts within
+              </p>
+            </>
+          )}
         </div>
       )}
     </div>
