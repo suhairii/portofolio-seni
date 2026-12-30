@@ -174,13 +174,13 @@ body {
   );
 }
 
-/* Submerged cool mist-ivory stacked page block for closed underwater books (zero harsh white stripe!) */
+/* Light ocean mist-ivory stacked page block harmonizing with V40 bright sea-glass books */
 .book-stack-sea {
   background: repeating-linear-gradient(
     90deg,
-    #58859c 0px,
-    #95bfd1 1.5px,
-    #71a0b6 2.5px
+    #96becf 0px,
+    #d6ebf3 1.5px,
+    #b6d6e4 2.5px
   );
 }
 

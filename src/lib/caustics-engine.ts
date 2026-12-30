@@ -44,8 +44,8 @@ float liquidCaustic(vec2 uv, float t) {
   float c = 1.0;
 
   for (int n = 0; n < 4; n++) {
-    // Calm, unified slow harmonic progression (eliminates brutal -2.5x jumping!)
-    float tn = t * (0.30 + 0.055 * float(n));
+    // Calm, unified slow harmonic progression (gentle living ripple, zero brutal jumping!)
+    float tn = t * (0.34 + 0.06 * float(n));
     i = p + vec2(
       cos(tn - i.x) + sin(tn + i.y),
       sin(tn - i.y) + cos(tn + i.x)
@@ -60,32 +60,33 @@ float liquidCaustic(vec2 uv, float t) {
   }
 
   c *= 0.25;
-  float ridge = clamp(1.155 - pow(c, 1.4), 0.0, 1.0);
-  // High exponent (9.5) carves ultra-slim, delicate, wispy sunlight ribbons with wide clean pockets
-  float slimArc = pow(ridge, 9.5);
-  return smoothstep(0.02, 0.95, slimArc);
+  float ridge = clamp(1.16 - pow(c, 1.4), 0.0, 1.0);
+  // Dual-profile silk ribbon: crisp slender luminous arc + soft feathered halo (no broken dots!)
+  float slimCore = pow(ridge, 5.2);
+  float softVeil = pow(ridge, 2.8) * 0.24;
+  return smoothstep(0.02, 0.92, clamp(slimCore * 0.94 + softVeil, 0.0, 1.0));
 }
 
 void main() {
-  // Microscopic chromatic dispersion (+-0.0038 UV -> ~1.2 sub-pixels, zero blocky RGB artifacts!)
-  vec2 disp = vec2(0.0038, 0.0028);
+  // Crisp optical chromatic dispersion (+-0.0068 UV -> ~2.1px smooth GPU split, 0px pixelation!)
+  vec2 disp = vec2(0.0068, 0.0046);
   float rField = liquidCaustic(v_uv + disp, u_time);
   float gField = liquidCaustic(v_uv, u_time);
   float bField = liquidCaustic(v_uv - disp, u_time);
 
-  // Subtle sunlit prismatic palette: warm pearl-peach | luminous ivory | cool sea-cyan
-  vec3 warmPeach = vec3(1.00, 0.87, 0.72);
-  vec3 ivoryCore = vec3(0.97, 0.99, 1.00);
-  vec3 coolCyan  = vec3(0.66, 0.94, 1.00);
+  // Vivid yet refined prismatic refraction: warm amber-peach | sunlit ivory | sea-cyan
+  vec3 warmPeach = vec3(1.00, 0.80, 0.56);
+  vec3 ivoryCore = vec3(0.99, 1.00, 1.00);
+  vec3 coolCyan  = vec3(0.42, 0.92, 1.00);
 
   vec3 color =
-    warmPeach * (rField * 0.56) +
-    ivoryCore * (gField * 0.52) +
-    coolCyan  * (bField * 0.60);
+    warmPeach * (rField * 0.68) +
+    ivoryCore * (gField * 0.56) +
+    coolCyan  * (bField * 0.72);
 
   float peak = max(rField, max(gField, bField));
-  // Whisper-soft opacity ("kaya gaada tapi ada")
-  float alpha = smoothstep(0.02, 0.90, peak) * 0.56;
+  // Calibrated sweet-spot visibility (clearly visible slender chromatic sunlight)
+  float alpha = smoothstep(0.03, 0.86, peak) * 0.86;
 
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), alpha);
 }
@@ -246,8 +247,8 @@ class SharedSilkCausticsEngine {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    // Whisper-soft overall presence ("tipis aja kaya gaada tapi ada")
-    ctx.globalAlpha = subtle ? 0.32 : 0.56;
+    // Calibrated sweet-spot visibility (~0.68 effective peak at top crown, clearly legible)
+    ctx.globalAlpha = subtle ? 0.44 : 0.80;
 
     // Distinct seamless crop window per book so each volume shimmers independently
     const shiftX = Math.round((causticIndex * 109) % SHARED_CAUSTIC_SIZE);
@@ -284,8 +285,8 @@ class SharedSilkCausticsEngine {
       return;
     }
 
-    // Ultra-calm meditative ocean tempo (60fps silky-smooth, zero frantic motion)
-    const elapsedSec = 6.5 + (now - this.startMs) * 0.00038;
+    // Gentle living ocean ripple tempo (calm & relaxed, clearly alive at 60fps)
+    const elapsedSec = 6.5 + (now - this.startMs) * 0.00052;
     const source = this.renderSourceFrame(elapsedSec);
 
     for (const sub of this.subscribers) {

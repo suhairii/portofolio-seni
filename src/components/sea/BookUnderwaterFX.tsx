@@ -84,13 +84,21 @@ export function BookCoverCoralAccents({
 }
 
 /**
- * V39 Whisper-Soft Top-Crown Chromatic Liquid Caustics Canvas:
- * - Strictly confined to the top ~28%-38% crown band of the book cover (0% across the artwork & lower body).
- * - Ultra-slender, barely-there ("kaya gaada tapi ada") open liquid sunlight ribbons with
- *   subtle warm-peach / ivory / cool-cyan chromatic sheen, zero spiderweb, zero pixelation.
+ * V40 Calibrated Top-Crown & 4-Corner Chromatic Liquid Caustics Canvas:
+ * - Strongest & most luminous across the full top crown (0%-28%) + top-left & top-right corners.
+ * - Whisper-faint ("samar-samar aja") in the bottom-left & bottom-right corners only.
+ * - 0% over the center artwork and bottom-center CTA button so Fina's art stays crystal clear.
  */
 const BOOK_CAUSTIC_W = 240;
-const BOOK_CAUSTIC_H = 140;
+const BOOK_CAUSTIC_H = 300;
+
+const FIVE_ZONE_CROWN_CORNER_MASK = [
+  "radial-gradient(ellipse 96% 32% at 50% 4%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.74) 50%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 40% 34% at 4% 6%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.48) 54%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 40% 34% at 96% 6%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.48) 54%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 34% 22% at 4% 96%, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.11) 52%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 34% 22% at 96% 96%, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.11) 52%, rgba(0,0,0,0) 100%)",
+].join(", ");
 
 export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
   causticIndex = 0,
@@ -140,14 +148,14 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
     >
-      {/* Top-Crown-Only Whisper Mask: gently kisses top ~28-38% above the artwork, 0% across painting & bottom */}
+      {/* 5-Zone Sculpted Mask: strong across top crown & top corners, whisper-faint at bottom corners, 0% over center artwork & CTA */}
       <div
-        className="absolute inset-x-0 top-0 h-[44%]"
+        className="absolute inset-0"
         style={{
-          WebkitMaskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.74) 30%, rgba(0,0,0,0.28) 62%, rgba(0,0,0,0) 100%)",
-          maskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.74) 30%, rgba(0,0,0,0.28) 62%, rgba(0,0,0,0) 100%)",
+          WebkitMaskImage: FIVE_ZONE_CROWN_CORNER_MASK,
+          maskImage: FIVE_ZONE_CROWN_CORNER_MASK,
+          WebkitMaskComposite: "source-over",
+          maskComposite: "add",
         }}
       >
         <canvas
@@ -158,10 +166,10 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
         />
       </div>
 
-      {/* Whisper-thin directional sunlit top-edge rim sheen */}
+      {/* Sunlit top-edge rim sheen */}
       <div
         style={{ animationDelay: delayRim }}
-        className="animate-book-rim-glint absolute -top-px left-[12%] h-[1.5px] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff]/70 to-transparent"
+        className="animate-book-rim-glint absolute -top-px left-[10%] h-[2px] w-[80%] rounded-full bg-gradient-to-r from-transparent via-[#ecfeff]/85 to-transparent"
       />
     </div>
   );
