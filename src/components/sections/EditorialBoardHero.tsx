@@ -22,7 +22,7 @@ import { EASE_OCEAN } from "@/lib/motion";
 import { getSlideMotionConfig } from "@/lib/animations";
 import { SurfaceAtmosphereTop } from "@/components/sea/SurfaceAtmosphereTop";
 import { BrushPaintedBackground } from "@/components/sea/BrushPaintedBackground";
-import { SilkFilmstripHero } from "@/components/sea/SilkFilmstripHero";
+import { OceanBottleSplitHero } from "@/components/sea/OceanBottleSplitHero";
 import { OceanSurfaceHorizon } from "@/components/sea/OceanSurfaceHorizon";
 import { ArtPlateReveal } from "@/components/ui/ArtPlateReveal";
 import { FlatLayBook } from "@/components/ui/FlatLayBook";
@@ -155,6 +155,31 @@ export function EditorialBoardHero({
       : carouselItems;
   const isSilkRibbon = layoutMode === "silk-film-ribbon";
 
+  // V31 Signature Default Hero: Over-Under 50/50 Photorealistic Ocean Bottle Split-Shot
+  // Directly integrates the sunlit sky, Rigid-Body Golden Sun, realistic ocean waterline,
+  // 60fps living water canvas, interactive iridescent Art Bubbles, and 0px underwater dissolve!
+  if (isSilkRibbon) {
+    return (
+      <section
+        id="top"
+        data-ocean-tone="light"
+        ref={sectionRef}
+        className="relative z-20 overflow-x-clip bg-transparent"
+      >
+        <div
+          id="nav-sentinel"
+          className="pointer-events-none absolute top-0 left-0 h-16 w-full"
+          aria-hidden="true"
+        />
+        <OceanBottleSplitHero
+          site={site}
+          artworks={ribbonArtworks}
+          onInspect={onInspect}
+        />
+      </section>
+    );
+  }
+
   return (
     <section
       id="top"
@@ -169,19 +194,9 @@ export function EditorialBoardHero({
 
       <div id="nav-sentinel" className="h-1 w-full" aria-hidden="true" />
 
-      <div
-        className={`relative z-10 mx-auto max-w-[1380px] px-5 sm:px-10 ${
-          isSilkRibbon ? "pb-0" : "pb-24 sm:pb-32"
-        }`}
-      >
+      <div className="relative z-10 mx-auto max-w-[1380px] px-5 pb-24 sm:px-10 sm:pb-32">
         {/* Editorial Masthead */}
-        <div
-          className={
-            isSilkRibbon
-              ? "mb-5 pb-4 sm:mb-7 sm:pb-5"
-              : "mb-8 pb-6 sm:mb-12 sm:pb-7"
-          }
-        >
+        <div className="mb-8 pb-6 sm:mb-12 sm:pb-7">
           <div className={mastheadContainerClass}>
             <div className="overflow-hidden">
               <motion.h1
@@ -237,12 +252,6 @@ export function EditorialBoardHero({
               Open Studio
             </Link>
           </div>
-        ) : isSilkRibbon ? (
-          /* HERO MODE 0 (V20 SIGNATURE): FLOWING SILK FILMSTRIP RIBBON (ALL ARTWORKS) */
-          <SilkFilmstripHero
-            artworks={ribbonArtworks}
-            onInspect={onInspect}
-          />
         ) : layoutMode === "book-showcase" && activeBookSpread ? (
           /* HERO MODE 2: INTERACTIVE PRINTED ART BOOK SHOWCASE */
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">

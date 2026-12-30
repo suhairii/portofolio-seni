@@ -31,7 +31,7 @@
 }
 
 html {
-  background-color: #dceef7;
+  background-color: #84b8df;
   color: var(--sea-ink);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -39,18 +39,19 @@ html {
 }
 
 body {
-  /* V30 Pure Sunlit-to-Abyssal Ocean Blue Bathymetry (zero greenish tint on waves/waterline) */
+  /* V31 Seamless Photographic Over-Under Ocean Blue Bathymetry:
+     Calibrated to the exact bottom edge of the photorealistic split-shot Hero (#0a516f / #064964)
+     for a guaranteed 0.00px seam diving straight into Traditional Arts -> Digital Arts -> Abyssal Coral Reef */
   background: linear-gradient(
     180deg,
-    #edf6fc 0%,
-    #dfeff9 9.5%,
-    #cae5f6 15.5%,
-    #7bc0e6 21.5%,
-    #4ba1d0 34%,
-    #2374a8 54%,
-    #144e7a 73%,
-    #0d375c 87%,
-    #072038 100%
+    #82b6de 0%,
+    #a8d0ea 10%,
+    #0d5e80 18%,
+    #0d587a 32%,
+    #0b496b 54%,
+    #093657 74%,
+    #072541 88%,
+    #05192e 100%
   );
   color: var(--sea-ink);
   font-family: var(--font-sans);
@@ -756,6 +757,37 @@ body {
   }
 }
 
+/* V31 Buoyant Independent Floating Motion for Interactive Glass Art Bubbles */
+@keyframes bubbleBobA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(3px, -7px, 0);
+  }
+}
+
+@keyframes bubbleBobB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-3.5px, -5.5px, 0);
+  }
+}
+
+@keyframes bubbleBobC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2.5px, 5px, 0);
+  }
+}
+
 .animate-sun-breathe {
   animation: sunBreathe 9s ease-in-out infinite;
 }
@@ -953,6 +985,23 @@ body {
   transform-origin: bottom center;
   animation: waveClimbB 10.4s ease-in-out -2.8s infinite;
 }
+.animate-bubble-bob-a {
+  animation: bubbleBobA 6.8s ease-in-out infinite;
+}
+.animate-bubble-bob-b {
+  animation: bubbleBobB 8.2s ease-in-out infinite;
+}
+.animate-bubble-bob-c {
+  animation: bubbleBobC 7.4s ease-in-out infinite;
+}
+
+/* On ultrawide / zoom-out viewports (>1720px), softly feather focal 16:9 plate edges into full-bleed horizon wings */
+@media (min-width: 1721px) {
+  .hero-ultrawide-feather {
+    mask-image: linear-gradient(90deg, transparent 0%, black 4.5%, black 95.5%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 4.5%, black 95.5%, transparent 100%);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1008,7 +1057,10 @@ body {
   .animate-water-swell-a,
   .animate-water-swell-b,
   .animate-wave-climb-a,
-  .animate-wave-climb-b {
+  .animate-wave-climb-b,
+  .animate-bubble-bob-a,
+  .animate-bubble-bob-b,
+  .animate-bubble-bob-c {
     animation: none !important;
   }
 }

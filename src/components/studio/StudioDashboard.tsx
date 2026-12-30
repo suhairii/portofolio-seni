@@ -77,8 +77,8 @@ const HERO_LAYOUT_CARDS: Array<{
 }> = [
   {
     id: "silk-film-ribbon",
-    label: "In the Flow of Silk (Curated 11 Works)",
-    desc: "Static 7-segment asymmetric S-curve silk cascade with pure soft-fade edges emerging from clouds into ocean waves",
+    label: "Ocean Bottle Split-Shot (Signature)",
+    desc: "Photorealistic 50/50 over-under ocean bottle split-shot with live golden sun, 60fps realistic water caustics, and interactive iridescent art bubbles",
     icon: FilmStrip,
   },
   {

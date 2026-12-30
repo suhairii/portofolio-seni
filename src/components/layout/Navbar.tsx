@@ -66,14 +66,16 @@ export function Navbar({
 
   const cappedItems = navItems.slice(0, 6);
 
+  const useLightText = scrolled || inDeepWater;
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${
         !scrolled
           ? "border-b border-transparent bg-transparent"
           : inDeepWater
-          ? "border-b border-[#eef7fc]/15 bg-[#15415e]/88 backdrop-blur-md"
-          : "border-b border-[var(--sea-line)] bg-[#dff0f8]/88 backdrop-blur-md"
+          ? "border-b border-[#eef7fc]/15 bg-[#082c46]/88 backdrop-blur-md"
+          : "border-b border-[#eef7fc]/16 bg-[#0b4264]/86 backdrop-blur-md"
       }`}
     >
       <nav
@@ -83,7 +85,9 @@ export function Navbar({
         <a
           href="#top"
           className={`typo-nav-brand shrink-0 whitespace-nowrap font-display font-medium tracking-tight transition-colors duration-300 hover:opacity-75 ${
-            inDeepWater ? "text-[#eff8f5]" : "text-[var(--sea-ink)]"
+            useLightText
+              ? "text-[#eff8fd]"
+              : "text-[#0c2944] drop-shadow-[0_1px_10px_rgba(255,255,255,0.45)]"
           }`}
         >
           {brandName}
@@ -91,7 +95,9 @@ export function Navbar({
 
         <div
           className={`typo-nav-link no-scrollbar flex items-center gap-5 overflow-x-auto font-medium transition-colors duration-300 sm:gap-8 ${
-            inDeepWater ? "text-[#c0e0f0]" : "text-[var(--sea-muted)]"
+            useLightText
+              ? "text-[#c8e6f5]"
+              : "text-[#143752] drop-shadow-[0_1px_8px_rgba(255,255,255,0.4)]"
           }`}
         >
           {cappedItems.map((item) => (
@@ -99,14 +105,14 @@ export function Navbar({
               key={item.id}
               href={`#${item.id}`}
               className={`group relative shrink-0 whitespace-nowrap py-1 transition-colors ${
-                inDeepWater
+                useLightText
                   ? "hover:text-[#ffffff]"
-                  : "hover:text-[var(--sea-ink)]"
+                  : "hover:text-[#082036]"
               }`}
             >
               {item.label}
               <SumiBrushUnderline
-                color={inDeepWater ? "#f2aa5c" : "#0e6e85"}
+                color={useLightText ? "#f2aa5c" : "#1c7c92"}
               />
             </a>
           ))}
