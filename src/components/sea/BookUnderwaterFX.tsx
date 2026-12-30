@@ -2,6 +2,10 @@
 
 import { memo, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import {
+  getSharedCausticsEngine,
+  type CausticSubscriber,
+} from "@/lib/caustics-engine";
 
 export interface BubbleBurstEvent {
   id: number;
@@ -80,107 +84,13 @@ export function BookCoverCoralAccents({
 }
 
 /**
- * V37 Prismatic Chromatic-Dispersion Liquid Solar Caustics Canvas (Awwwards 60fps Engine):
- * - Single-pass 96x124 4-iteration iterative domain-warped water caustic field into Float32Array,
- *   followed by zero-extra-trig +-1 texel RGB wavelength dispersion split:
- *   warm golden-peach fringe (+1px) | pure luminous ivory core (0px) | cool electric-cyan fringe (-1px).
- * - Gated by IntersectionObserver (0% CPU when offscreen) and gracefully static under prefers-reduced-motion.
+ * V38 Fine Silk Underwater Solar Caustics Canvas (Shared 1-Context WebGL1 -> Crisp 240x300 2D Blit):
+ * - Razor-fine, delicate, anti-aliased branching light filaments (2.3x smaller & much thinner than V37).
+ * - Calm, meditative 60fps laminar flow with microscopic warm-gold / ivory / cool-cyan chromatic sheen.
+ * - Zero pixelation, 0% CPU math loops, and IntersectionObserver auto-sleep when offscreen.
  */
-const CAUSTIC_W = 96;
-const CAUSTIC_H = 124;
-const CAUSTIC_TAU = Math.PI * 2;
-const CAUSTIC_INTEN = 0.0052;
-
-function renderPrismaticCausticFrame(
-  ctx: CanvasRenderingContext2D,
-  imgData: ImageData,
-  field: Float32Array,
-  timeSec: number,
-  seedX: number,
-  seedY: number,
-  intensityScale: number
-) {
-  const data = imgData.data;
-
-  // Pass 1: Compute organic pinched liquid caustic intensity field (0..1)
-  for (let y = 0; y < CAUSTIC_H; y++) {
-    const v = y / CAUSTIC_H;
-    const py = ((v * 1.45 + seedY) % 1) * CAUSTIC_TAU - 250.0;
-    const rowOff = y * CAUSTIC_W;
-
-    for (let x = 0; x < CAUSTIC_W; x++) {
-      const u = x / CAUSTIC_W;
-      const px = ((u * 1.18 + seedX) % 1) * CAUSTIC_TAU - 250.0;
-
-      let ix = px;
-      let iy = py;
-      let c = 1.0;
-
-      for (let n = 0; n < 4; n++) {
-        const tn = timeSec * (1.0 - 3.5 / (n + 1));
-        const nextIx = px + Math.cos(tn - ix) + Math.sin(tn + iy);
-        const nextIy = py + Math.sin(tn - iy) + Math.cos(tn + ix);
-        ix = nextIx;
-        iy = nextIy;
-
-        const sx = Math.sin(ix + tn);
-        const cy = Math.cos(iy + tn);
-        const vx = (px * CAUSTIC_INTEN) / (sx === 0 ? 0.0001 : sx);
-        const vy = (py * CAUSTIC_INTEN) / (cy === 0 ? 0.0001 : cy);
-        c += 1.0 / Math.hypot(vx, vy);
-      }
-
-      c *= 0.25;
-      const ridge = 1.165 - Math.pow(c, 1.4);
-      let val = Math.pow(Math.abs(ridge), 8.0);
-      if (val > 1.0) val = 1.0;
-      // Softly suppress low noise floor so water pockets stay crystal-clean
-      field[rowOff + x] = val < 0.04 ? 0 : (val - 0.04) / 0.96;
-    }
-  }
-
-  // Pass 2: Chromatic dispersion RGB wavelength split (+1 texel warm gold-peach / 0 white / -1 cool cyan)
-  for (let y = 0; y < CAUSTIC_H; y++) {
-    const yPrev = y > 0 ? y - 1 : 0;
-    const yNext = y < CAUSTIC_H - 1 ? y + 1 : CAUSTIC_H - 1;
-    const rowOff = y * CAUSTIC_W;
-    const rowPrev = yPrev * CAUSTIC_W;
-    const rowNext = yNext * CAUSTIC_W;
-
-    for (let x = 0; x < CAUSTIC_W; x++) {
-      const xPrev = x > 0 ? x - 1 : 0;
-      const xNext = x < CAUSTIC_W - 1 ? x + 1 : CAUSTIC_W - 1;
-
-      const vR = field[rowNext + xNext];
-      const vG = field[rowOff + x];
-      const vB = field[rowPrev + xPrev];
-
-      const peak = vR > vG ? (vR > vB ? vR : vB) : vG > vB ? vG : vB;
-      const pIdx = (rowOff + x) * 4;
-
-      if (peak <= 0.005) {
-        data[pIdx] = 0;
-        data[pIdx + 1] = 0;
-        data[pIdx + 2] = 0;
-        data[pIdx + 3] = 0;
-        continue;
-      }
-
-      // Prismatic sunlit warmth on red-shifted edge + cool sea-cyan on blue-shifted edge + crisp white core
-      const r = Math.min(255, Math.round((vR * 1.18 + vG * 0.24) * 255));
-      const g = Math.min(255, Math.round((vG * 1.04 + vR * 0.14 + vB * 0.14) * 255));
-      const b = Math.min(255, Math.round((vB * 1.24 + vG * 0.22) * 255));
-      const a = Math.min(255, Math.round(peak * 238 * intensityScale));
-
-      data[pIdx] = r;
-      data[pIdx + 1] = g;
-      data[pIdx + 2] = b;
-      data[pIdx + 3] = a;
-    }
-  }
-
-  ctx.putImageData(imgData, 0, 0);
-}
+const BOOK_CAUSTIC_W = 240;
+const BOOK_CAUSTIC_H = 300;
 
 export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
   causticIndex = 0,
@@ -198,56 +108,28 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    const imgData = ctx.createImageData(CAUSTIC_W, CAUSTIC_H);
-    const field = new Float32Array(CAUSTIC_W * CAUSTIC_H);
-    const seedX = (causticIndex * 0.37) % 1;
-    const seedY = (causticIndex * 0.23 + 0.11) % 1;
-    const intensityScale = subtle ? 0.52 : 0.88;
-    const baseTime = 2.4 + causticIndex * 4.3;
+    const engine = getSharedCausticsEngine();
+    const sub: CausticSubscriber = {
+      canvas,
+      ctx,
+      causticIndex,
+      subtle,
+      visible: true,
+    };
 
-    // Render crisp initial frame immediately so first paint is never empty
-    renderPrismaticCausticFrame(ctx, imgData, field, baseTime, seedX, seedY, intensityScale);
-
-    if (reduce) {
-      return;
-    }
-
-    let rafId = 0;
-    let isVisible = true;
-    let lastDraw = 0;
-    const startMs = performance.now();
+    engine.subscribe(sub, Boolean(reduce));
 
     const observer = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
+        engine.setVisible(sub, entries[0]?.isIntersecting ?? true);
       },
       { rootMargin: "140px" }
     );
     observer.observe(canvas);
 
-    const tick = (now: number) => {
-      rafId = window.requestAnimationFrame(tick);
-      if (!isVisible || document.hidden) return;
-      // Smooth 28fps cadence for slow dreamy liquid sunlight refraction (<1ms per frame)
-      if (now - lastDraw < 36) return;
-      lastDraw = now;
-
-      const elapsed = (now - startMs) * 0.00032;
-      renderPrismaticCausticFrame(
-        ctx,
-        imgData,
-        field,
-        baseTime + elapsed,
-        seedX,
-        seedY,
-        intensityScale
-      );
-    };
-
-    rafId = window.requestAnimationFrame(tick);
     return () => {
       observer.disconnect();
-      window.cancelAnimationFrame(rafId);
+      engine.unsubscribe(sub);
     };
   }, [causticIndex, subtle, reduce]);
 
@@ -258,29 +140,28 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
     >
-      {/* Center-safe sunlit underwater mask: strongest across upper 46% & outer sea-glass borders, whisper-soft over portrait center */}
+      {/* Vertical sunlit falloff + gentle center-portrait protection mask */}
       <div
         className="absolute inset-0"
         style={{
           WebkitMaskImage:
-            "linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.74) 36%, rgba(0,0,0,0.34) 72%, rgba(0,0,0,0.10) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 34%, rgba(0,0,0,0.34) 70%, rgba(0,0,0,0.08) 100%)",
           maskImage:
-            "linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.74) 36%, rgba(0,0,0,0.34) 72%, rgba(0,0,0,0.10) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 34%, rgba(0,0,0,0.34) 70%, rgba(0,0,0,0.08) 100%)",
         }}
       >
         <canvas
           ref={canvasRef}
-          width={CAUSTIC_W}
-          height={CAUSTIC_H}
+          width={BOOK_CAUSTIC_W}
+          height={BOOK_CAUSTIC_H}
           className="h-full w-full mix-blend-screen"
-          style={{ imageRendering: "auto" }}
         />
       </div>
 
-      {/* Subtle directional sunlit top-edge rim shimmer ONLY (zero 4-sided neon box glow!) */}
+      {/* Subtle directional sunlit top-edge rim shimmer ONLY */}
       <div
         style={{ animationDelay: delayRim }}
-        className="animate-book-rim-glint absolute -top-px left-[10%] h-[2px] w-[80%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff]/90 to-transparent"
+        className="animate-book-rim-glint absolute -top-px left-[10%] h-[2px] w-[80%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff]/85 to-transparent"
       />
     </div>
   );
