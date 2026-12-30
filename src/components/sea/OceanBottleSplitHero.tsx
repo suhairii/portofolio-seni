@@ -513,14 +513,14 @@ function HeroCelestialSunAnchor({ reduce }: { reduce: boolean }) {
       aria-hidden="true"
       className="pointer-events-none absolute top-[9%] left-[72%] z-10 h-0 w-0 md:top-[17%] md:left-[47%]"
     >
-      {/* Wide golden atmospheric halo */}
+      {/* Wide golden atmospheric halo with seamless zero-edge sky falloff */}
       <div
-        className={`absolute top-1/2 left-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 rounded-full md:h-[310px] md:w-[310px] ${
+        className={`absolute top-1/2 left-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2 rounded-full md:h-[340px] md:w-[340px] ${
           reduce ? "" : "animate-sun-breathe"
         }`}
         style={{
           background:
-            "radial-gradient(circle, rgba(255,244,208,0.68) 0%, rgba(255,222,158,0.34) 36%, rgba(252,202,134,0.12) 64%, transparent 100%)",
+            "radial-gradient(circle, rgba(255,246,214,0.62) 0%, rgba(255,224,162,0.24) 32%, rgba(252,204,136,0.07) 52%, transparent 72%)",
         }}
       />
 
@@ -902,7 +902,7 @@ function HeroEditorialMasthead({
       className="pointer-events-auto max-w-[330px] text-left sm:max-w-[440px] md:max-w-[520px]"
     >
       <h1
-        className="typo-hero-h1 font-display font-medium tracking-[-0.025em] text-[#092b42]"
+        className="typo-hero-title font-display font-medium tracking-[-0.025em] text-[#092b42]"
         style={{ textShadow: "0 1px 18px rgba(255,255,255,0.68)" }}
       >
         {ampMatch ? (
@@ -969,7 +969,7 @@ export function OceanBottleSplitHero({
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            "linear-gradient(180deg, #5daee0 0%, #86c7eb 19%, #b8e1f7 37%, #d8f0fc 47%, #3092c2 52%, #1978a6 68%, #0f628a 86%, #0d5e80 100%)",
+            "linear-gradient(180deg, #5daee0 0%, #86c7eb 19%, #b8e1f7 37%, #d8f0fc 47%, #3092c2 52%, #1978a6 68%, #0f6087 86%, #0d5a7c 100%)",
         }}
       />
 
@@ -1046,8 +1046,8 @@ export function OceanBottleSplitHero({
             <stop offset="0%" stopColor="#66bee4" />
             <stop offset="14%" stopColor="#3294c2" />
             <stop offset="44%" stopColor="#1b74a0" />
-            <stop offset="82%" stopColor="#0f628a" />
-            <stop offset="100%" stopColor="#0d5e80" />
+            <stop offset="82%" stopColor="#0f6087" />
+            <stop offset="100%" stopColor="#0d5a7c" />
           </linearGradient>
           <linearGradient id="v33HorizonGlint" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.1" />
@@ -1223,6 +1223,16 @@ export function OceanBottleSplitHero({
           />
         </div>
       </div>
+
+      {/* 7B. ZERO-SEAM BOTTOM BATHYMETRY BLEND (dissolves god-rays & water canvas seamlessly into body ocean) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-25 h-[128px]"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(13,90,124,0) 0%, rgba(13,90,124,0.58) 55%, #0d5a7c 100%)",
+        }}
+      />
 
       {/* 8. WATERLINE-LOCKED OUTER UNDERWATER ART BUBBLES (Anchored to EXACT same 52%/49% waterline -> 0px drift!) */}
       <div className="pointer-events-none absolute inset-x-0 top-[52%] z-30 mx-auto hidden h-0 max-w-[1440px] md:block">
