@@ -352,12 +352,250 @@ function renderBehindSilhouette(
   }
 }
 
+function WatercolorBookFish({
+  uid,
+  flip = false,
+  palette = "ocean",
+}: {
+  uid: string;
+  flip?: boolean;
+  palette?: "ocean" | "coral" | "aqua";
+}) {
+  const colors =
+    palette === "coral"
+      ? {
+          bodyA: "#ffe0a8",
+          bodyB: "#f29b52",
+          bodyC: "#c45638",
+          fin: "#ffd28a",
+          stripe: "#fff2d6",
+        }
+      : palette === "aqua"
+      ? {
+          bodyA: "#d8f8ff",
+          bodyB: "#5ecce8",
+          bodyC: "#1c78a6",
+          fin: "#9ef0e8",
+          stripe: "#ffffff",
+        }
+      : {
+          bodyA: "#c7f0ff",
+          bodyB: "#42b2dc",
+          bodyC: "#105582",
+          fin: "#f7c478",
+          stripe: "#e8fbff",
+        };
+
+  return (
+    <svg
+      viewBox="0 0 84 44"
+      fill="none"
+      className="h-full w-full overflow-visible drop-shadow-[0_4px_10px_rgba(3,20,38,0.45)]"
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <defs>
+        <linearGradient id={`bf-body-${uid}`} x1="8%" y1="15%" x2="92%" y2="85%">
+          <stop offset="0%" stopColor={colors.bodyA} stopOpacity="0.96" />
+          <stop offset="52%" stopColor={colors.bodyB} stopOpacity="0.94" />
+          <stop offset="100%" stopColor={colors.bodyC} stopOpacity="0.9" />
+        </linearGradient>
+        <linearGradient id={`bf-fin-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor={colors.fin} stopOpacity="0.92" />
+          <stop offset="100%" stopColor={colors.bodyC} stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+
+      {/* Fluttering tail fin */}
+      <g
+        className="animate-fin-flutter"
+        style={{ transformOrigin: "26px 22px" }}
+      >
+        <path
+          d="M27 22 C18 13 8 8 4 11 C9 17 11 22 4 33 C9 36 18 31 27 22 Z"
+          fill={`url(#bf-fin-${uid})`}
+        />
+        <path
+          d="M24 22 C17 18 12 15 9 15 M24 22 C17 26 12 29 9 29"
+          stroke={colors.stripe}
+          strokeWidth="0.9"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+      </g>
+
+      {/* Dorsal & ventral translucent fins */}
+      <path
+        d="M36 13 C44 5 57 6 62 13 C54 12 45 12 36 13 Z"
+        fill={`url(#bf-fin-${uid})`}
+        opacity="0.88"
+      />
+      <path
+        d="M42 31 C49 38 58 37 61 31 C54 31 47 31 42 31 Z"
+        fill={`url(#bf-fin-${uid})`}
+        opacity="0.78"
+      />
+
+      {/* Streamlined watercolor body */}
+      <path
+        d="M24 22 C33 10 58 9 76 21 C78 22 78 23 76 24 C58 35 33 34 24 22 Z"
+        fill={`url(#bf-body-${uid})`}
+      />
+
+      {/* Specular dorsal sheen & delicate watercolor stripes */}
+      <path
+        d="M35 17 C46 13 60 14 70 19"
+        stroke={colors.stripe}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.58"
+      />
+      <path
+        d="M46 15 C44 20 44 25 46 29 M55 15 C53 20 53 25 55 29"
+        stroke={colors.stripe}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.4"
+      />
+
+      {/* Pectoral fin */}
+      <path
+        d="M52 24 C47 29 44 33 49 33 C54 32 58 28 57 24 Z"
+        fill={colors.fin}
+        opacity="0.76"
+      />
+
+      {/* Crisp dark eye with tiny white catchlight */}
+      <circle cx="67.5" cy="20.5" r="2.1" fill="#072138" />
+      <circle cx="68.2" cy="19.8" r="0.75" fill="#ffffff" />
+    </svg>
+  );
+}
+
+interface EmergingBookFishSpec {
+  id: string;
+  startClass: string;
+  sizeClass: string;
+  flip: boolean;
+  palette: "ocean" | "coral" | "aqua";
+  swimX: number;
+  swimY: number;
+  rotate: number;
+  delay: number;
+}
+
+const TOUCH_BOOK_FISH_PRESETS: EmergingBookFishSpec[][] = [
+  [
+    {
+      id: "tf0-a",
+      startClass: "top-[12%] right-[6%]",
+      sizeClass: "h-7 w-13 sm:h-8 sm:w-16",
+      flip: false,
+      palette: "coral",
+      swimX: 54,
+      swimY: -34,
+      rotate: -14,
+      delay: 0.02,
+    },
+    {
+      id: "tf0-b",
+      startClass: "top-[48%] left-[4%]",
+      sizeClass: "h-6 w-12 sm:h-7 sm:w-14",
+      flip: true,
+      palette: "aqua",
+      swimX: -56,
+      swimY: -18,
+      rotate: 12,
+      delay: 0.08,
+    },
+    {
+      id: "tf0-c",
+      startClass: "bottom-[14%] right-[12%]",
+      sizeClass: "h-5 w-10 sm:h-6 sm:w-12",
+      flip: false,
+      palette: "ocean",
+      swimX: 44,
+      swimY: 22,
+      rotate: 10,
+      delay: 0.14,
+    },
+  ],
+  [
+    {
+      id: "tf1-a",
+      startClass: "top-[14%] left-[8%]",
+      sizeClass: "h-7 w-13 sm:h-8 sm:w-16",
+      flip: true,
+      palette: "coral",
+      swimX: -54,
+      swimY: -30,
+      rotate: 14,
+      delay: 0.03,
+    },
+    {
+      id: "tf1-b",
+      startClass: "top-[42%] right-[4%]",
+      sizeClass: "h-6 w-12 sm:h-7 sm:w-14",
+      flip: false,
+      palette: "ocean",
+      swimX: 58,
+      swimY: -16,
+      rotate: -11,
+      delay: 0.09,
+    },
+    {
+      id: "tf1-c",
+      startClass: "bottom-[16%] left-[12%]",
+      sizeClass: "h-5 w-10 sm:h-6 sm:w-12",
+      flip: true,
+      palette: "aqua",
+      swimX: -46,
+      swimY: 20,
+      rotate: -10,
+      delay: 0.15,
+    },
+  ],
+  [
+    {
+      id: "tf2-a",
+      startClass: "top-[10%] left-[52%]",
+      sizeClass: "h-7 w-13 sm:h-8 sm:w-16",
+      flip: false,
+      palette: "aqua",
+      swimX: 42,
+      swimY: -44,
+      rotate: -18,
+      delay: 0.02,
+    },
+    {
+      id: "tf2-b",
+      startClass: "top-[54%] left-[6%]",
+      sizeClass: "h-6 w-12 sm:h-7 sm:w-14",
+      flip: true,
+      palette: "coral",
+      swimX: -54,
+      swimY: -12,
+      rotate: 10,
+      delay: 0.08,
+    },
+    {
+      id: "tf2-c",
+      startClass: "bottom-[12%] right-[8%]",
+      sizeClass: "h-5 w-10 sm:h-6 sm:w-12",
+      flip: false,
+      palette: "ocean",
+      swimX: 50,
+      swimY: 18,
+      rotate: 8,
+      delay: 0.14,
+    },
+  ],
+];
+
 /**
- * V21 Awwwards Behind-Book Sheltering Sea Silhouettes:
- * - Sits strictly BEHIND the closed book (`z-0` behind `EmbossedBookCover` `z-10`).
- * - Tiny, hazy, undetailed sea-mist silhouettes peeking shyly past the book edges.
- * - On hover / touch (`fleeing`), they dart smoothly outward into open water
- *   releasing whisper-thin micro-bubbles, then drift calmly back behind the book.
+ * V32 Book Sheltering Silhouettes + Interactive Emerging Watercolor Fish:
+ * - Behind-book mist silhouettes peek subtly behind the closed book.
+ * - On hover or touch (`fleeing`), 3 visible watercolor fish emerge from the
+ *   book edges and swim outward with micro-bubbles, then tuck back smoothly.
  */
 export const BookPerchedCritters = memo(function BookPerchedCritters({
   variantIndex,
@@ -373,11 +611,13 @@ export const BookPerchedCritters = memo(function BookPerchedCritters({
   const reduce = useReducedMotion();
   const critters =
     BEHIND_CRITTER_PRESETS[variantIndex % BEHIND_CRITTER_PRESETS.length];
+  const emergingFish =
+    TOUCH_BOOK_FISH_PRESETS[variantIndex % TOUCH_BOOK_FISH_PRESETS.length];
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-visible"
+      className="pointer-events-none absolute inset-0 z-20 overflow-visible"
     >
       {critters.map((c, idx) => (
         <motion.div
@@ -385,21 +625,21 @@ export const BookPerchedCritters = memo(function BookPerchedCritters({
           initial={false}
           animate={
             reduce
-              ? { opacity: fleeing ? 0.15 : 0.85 }
+              ? { opacity: fleeing ? 0.18 : 0.72 }
               : fleeing
               ? {
                   x: c.escapeX,
                   y: c.escapeY,
                   rotate: c.escapeRotate,
-                  scale: 0.78,
-                  opacity: 0,
+                  scale: 0.84,
+                  opacity: 0.35,
                 }
               : {
                   x: 0,
                   y: 0,
                   rotate: 0,
                   scale: 1,
-                  opacity: 0.9,
+                  opacity: 0.72,
                 }
           }
           transition={
@@ -425,26 +665,71 @@ export const BookPerchedCritters = memo(function BookPerchedCritters({
         </motion.div>
       ))}
 
-      {/* Subtle hairline micro-bubbles released behind the edge when fry dart away */}
+      {/* V32: Visible watercolor fish that emerge around the closed book on hover/touch */}
+      {!reduce &&
+        emergingFish.map((fish, idx) => (
+          <motion.div
+            key={`${fish.id}-${variantIndex}`}
+            initial={false}
+            animate={
+              fleeing
+                ? {
+                    x: fish.swimX,
+                    y: fish.swimY,
+                    rotate: fish.rotate,
+                    scale: 1,
+                    opacity: 0.96,
+                  }
+                : {
+                    x: 0,
+                    y: 0,
+                    rotate: 0,
+                    scale: 0.52,
+                    opacity: 0,
+                  }
+            }
+            transition={
+              fleeing
+                ? {
+                    duration: 0.68 + idx * 0.1,
+                    delay: fish.delay,
+                    ease: [0.16, 0.84, 0.24, 1],
+                  }
+                : {
+                    duration: 0.52,
+                    ease: [0.4, 0, 0.2, 1],
+                  }
+            }
+            className={`absolute will-change-transform ${fish.startClass} ${fish.sizeClass}`}
+          >
+            <WatercolorBookFish
+              uid={`touch-${variantIndex}-${fish.id}`}
+              flip={fish.flip}
+              palette={fish.palette}
+            />
+          </motion.div>
+        ))}
+
+      {/* Subtle hairline micro-bubbles released when book fish emerge */}
       {!reduce && fleeCount > 0 && (
         <AnimatePresence>
           {critters.map((c, idx) => (
             <motion.span
               key={`scb-${fleeCount}-${c.id}`}
-              initial={{ opacity: 0.55, scale: 0.45, x: 0, y: 0 }}
+              initial={{ opacity: 0.72, scale: 0.45, x: 0, y: 0 }}
               animate={{
                 opacity: 0,
-                scale: 1.15,
-                x: c.escapeX * 0.28,
-                y: -36 - idx * 8,
+                scale: 1.25,
+                x: c.escapeX * 0.34,
+                y: -44 - idx * 10,
               }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.82 + idx * 0.08, ease: "easeOut" }}
+              transition={{ duration: 0.95 + idx * 0.1, ease: "easeOut" }}
               style={{
                 left: c.bubbleOrigin.left,
                 top: c.bubbleOrigin.top,
               }}
-              className="absolute h-1.5 w-1.5 rounded-full border border-white/65 bg-white/30"
+              className="absolute h-2 w-2 rounded-full border border-white/80 bg-white/40"
             />
           ))}
         </AnimatePresence>
@@ -484,6 +769,86 @@ const FLIP_BUBBLE_SPECS = [
   { baseLeft: 52, top: 28, size: 8, rise: 76, sweep: 58, delay: 0.15, dur: 1.06 },
 ];
 
+const OPEN_BOOK_FISH_SPECS = [
+  {
+    left: 48,
+    top: 32,
+    width: 68,
+    height: 36,
+    flip: false,
+    palette: "coral" as const,
+    xPath: [0, 74, 168],
+    yPath: [0, -34, -58],
+    rotate: [-16, -10, -4],
+    delay: 0.06,
+    dur: 2.45,
+  },
+  {
+    left: 46,
+    top: 56,
+    width: 60,
+    height: 32,
+    flip: true,
+    palette: "aqua" as const,
+    xPath: [0, -82, -172],
+    yPath: [0, -24, -42],
+    rotate: [14, 8, 2],
+    delay: 0.14,
+    dur: 2.6,
+  },
+  {
+    left: 54,
+    top: 68,
+    width: 54,
+    height: 29,
+    flip: false,
+    palette: "ocean" as const,
+    xPath: [0, 88, 184],
+    yPath: [0, 12, -14],
+    rotate: [8, -4, -10],
+    delay: 0.22,
+    dur: 2.75,
+  },
+  {
+    left: 42,
+    top: 22,
+    width: 48,
+    height: 26,
+    flip: true,
+    palette: "coral" as const,
+    xPath: [0, -68, -148],
+    yPath: [0, -38, -66],
+    rotate: [18, 12, 6],
+    delay: 0.28,
+    dur: 2.5,
+  },
+];
+
+const FLIP_BOOK_FISH_SPECS = [
+  {
+    baseLeft: 56,
+    top: 30,
+    width: 52,
+    height: 28,
+    palette: "aqua" as const,
+    sweep: 126,
+    rise: 46,
+    delay: 0.04,
+    dur: 1.55,
+  },
+  {
+    baseLeft: 50,
+    top: 66,
+    width: 44,
+    height: 24,
+    palette: "coral" as const,
+    sweep: 108,
+    rise: 34,
+    delay: 0.12,
+    dur: 1.48,
+  },
+];
+
 function SingleBurstLayer({
   burst,
   onDone,
@@ -492,7 +857,7 @@ function SingleBurstLayer({
   onDone: (id: number) => void;
 }) {
   useEffect(() => {
-    const lifetime = burst.variant === "open" ? 1850 : 1450;
+    const lifetime = burst.variant === "open" ? 3100 : 1850;
     const t = window.setTimeout(() => onDone(burst.id), lifetime);
     return () => window.clearTimeout(t);
   }, [burst.id, burst.variant, onDone]);
@@ -523,6 +888,39 @@ function SingleBurstLayer({
             }}
             className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#cceefa]/38 to-[#4ab5cc]/20 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.85)] will-change-transform"
           />
+        ))}
+        {/* V32: Watercolor fish emerging from the book spine when opened */}
+        {OPEN_BOOK_FISH_SPECS.map((f, i) => (
+          <motion.div
+            key={`${burst.id}-ofish-${i}`}
+            initial={{ opacity: 0, scale: 0.55, x: 0, y: 0, rotate: f.rotate[0] }}
+            animate={{
+              opacity: [0, 0.96, 0.92, 0],
+              scale: [0.55, 1.04, 0.98, 0.8],
+              x: f.xPath,
+              y: f.yPath,
+              rotate: f.rotate,
+            }}
+            transition={{
+              duration: f.dur,
+              delay: f.delay,
+              times: [0, 0.24, 0.76, 1],
+              ease: [0.22, 0.61, 0.36, 1],
+            }}
+            style={{
+              left: `${f.left}%`,
+              top: `${f.top}%`,
+              width: f.width,
+              height: f.height,
+            }}
+            className="absolute will-change-transform"
+          >
+            <WatercolorBookFish
+              uid={`open-${burst.id}-${i}`}
+              flip={f.flip}
+              palette={f.palette}
+            />
+          </motion.div>
         ))}
       </div>
     );
@@ -558,6 +956,44 @@ function SingleBurstLayer({
             }}
             className="absolute block rounded-full border border-white/80 bg-gradient-to-br from-white/70 via-[#cceefa]/38 to-[#4ab5cc]/18 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.82)] will-change-transform"
           />
+        );
+      })}
+      {/* V32: Pair of small watercolor fish gliding with the turned page */}
+      {FLIP_BOOK_FISH_SPECS.map((f, i) => {
+        const startLeft = dir === 1 ? f.baseLeft : 100 - f.baseLeft;
+        const travelX = dir === 1 ? -f.sweep : f.sweep;
+        const facingLeft = dir === 1;
+        return (
+          <motion.div
+            key={`${burst.id}-ffish-${i}`}
+            initial={{ opacity: 0, scale: 0.55, x: 0, y: 0 }}
+            animate={{
+              opacity: [0, 0.92, 0.84, 0],
+              scale: [0.55, 1, 0.84],
+              x: [0, travelX * 0.58, travelX],
+              y: [0, -f.rise * 0.55, -f.rise],
+              rotate: facingLeft ? [12, 6, 0] : [-12, -6, 0],
+            }}
+            transition={{
+              duration: f.dur,
+              delay: f.delay,
+              times: [0, 0.25, 0.78, 1],
+              ease: [0.2, 0.65, 0.35, 1],
+            }}
+            style={{
+              left: `${startLeft}%`,
+              top: `${f.top}%`,
+              width: f.width,
+              height: f.height,
+            }}
+            className="absolute will-change-transform"
+          >
+            <WatercolorBookFish
+              uid={`flip-${burst.id}-${i}`}
+              flip={facingLeft}
+              palette={f.palette}
+            />
+          </motion.div>
         );
       })}
     </div>
