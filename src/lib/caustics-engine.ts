@@ -28,7 +28,7 @@ void main() {
 }
 `;
 
-// Seamless 2*PI periodic slender harmonic liquid-wave caustics with whisper-soft chromatic dispersion
+// Seamless 3*TAU periodic slender harmonic liquid-wave caustics with true prismatic chromatic dispersion
 const FRAGMENT_SHADER_SRC = `
 precision mediump float;
 varying vec2 v_uv;
@@ -37,15 +37,15 @@ uniform float u_time;
 const float TAU = 6.28318530718;
 
 float liquidCaustic(vec2 uv, float t) {
-  // Exact 2x seamless periodic domain (open flowing water arcs, zero closed spiderweb!)
-  vec2 drift = vec2(t * 0.011, t * 0.008);
-  vec2 p = fract(uv + drift) * (2.0 * TAU);
+  // Exact 3x seamless periodic domain (graceful slender flowing water arcs, zero closed spiderweb!)
+  vec2 drift = vec2(t * 0.009, t * 0.006);
+  vec2 p = fract(uv + drift) * (3.0 * TAU);
   vec2 i = p;
   float c = 1.0;
 
   for (int n = 0; n < 4; n++) {
     // Calm, unified slow harmonic progression (gentle living ripple, zero brutal jumping!)
-    float tn = t * (0.34 + 0.06 * float(n));
+    float tn = t * (0.30 + 0.055 * float(n));
     i = p + vec2(
       cos(tn - i.x) + sin(tn + i.y),
       sin(tn - i.y) + cos(tn + i.x)
@@ -54,39 +54,43 @@ float liquidCaustic(vec2 uv, float t) {
     float cy = cos(i.y + tn);
     sx = (abs(sx) < 0.0005) ? 0.0005 : sx;
     cy = (abs(cy) < 0.0005) ? 0.0005 : cy;
-    float vx = 1.24 / sx;
-    float vy = 1.24 / cy;
+    float vx = 1.26 / sx;
+    float vy = 1.26 / cy;
     c += 1.0 / length(vec2(vx, vy));
   }
 
   c *= 0.25;
   float ridge = clamp(1.16 - pow(c, 1.4), 0.0, 1.0);
-  // Dual-profile silk ribbon: crisp slender luminous arc + soft feathered halo (no broken dots!)
-  float slimCore = pow(ridge, 5.2);
-  float softVeil = pow(ridge, 2.8) * 0.24;
-  return smoothstep(0.02, 0.92, clamp(slimCore * 0.94 + softVeil, 0.0, 1.0));
+  // Razor-slender luminous optical filament + delicate edge feathering (zero fat white blobs!)
+  float slimCore = pow(ridge, 8.2);
+  float softEdge = pow(ridge, 4.8) * 0.09;
+  return clamp(slimCore * 1.18 + softEdge, 0.0, 1.0);
 }
 
 void main() {
-  // Crisp optical chromatic dispersion (+-0.0068 UV -> ~2.1px smooth GPU split, 0px pixelation!)
-  vec2 disp = vec2(0.0068, 0.0046);
+  // Crisp optical chromatic dispersion (+-0.0085 UV -> ~2.7px smooth GPU prism split, 0px pixelation!)
+  vec2 disp = vec2(0.0085, 0.0055);
   float rField = liquidCaustic(v_uv + disp, u_time);
   float gField = liquidCaustic(v_uv, u_time);
   float bField = liquidCaustic(v_uv - disp, u_time);
 
-  // Vivid yet refined prismatic refraction: warm amber-peach | sunlit ivory | sea-cyan
-  vec3 warmPeach = vec3(1.00, 0.80, 0.56);
-  vec3 ivoryCore = vec3(0.99, 1.00, 1.00);
-  vec3 coolCyan  = vec3(0.42, 0.92, 1.00);
+  // Separate prismatic fringe energy from bright center core so amber & cyan edges stay vivid (no white blowout)
+  vec3 warmAmber = vec3(1.00, 0.72, 0.36);
+  vec3 ivoryCore = vec3(1.00, 0.99, 0.96);
+  vec3 aquaCyan  = vec3(0.28, 0.90, 1.00);
+
+  float sharedCore = min(rField, min(gField, bField));
+  float rFringe = max(0.0, rField - sharedCore * 0.52);
+  float bFringe = max(0.0, bField - sharedCore * 0.52);
 
   vec3 color =
-    warmPeach * (rField * 0.68) +
-    ivoryCore * (gField * 0.56) +
-    coolCyan  * (bField * 0.72);
+    ivoryCore * (gField * 0.60 + sharedCore * 0.36) +
+    warmAmber * (rFringe * 0.90) +
+    aquaCyan  * (bFringe * 0.92);
 
   float peak = max(rField, max(gField, bField));
-  // Calibrated sweet-spot visibility (clearly visible slender chromatic sunlight)
-  float alpha = smoothstep(0.03, 0.86, peak) * 0.86;
+  // Crisp, non-blinding slender chromatic sunlight
+  float alpha = smoothstep(0.04, 0.88, peak) * 0.80;
 
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), alpha);
 }
@@ -247,8 +251,8 @@ class SharedSilkCausticsEngine {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    // Calibrated sweet-spot visibility (~0.68 effective peak at top crown, clearly legible)
-    ctx.globalAlpha = subtle ? 0.44 : 0.80;
+    // Calibrated sweet-spot visibility (crisp slender chromatic filaments on bright sea-glass)
+    ctx.globalAlpha = subtle ? 0.40 : 0.74;
 
     // Distinct seamless crop window per book so each volume shimmers independently
     const shiftX = Math.round((causticIndex * 109) % SHARED_CAUSTIC_SIZE);

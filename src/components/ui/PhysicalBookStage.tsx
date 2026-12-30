@@ -289,11 +289,11 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
 
         {/* Top: Section Eyebrow -> Book Chapter Title */}
         <div className="relative z-30 w-full shrink-0 px-2 pt-1">
-          <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#e8f9ff]/92 sm:text-[10px]">
+          <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#effbff] drop-shadow-[0_1px_5px_rgba(9,42,64,0.52)] sm:text-[10px]">
             {sectionTitle || "Exhibition Folio"}
           </span>
           <p
-            className={`mt-1.5 font-display font-medium tracking-tight text-[#ffffff] drop-shadow-[0_1px_10px_rgba(9,42,64,0.34)] ${
+            className={`mt-1.5 font-display font-medium tracking-tight text-[#ffffff] drop-shadow-[0_1px_10px_rgba(9,42,64,0.42)] ${
               isShelf
                 ? "typo-book-cover-shelf"
                 : compact

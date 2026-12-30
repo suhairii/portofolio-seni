@@ -93,11 +93,11 @@ const BOOK_CAUSTIC_W = 240;
 const BOOK_CAUSTIC_H = 300;
 
 const FIVE_ZONE_CROWN_CORNER_MASK = [
-  "radial-gradient(ellipse 96% 32% at 50% 4%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.74) 50%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 40% 34% at 4% 6%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.48) 54%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 40% 34% at 96% 6%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.48) 54%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 34% 22% at 4% 96%, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.11) 52%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 34% 22% at 96% 96%, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.11) 52%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 94% 26% at 50% 3%, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.62) 48%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 36% 32% at 3% 5%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.46) 52%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 36% 32% at 97% 5%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.46) 52%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 30% 20% at 3% 97%, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.12) 52%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 30% 20% at 97% 97%, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.12) 52%, rgba(0,0,0,0) 100%)",
 ].join(", ");
 
 export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
