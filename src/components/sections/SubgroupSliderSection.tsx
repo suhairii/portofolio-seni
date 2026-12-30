@@ -155,6 +155,7 @@ const BookVolumeCard = memo(function BookVolumeCard({
             pageCount={chapter.items.length}
             variant={variant}
             hintText={hintText}
+            causticIndex={variantIndex}
           />
         </div>
       </button>

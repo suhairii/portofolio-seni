@@ -1106,6 +1106,99 @@ body {
   animation: meniscusCrestSway 8.2s ease-in-out infinite;
 }
 
+/* =========================================================================
+   V36 SEA-GLASS BOOK COVERS: ANIMATED SOLAR WATER CAUSTICS & SEAMLESS FADE
+   ========================================================================= */
+
+@keyframes bookCausticDriftA {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1.04) rotate(-1.2deg);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.11) rotate(1.4deg);
+    opacity: 0.62;
+  }
+}
+
+@keyframes bookCausticDriftB {
+  0%,
+  100% {
+    transform: translate3d(5%, 2%, 0) scale(1.08) rotate(1.5deg);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(-1.3deg);
+    opacity: 0.54;
+  }
+}
+
+@keyframes bookRimGlint {
+  0%,
+  100% {
+    transform: translate3d(-28%, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(28%, 0, 0);
+    opacity: 0.85;
+  }
+}
+
+.animate-book-caustic-a {
+  will-change: transform, opacity;
+  animation: bookCausticDriftA 11.5s ease-in-out infinite;
+}
+
+.animate-book-caustic-b {
+  will-change: transform, opacity;
+  animation: bookCausticDriftB 15.2s ease-in-out infinite;
+}
+
+.animate-book-rim-glint {
+  will-change: transform, opacity;
+  animation: bookRimGlint 9.4s ease-in-out infinite;
+}
+
+/* Elliptical soft alpha vignette mask: dissolves all 4 rectangular artwork edges into the sea-glass cover */
+.book-cover-art-fade {
+  -webkit-mask-image: radial-gradient(
+    ellipse 69% 67% at 50% 48%,
+    rgba(0, 0, 0, 1) 42%,
+    rgba(0, 0, 0, 0.9) 58%,
+    rgba(0, 0, 0, 0.44) 75%,
+    rgba(0, 0, 0, 0) 97%
+  );
+  mask-image: radial-gradient(
+    ellipse 69% 67% at 50% 48%,
+    rgba(0, 0, 0, 1) 42%,
+    rgba(0, 0, 0, 0.9) 58%,
+    rgba(0, 0, 0, 0.44) 75%,
+    rgba(0, 0, 0, 0) 97%
+  );
+}
+
+.book-cover-art-fade-mini {
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 70% at 50% 50%,
+    rgba(0, 0, 0, 1) 44%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0) 98%
+  );
+  mask-image: radial-gradient(
+    ellipse 72% 70% at 50% 50%,
+    rgba(0, 0, 0, 1) 44%,
+    rgba(0, 0, 0, 0.72) 68%,
+    rgba(0, 0, 0, 0) 98%
+  );
+}
+
+/* Notched V-tail silk bookmark ribbon */
+.book-ribbon-notch {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
 /* On ultrawide / zoom-out viewports (>1720px), softly feather focal 16:9 plate edges into full-bleed horizon wings */
 @media (min-width: 1721px) {
   .hero-ultrawide-feather {
@@ -1177,7 +1270,10 @@ body {
   .animate-hero-school-glide,
   .animate-hero-bird-glide,
   .animate-scroll-drop,
-  .animate-meniscus-sway {
+  .animate-meniscus-sway,
+  .animate-book-caustic-a,
+  .animate-book-caustic-b,
+  .animate-book-rim-glint {
     animation: none !important;
   }
 }

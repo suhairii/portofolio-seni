@@ -10,8 +10,8 @@ export interface BubbleBurstEvent {
 }
 
 /**
- * Refined Awwwards debossed marine filigree on closed hardcover books:
- * Ultra-delicate hairline botanical coral/shell etching + whisper caustic shimmer.
+ * Refined Awwwards debossed marine filigree on sea-glass hardcover books:
+ * Ultra-delicate hairline botanical coral/shell etching calibrated for luminous cerulean covers.
  */
 export function BookCoverCoralAccents({
   variant = "large",
@@ -29,12 +29,12 @@ export function BookCoverCoralAccents({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Static lightweight underwater caustic sheen (zero nonstop GPU full-cover repaints!) */}
+      {/* Soft luminous sea-glass internal light scatter */}
       <div
-        className="absolute inset-0 opacity-24"
+        className="absolute inset-0 opacity-45"
         style={{
           background:
-            "radial-gradient(ellipse 48% 26% at 26% 20%, rgba(168,236,248,0.32) 0%, transparent 70%), radial-gradient(ellipse 44% 24% at 76% 74%, rgba(114,218,214,0.16) 0%, transparent 70%)",
+            "radial-gradient(ellipse 66% 36% at 32% 14%, rgba(214,248,255,0.42) 0%, transparent 72%), radial-gradient(ellipse 52% 30% at 72% 84%, rgba(154,234,248,0.22) 0%, transparent 72%)",
         }}
       />
 
@@ -42,20 +42,20 @@ export function BookCoverCoralAccents({
       <svg
         viewBox="0 0 110 110"
         fill="none"
-        className={`absolute bottom-2.5 left-2.5 opacity-28 ${
-          isShelf ? "h-14 w-14 sm:h-16 sm:w-16" : "h-18 w-18 sm:h-22 sm:w-22"
+        className={`absolute bottom-3 left-3 opacity-34 ${
+          isShelf ? "h-12 w-12 sm:h-14 sm:w-14" : "h-16 w-16 sm:h-20 sm:w-20"
         }`}
       >
         <path
           d="M14 100 C16 78, 24 62, 36 48 M22 82 C18 68, 14 56, 12 44 M28 68 C40 62, 50 56, 58 48 M24 92 C36 88, 48 82, 58 74"
-          stroke="#bfe9f7"
+          stroke="#dff7ff"
           strokeWidth="1.05"
           strokeLinecap="round"
         />
         <path
           d="M18 98 C18 91, 23 88, 28 88 C33 88, 38 91, 38 98 Z"
-          stroke="#f0c788"
-          strokeOpacity="0.8"
+          stroke="#f5ddb0"
+          strokeOpacity="0.82"
           strokeWidth="0.95"
         />
       </svg>
@@ -64,13 +64,13 @@ export function BookCoverCoralAccents({
       <svg
         viewBox="0 0 110 110"
         fill="none"
-        className={`absolute right-2.5 bottom-2.5 opacity-26 ${
-          isShelf ? "h-14 w-14 sm:h-16 sm:w-16" : "h-18 w-18 sm:h-22 sm:w-22"
+        className={`absolute right-3 bottom-3 opacity-32 ${
+          isShelf ? "h-12 w-12 sm:h-14 sm:w-14" : "h-16 w-16 sm:h-20 sm:w-20"
         }`}
       >
         <path
           d="M96 100 C92 78, 84 62, 70 48 M88 84 C94 68, 98 56, 100 44 M80 68 C68 64, 58 58, 48 52 M84 92 C72 90, 60 86, 48 78"
-          stroke="#f0c788"
+          stroke="#f5ddb0"
           strokeWidth="1.0"
           strokeLinecap="round"
         />
@@ -78,6 +78,161 @@ export function BookCoverCoralAccents({
     </div>
   );
 }
+
+/**
+ * V36 Animated Underwater Solar Caustics Overlay (Pure GPU 60fps):
+ * - Dual counter-drifting organic caustic light-web ribbons (`translate3d + scale`, 0% JS CPU)
+ *   creating living sunlit water-ripple interference lines across the submerged sea-glass covers.
+ * - Staggered phase per book (`causticIndex`) + animated sunlit top-edge rim gleam.
+ */
+export const BookWaterCausticsOverlay = memo(function BookWaterCausticsOverlay({
+  causticIndex = 0,
+  subtle = false,
+}: {
+  causticIndex?: number;
+  subtle?: boolean;
+}) {
+  const delayA = `${-((causticIndex * 3.7) % 11.5)}s`;
+  const delayB = `${-((causticIndex * 5.1 + 2.2) % 15.2)}s`;
+  const delayRim = `${-((causticIndex * 2.9) % 9.4)}s`;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
+    >
+      {/* Vertical sunlit falloff mask: brightest solar caustics on upper half & sunlit rims */}
+      <div
+        className="absolute inset-0"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.84) 38%, rgba(0,0,0,0.34) 74%, rgba(0,0,0,0.14) 100%)",
+          maskImage:
+            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.84) 38%, rgba(0,0,0,0.34) 74%, rgba(0,0,0,0.14) 100%)",
+        }}
+      >
+        {/* Caustic Light-Web Layer A: Organic sunlit ocean refraction lattice drifting down-right */}
+        <svg
+          viewBox="0 0 320 420"
+          fill="none"
+          preserveAspectRatio="none"
+          style={{ animationDelay: delayA }}
+          className={`animate-book-caustic-a absolute -inset-[10%] h-[120%] w-[120%] mix-blend-screen ${
+            subtle ? "opacity-45" : "opacity-75"
+          }`}
+        >
+          <g stroke="#e6fdff" strokeLinecap="round" strokeLinejoin="round">
+            {/* Primary organic interconnected caustic filaments */}
+            <path
+              d="M -10,48 C 36,24 78,66 124,44 C 168,22 212,62 264,36 C 292,22 314,34 332,46"
+              strokeWidth="2.4"
+              strokeOpacity="0.62"
+            />
+            <path
+              d="M -8,118 C 44,88 94,132 146,98 C 194,66 238,114 288,88 C 306,78 320,84 334,92"
+              strokeWidth="2.0"
+              strokeOpacity="0.52"
+            />
+            <path
+              d="M -12,188 C 48,162 88,202 152,172 C 210,144 248,192 332,162"
+              strokeWidth="1.6"
+              strokeOpacity="0.38"
+            />
+            <path
+              d="M 18,266 C 72,238 128,278 192,248 C 244,224 286,260 330,242"
+              strokeWidth="1.3"
+              strokeOpacity="0.26"
+            />
+            {/* Cross-connecting cellular caustic web strands */}
+            <path
+              d="M 48,-6 C 58,36 32,74 64,116 C 92,152 62,196 86,244"
+              strokeWidth="1.7"
+              strokeOpacity="0.46"
+            />
+            <path
+              d="M 142,-8 C 122,38 158,76 134,124 C 114,164 152,204 132,254"
+              strokeWidth="1.9"
+              strokeOpacity="0.50"
+            />
+            <path
+              d="M 234,-4 C 254,40 218,82 248,132 C 272,172 238,214 264,264"
+              strokeWidth="1.7"
+              strokeOpacity="0.44"
+            />
+            {/* Soft wide glowing caustic shimmer blooms along main ripples */}
+            <path
+              d="M 12,56 C 68,26 118,74 176,42 C 228,14 274,56 320,38"
+              stroke="#9ef2ff"
+              strokeWidth="9"
+              strokeOpacity="0.16"
+            />
+            <path
+              d="M 24,132 C 86,98 144,142 206,108 C 256,82 290,118 324,102"
+              stroke="#9ef2ff"
+              strokeWidth="8"
+              strokeOpacity="0.12"
+            />
+          </g>
+          {/* Bright refracted nodal sparkle intersections */}
+          <g fill="#f2feff" fillOpacity="0.65">
+            <circle cx="52" cy="42" r="2.4" />
+            <circle cx="138" cy="44" r="2.8" />
+            <circle cx="242" cy="42" r="2.2" />
+            <circle cx="140" cy="104" r="2.5" />
+            <circle cx="244" cy="104" r="2.1" />
+          </g>
+        </svg>
+
+        {/* Caustic Light-Web Layer B: Counter-drifting interference lattice gliding up-left */}
+        <svg
+          viewBox="0 0 320 420"
+          fill="none"
+          preserveAspectRatio="none"
+          style={{ animationDelay: delayB }}
+          className={`animate-book-caustic-b absolute -inset-[10%] h-[120%] w-[120%] mix-blend-screen ${
+            subtle ? "opacity-35" : "opacity-65"
+          }`}
+        >
+          <g stroke="#a8f4ff" strokeLinecap="round" strokeLinejoin="round">
+            <path
+              d="M -10,76 C 46,102 92,52 152,82 C 206,108 252,58 332,84"
+              strokeWidth="2.1"
+              strokeOpacity="0.54"
+            />
+            <path
+              d="M -8,154 C 52,178 106,132 166,162 C 222,188 266,140 330,164"
+              strokeWidth="1.6"
+              strokeOpacity="0.40"
+            />
+            <path
+              d="M 88,-6 C 110,44 76,88 104,138 C 128,180 96,222 118,268"
+              strokeWidth="1.5"
+              strokeOpacity="0.42"
+            />
+            <path
+              d="M 192,-6 C 170,46 206,92 182,146 C 162,190 198,230 180,276"
+              strokeWidth="1.6"
+              strokeOpacity="0.44"
+            />
+            <path
+              d="M 284,4 C 266,52 296,98 274,150 C 258,188 286,226 272,270"
+              strokeWidth="1.4"
+              strokeOpacity="0.34"
+            />
+          </g>
+        </svg>
+      </div>
+
+      {/* Animated sunlit sea-glass top-edge rim gleam sweeping gently along top border */}
+      <div
+        style={{ animationDelay: delayRim }}
+        className="animate-book-rim-glint absolute -top-px left-[12%] h-[2.5px] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff] to-transparent opacity-80"
+      />
+      {/* Delicate aqua bottom-edge counter-glow */}
+      <div className="absolute right-[16%] -bottom-px h-[2px] w-[68%] rounded-full bg-gradient-to-r from-transparent via-[#9eeeff]/75 to-transparent" />
+    </div>
+  );
+});
 
 /**
  * Hairline brass-coral corner clasps framing the 4 corners of the open hardcover board.
