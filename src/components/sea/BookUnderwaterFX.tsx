@@ -111,113 +111,144 @@ export const BookWaterCausticsOverlay = memo(function BookWaterCausticsOverlay({
             "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.84) 38%, rgba(0,0,0,0.34) 74%, rgba(0,0,0,0.14) 100%)",
         }}
       >
-        {/* Caustic Light-Web Layer A: Organic sunlit ocean refraction lattice drifting down-right */}
+        {/* Caustic Light-Web Layer A: Soft glowing sunlit ocean refraction ribbons drifting down-right */}
         <svg
           viewBox="0 0 320 420"
           fill="none"
           preserveAspectRatio="none"
           style={{ animationDelay: delayA }}
-          className={`animate-book-caustic-a absolute -inset-[10%] h-[120%] w-[120%] mix-blend-screen ${
-            subtle ? "opacity-45" : "opacity-75"
+          className={`animate-book-caustic-a absolute -inset-[12%] h-[124%] w-[124%] mix-blend-screen blur-[1.4px] ${
+            subtle ? "opacity-45" : "opacity-80"
           }`}
         >
-          <g stroke="#e6fdff" strokeLinecap="round" strokeLinejoin="round">
-            {/* Primary organic interconnected caustic filaments */}
+          {/* Wide soft aqua light-ribbon glow halos (eliminates thin wireframe look!) */}
+          <g stroke="#9ef2ff" strokeLinecap="round" strokeLinejoin="round" fill="none">
             <path
-              d="M -10,48 C 36,24 78,66 124,44 C 168,22 212,62 264,36 C 292,22 314,34 332,46"
-              strokeWidth="2.4"
-              strokeOpacity="0.62"
+              d="M -10,44 C 36,18 78,64 126,38 C 172,14 214,60 266,32 C 294,18 314,30 334,42"
+              strokeWidth="12"
+              strokeOpacity="0.22"
             />
             <path
-              d="M -8,118 C 44,88 94,132 146,98 C 194,66 238,114 288,88 C 306,78 320,84 334,92"
-              strokeWidth="2.0"
-              strokeOpacity="0.52"
+              d="M -8,116 C 44,86 96,132 148,96 C 196,64 240,112 290,86 C 308,76 322,82 334,90"
+              strokeWidth="11"
+              strokeOpacity="0.18"
             />
             <path
-              d="M -12,188 C 48,162 88,202 152,172 C 210,144 248,192 332,162"
-              strokeWidth="1.6"
-              strokeOpacity="0.38"
+              d="M -12,186 C 48,160 88,200 154,170 C 210,144 250,190 332,160"
+              strokeWidth="9"
+              strokeOpacity="0.12"
             />
             <path
-              d="M 18,266 C 72,238 128,278 192,248 C 244,224 286,260 330,242"
-              strokeWidth="1.3"
-              strokeOpacity="0.26"
+              d="M 52,-6 C 62,36 34,76 66,118 C 94,154 64,196 88,244"
+              strokeWidth="10"
+              strokeOpacity="0.15"
             />
-            {/* Cross-connecting cellular caustic web strands */}
             <path
-              d="M 48,-6 C 58,36 32,74 64,116 C 92,152 62,196 86,244"
-              strokeWidth="1.7"
+              d="M 144,-8 C 122,38 160,78 136,126 C 116,166 154,204 134,254"
+              strokeWidth="11"
+              strokeOpacity="0.18"
+            />
+            <path
+              d="M 236,-4 C 256,40 220,84 250,134 C 274,172 240,214 266,264"
+              strokeWidth="10"
+              strokeOpacity="0.16"
+            />
+          </g>
+          {/* Bright luminous sunlit caustic cores */}
+          <g stroke="#eefeff" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <path
+              d="M -10,44 C 36,18 78,64 126,38 C 172,14 214,60 266,32 C 294,18 314,30 334,42"
+              strokeWidth="3.6"
               strokeOpacity="0.46"
             />
             <path
-              d="M 142,-8 C 122,38 158,76 134,124 C 114,164 152,204 132,254"
-              strokeWidth="1.9"
-              strokeOpacity="0.50"
+              d="M -8,116 C 44,86 96,132 148,96 C 196,64 240,112 290,86 C 308,76 322,82 334,90"
+              strokeWidth="3.0"
+              strokeOpacity="0.38"
             />
             <path
-              d="M 234,-4 C 254,40 218,82 248,132 C 272,172 238,214 264,264"
-              strokeWidth="1.7"
-              strokeOpacity="0.44"
-            />
-            {/* Soft wide glowing caustic shimmer blooms along main ripples */}
-            <path
-              d="M 12,56 C 68,26 118,74 176,42 C 228,14 274,56 320,38"
-              stroke="#9ef2ff"
-              strokeWidth="9"
-              strokeOpacity="0.16"
+              d="M -12,186 C 48,160 88,200 154,170 C 210,144 250,190 332,160"
+              strokeWidth="2.4"
+              strokeOpacity="0.24"
             />
             <path
-              d="M 24,132 C 86,98 144,142 206,108 C 256,82 290,118 324,102"
-              stroke="#9ef2ff"
-              strokeWidth="8"
-              strokeOpacity="0.12"
+              d="M 52,-6 C 62,36 34,76 66,118 C 94,154 64,196 88,244"
+              strokeWidth="2.6"
+              strokeOpacity="0.32"
+            />
+            <path
+              d="M 144,-8 C 122,38 160,78 136,126 C 116,166 154,204 134,254"
+              strokeWidth="3.0"
+              strokeOpacity="0.36"
+            />
+            <path
+              d="M 236,-4 C 256,40 220,84 250,134 C 274,172 240,214 266,264"
+              strokeWidth="2.6"
+              strokeOpacity="0.30"
             />
           </g>
-          {/* Bright refracted nodal sparkle intersections */}
-          <g fill="#f2feff" fillOpacity="0.65">
-            <circle cx="52" cy="42" r="2.4" />
-            <circle cx="138" cy="44" r="2.8" />
-            <circle cx="242" cy="42" r="2.2" />
-            <circle cx="140" cy="104" r="2.5" />
-            <circle cx="244" cy="104" r="2.1" />
+          {/* Soft glowing refracted nodal blooms where sunlight waves intersect */}
+          <g fill="#f0feff" fillOpacity="0.48">
+            <circle cx="54" cy="40" r="5.5" />
+            <circle cx="140" cy="40" r="6.5" />
+            <circle cx="244" cy="38" r="5.5" />
+            <circle cx="142" cy="102" r="6.0" />
+            <circle cx="246" cy="100" r="5.0" />
           </g>
         </svg>
 
-        {/* Caustic Light-Web Layer B: Counter-drifting interference lattice gliding up-left */}
+        {/* Caustic Light-Web Layer B: Soft counter-drifting interference ribbons gliding up-left */}
         <svg
           viewBox="0 0 320 420"
           fill="none"
           preserveAspectRatio="none"
           style={{ animationDelay: delayB }}
-          className={`animate-book-caustic-b absolute -inset-[10%] h-[120%] w-[120%] mix-blend-screen ${
-            subtle ? "opacity-35" : "opacity-65"
+          className={`animate-book-caustic-b absolute -inset-[12%] h-[124%] w-[124%] mix-blend-screen blur-[1.8px] ${
+            subtle ? "opacity-35" : "opacity-68"
           }`}
         >
-          <g stroke="#a8f4ff" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="#9ef2ff" strokeLinecap="round" strokeLinejoin="round" fill="none">
             <path
-              d="M -10,76 C 46,102 92,52 152,82 C 206,108 252,58 332,84"
-              strokeWidth="2.1"
-              strokeOpacity="0.54"
+              d="M -10,74 C 46,102 92,50 154,80 C 208,106 254,56 332,82"
+              strokeWidth="10"
+              strokeOpacity="0.18"
             />
             <path
-              d="M -8,154 C 52,178 106,132 166,162 C 222,188 266,140 330,164"
-              strokeWidth="1.6"
-              strokeOpacity="0.40"
+              d="M -8,152 C 52,176 106,130 168,160 C 222,186 266,138 330,162"
+              strokeWidth="8"
+              strokeOpacity="0.13"
             />
             <path
-              d="M 88,-6 C 110,44 76,88 104,138 C 128,180 96,222 118,268"
-              strokeWidth="1.5"
-              strokeOpacity="0.42"
+              d="M 90,-6 C 112,44 78,88 106,138 C 130,180 98,222 120,268"
+              strokeWidth="9"
+              strokeOpacity="0.14"
             />
             <path
-              d="M 192,-6 C 170,46 206,92 182,146 C 162,190 198,230 180,276"
-              strokeWidth="1.6"
-              strokeOpacity="0.44"
+              d="M 194,-6 C 172,46 208,92 184,146 C 164,190 200,230 182,276"
+              strokeWidth="9"
+              strokeOpacity="0.15"
+            />
+          </g>
+          <g stroke="#dffcff" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <path
+              d="M -10,74 C 46,102 92,50 154,80 C 208,106 254,56 332,82"
+              strokeWidth="3.0"
+              strokeOpacity="0.38"
             />
             <path
-              d="M 284,4 C 266,52 296,98 274,150 C 258,188 286,226 272,270"
-              strokeWidth="1.4"
-              strokeOpacity="0.34"
+              d="M -8,152 C 52,176 106,130 168,160 C 222,186 266,138 330,162"
+              strokeWidth="2.4"
+              strokeOpacity="0.26"
+            />
+            <path
+              d="M 90,-6 C 112,44 78,88 106,138 C 130,180 98,222 120,268"
+              strokeWidth="2.4"
+              strokeOpacity="0.28"
+            />
+            <path
+              d="M 194,-6 C 172,46 208,92 184,146 C 164,190 200,230 182,276"
+              strokeWidth="2.6"
+              strokeOpacity="0.30"
             />
           </g>
         </svg>

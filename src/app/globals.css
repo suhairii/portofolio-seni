@@ -1161,36 +1161,36 @@ body {
   animation: bookRimGlint 9.4s ease-in-out infinite;
 }
 
-/* Elliptical soft alpha vignette mask: dissolves all 4 rectangular artwork edges into the sea-glass cover */
+/* Elliptical soft alpha vignette mask: hits 0.00 strictly INSIDE all 4 edges (zero flat straight lines!) */
 .book-cover-art-fade {
   -webkit-mask-image: radial-gradient(
-    ellipse 69% 67% at 50% 48%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 0.9) 58%,
-    rgba(0, 0, 0, 0.44) 75%,
-    rgba(0, 0, 0, 0) 97%
+    ellipse 49% 47% at 50% 50%,
+    rgba(0, 0, 0, 1) 46%,
+    rgba(0, 0, 0, 0.88) 64%,
+    rgba(0, 0, 0, 0.36) 82%,
+    rgba(0, 0, 0, 0) 99%
   );
   mask-image: radial-gradient(
-    ellipse 69% 67% at 50% 48%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 0.9) 58%,
-    rgba(0, 0, 0, 0.44) 75%,
-    rgba(0, 0, 0, 0) 97%
+    ellipse 49% 47% at 50% 50%,
+    rgba(0, 0, 0, 1) 46%,
+    rgba(0, 0, 0, 0.88) 64%,
+    rgba(0, 0, 0, 0.36) 82%,
+    rgba(0, 0, 0, 0) 99%
   );
 }
 
 .book-cover-art-fade-mini {
   -webkit-mask-image: radial-gradient(
-    ellipse 72% 70% at 50% 50%,
+    ellipse 49% 47% at 50% 50%,
     rgba(0, 0, 0, 1) 44%,
     rgba(0, 0, 0, 0.72) 68%,
-    rgba(0, 0, 0, 0) 98%
+    rgba(0, 0, 0, 0) 99%
   );
   mask-image: radial-gradient(
-    ellipse 72% 70% at 50% 50%,
+    ellipse 49% 47% at 50% 50%,
     rgba(0, 0, 0, 1) 44%,
     rgba(0, 0, 0, 0.72) 68%,
-    rgba(0, 0, 0, 0) 98%
+    rgba(0, 0, 0, 0) 99%
   );
 }
 
