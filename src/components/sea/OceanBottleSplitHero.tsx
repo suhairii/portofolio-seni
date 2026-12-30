@@ -9,7 +9,10 @@ import {
   type SiteSettings,
 } from "@/data/artworks";
 import { EASE_OCEAN } from "@/lib/motion";
-import { normalizeRotationDeg } from "@/lib/rotation";
+import {
+  getArtworkRotationStyle,
+  normalizeRotationDeg,
+} from "@/lib/rotation";
 import { SoftCloud } from "@/components/sea/SurfaceAtmosphereTop";
 import { RealisticOceanCanvas } from "@/components/sea/RealisticOceanCanvas";
 
@@ -37,9 +40,9 @@ interface BubbleSlot {
  */
 const DESKTOP_ART_SLOTS: BubbleSlot[] = [
   { leftPct: 66.2, topPct: 45.2, sizePct: 7.4, bobClass: "animate-bubble-bob-a", delay: "0s", insideBottle: true },
-  { leftPct: 74.6, topPct: 43.2, sizePct: 7.7, bobClass: "animate-bubble-bob-b", delay: "1.1s", insideBottle: true },
-  { leftPct: 63.2, topPct: 65.5, sizePct: 8.2, bobClass: "animate-bubble-bob-c", delay: "0.6s", insideBottle: true },
-  { leftPct: 71.8, topPct: 69.2, sizePct: 8.4, bobClass: "animate-bubble-bob-a", delay: "1.8s", insideBottle: true },
+  { leftPct: 74.2, topPct: 43.2, sizePct: 7.5, bobClass: "animate-bubble-bob-b", delay: "1.1s", insideBottle: true },
+  { leftPct: 62.5, topPct: 64.8, sizePct: 8.0, bobClass: "animate-bubble-bob-c", delay: "0.6s", insideBottle: true },
+  { leftPct: 70.8, topPct: 68.2, sizePct: 8.1, bobClass: "animate-bubble-bob-a", delay: "1.8s", insideBottle: true },
   { leftPct: 44.2, topPct: 71.8, sizePct: 7.9, bobClass: "animate-bubble-bob-b", delay: "0.4s" },
   { leftPct: 53.0, topPct: 84.5, sizePct: 8.2, bobClass: "animate-bubble-bob-c", delay: "1.5s" },
   { leftPct: 84.6, topPct: 77.2, sizePct: 8.0, bobClass: "animate-bubble-bob-a", delay: "2.2s" },
@@ -67,9 +70,9 @@ const DESKTOP_EMPTY_BUBBLES: Array<{
  * - Next 4 bubbles drift cleanly in the sunlit Ocean Blue volume around it.
  */
 const MOBILE_ART_SLOTS: BubbleSlot[] = [
-  { leftPct: 59.5, topPct: 50.8, sizePct: 16.5, bobClass: "animate-bubble-bob-a", delay: "0s", insideBottle: true },
-  { leftPct: 51.2, topPct: 63.2, sizePct: 17.5, bobClass: "animate-bubble-bob-b", delay: "1.2s", insideBottle: true },
-  { leftPct: 66.0, topPct: 59.8, sizePct: 15.8, bobClass: "animate-bubble-bob-c", delay: "0.6s", insideBottle: true },
+  { leftPct: 59.5, topPct: 50.6, sizePct: 16.0, bobClass: "animate-bubble-bob-a", delay: "0s", insideBottle: true },
+  { leftPct: 51.0, topPct: 63.4, sizePct: 16.6, bobClass: "animate-bubble-bob-b", delay: "1.2s", insideBottle: true },
+  { leftPct: 64.2, topPct: 58.6, sizePct: 14.6, bobClass: "animate-bubble-bob-c", delay: "0.6s", insideBottle: true },
   { leftPct: 22.5, topPct: 66.5, sizePct: 18.0, bobClass: "animate-bubble-bob-b", delay: "1.6s" },
   { leftPct: 35.0, topPct: 80.5, sizePct: 18.5, bobClass: "animate-bubble-bob-a", delay: "0.8s" },
   { leftPct: 78.5, topPct: 75.0, sizePct: 17.2, bobClass: "animate-bubble-bob-c", delay: "2.0s" },
@@ -164,6 +167,8 @@ const FloatingArtBubble = memo(function FloatingArtBubble({
   onInspect: (art: Artwork) => void;
   onHoverChange: (art: Artwork | null) => void;
 }) {
+  const rotDeg = normalizeRotationDeg(art.rotation);
+
   return (
     <div
       style={{
@@ -185,88 +190,93 @@ const FloatingArtBubble = memo(function FloatingArtBubble({
           onFocus={() => onHoverChange(art)}
           onBlur={() => onHoverChange(null)}
           aria-label={`Inspect ${art.title}`}
-          className="group relative block h-full w-full cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c478] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+          className="group relative block h-full w-full cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/85"
         >
-          {/* Buoyant GPU Hover Sphere */}
+          {/* Crystal-Clear Iridescent Soap/Glass Sphere */}
           <span
             className={`relative block h-full w-full overflow-hidden rounded-full transition-transform duration-500 ease-out will-change-transform ${
               reduce ? "" : "group-hover:-translate-y-1 group-hover:scale-[1.09] group-active:scale-[0.98]"
             }`}
             style={{
               boxShadow: slot.insideBottle
-                ? "0 10px 26px -8px rgba(4, 34, 54, 0.42), inset 0 0 14px rgba(255, 255, 255, 0.62), inset 4px 5px 12px rgba(228, 250, 255, 0.72), inset -4px -5px 12px rgba(176, 152, 238, 0.34)"
-                : "0 14px 32px -10px rgba(3, 28, 46, 0.48), inset 0 0 16px rgba(255, 255, 255, 0.68), inset 5px 6px 14px rgba(212, 248, 255, 0.76), inset -4px -6px 14px rgba(182, 156, 242, 0.38)",
+                ? "0 8px 22px -8px rgba(4, 32, 52, 0.36), inset 0 0 10px rgba(255, 255, 255, 0.45), inset 3px 4px 10px rgba(214, 248, 255, 0.52), inset -3px -4px 10px rgba(186, 152, 238, 0.28)"
+                : "0 12px 28px -10px rgba(3, 28, 46, 0.44), inset 0 0 12px rgba(255, 255, 255, 0.52), inset 4px 5px 12px rgba(206, 246, 255, 0.58), inset -4px -5px 12px rgba(190, 154, 242, 0.34)",
             }}
           >
-            {/* Subtle backlit oceanic water refraction cushion behind artwork */}
+            {/* Subtle clear liquid-glass refraction tint (zero milky opaque ring!) */}
             <span
               aria-hidden="true"
               className="absolute inset-0 rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle at 38% 34%, rgba(255,255,255,0.68) 0%, rgba(196,238,252,0.42) 52%, rgba(22,108,148,0.34) 100%)",
+                  "radial-gradient(circle at 36% 32%, rgba(255,255,255,0.28) 0%, rgba(180,236,252,0.14) 62%, rgba(14,88,128,0.22) 100%)",
               }}
             />
 
-            {/* Real Live Artwork suspended inside the spherical bubble */}
+            {/* Real Live Artwork filling the transparent glass sphere cleanly */}
             <span
-              className="absolute inset-[7%] overflow-hidden rounded-full"
+              className="absolute inset-[2.5%] overflow-hidden rounded-full"
               style={{
                 maskImage:
-                  "radial-gradient(circle, black 64%, rgba(0,0,0,0.86) 80%, rgba(0,0,0,0.28) 94%, transparent 100%)",
+                  "radial-gradient(circle, black 72%, rgba(0,0,0,0.88) 86%, rgba(0,0,0,0.26) 96%, transparent 100%)",
                 WebkitMaskImage:
-                  "radial-gradient(circle, black 64%, rgba(0,0,0,0.86) 80%, rgba(0,0,0,0.28) 94%, transparent 100%)",
+                  "radial-gradient(circle, black 72%, rgba(0,0,0,0.88) 86%, rgba(0,0,0,0.26) 96%, transparent 100%)",
               }}
             >
-              <Image
-                src={art.image}
-                alt={art.title}
-                fill
-                draggable={false}
-                sizes={sizesAttr}
-                unoptimized={isExternalUnoptimizedUrl(art.image)}
-                className="pointer-events-none select-none object-cover object-center opacity-[0.93] transition-transform duration-700 ease-out group-hover:scale-[1.06] group-hover:opacity-100"
-              />
+              <span
+                className="relative block h-full w-full"
+                style={rotDeg !== 0 ? getArtworkRotationStyle(rotDeg) : undefined}
+              >
+                <Image
+                  src={art.image}
+                  alt={art.title}
+                  fill
+                  draggable={false}
+                  sizes={sizesAttr}
+                  unoptimized={isExternalUnoptimizedUrl(art.image)}
+                  className="pointer-events-none select-none object-cover object-center opacity-[0.94] transition-transform duration-700 ease-out group-hover:scale-[1.06] group-hover:opacity-100"
+                />
+              </span>
             </span>
 
-            {/* Iridescent Fresnel soap-film outer glass rim */}
+            {/* Razor-thin Iridescent Fresnel Soap-Film Rim */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle at 50% 50%, transparent 56%, rgba(255,255,255,0.22) 76%, rgba(162,238,255,0.52) 89%, rgba(246,196,234,0.44) 95%, rgba(255,255,255,0.85) 100%)",
+                  "radial-gradient(circle at 50% 50%, transparent 72%, rgba(255,255,255,0.14) 84%, rgba(154,238,255,0.44) 91%, rgba(244,186,236,0.4) 96%, rgba(255,255,255,0.88) 100%)",
               }}
             />
 
             {/* Crisp top-left curved sunlit window specular highlight */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-[10%] left-[15%] h-[24%] w-[42%] -rotate-[28deg] rounded-full opacity-90"
+              className="pointer-events-none absolute top-[8%] left-[14%] h-[22%] w-[40%] -rotate-[28deg] rounded-full opacity-92"
               style={{
                 background:
-                  "radial-gradient(ellipse at 50% 42%, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.48) 54%, transparent 78%)",
+                  "radial-gradient(ellipse at 50% 42%, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.46) 52%, transparent 78%)",
               }}
             />
 
-            {/* Delicate secondary pin-point specular glint & lower-right bounce light */}
+            {/* Secondary pin-point glint & lower-right bounce shimmer */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-[32%] left-[14%] h-[9%] w-[9%] rounded-full bg-white/85 blur-[0.5px]"
+              className="pointer-events-none absolute top-[29%] left-[12%] h-[8%] w-[8%] rounded-full bg-white/88 blur-[0.4px]"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-[15%] bottom-[11%] h-[16%] w-[36%] -rotate-[24deg] rounded-full opacity-75"
+              className="pointer-events-none absolute right-[13%] bottom-[9%] h-[14%] w-[34%] -rotate-[24deg] rounded-full opacity-75"
               style={{
                 background:
-                  "radial-gradient(ellipse at 50% 60%, rgba(214,248,255,0.82) 0%, rgba(255,232,196,0.34) 55%, transparent 82%)",
+                  "radial-gradient(ellipse at 50% 60%, rgba(214,248,255,0.8) 0%, rgba(255,228,188,0.34) 55%, transparent 82%)",
               }}
             />
 
-            {/* Crisp 1px refractive outer rim */}
+            {/* Crisp hairline refractive glass rim */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border border-white/60 transition-colors duration-300 group-hover:border-white/95"
+              className="pointer-events-none absolute inset-0 rounded-full border border-white/65 transition-colors duration-300 group-hover:border-white"
             />
           </span>
         </button>
@@ -422,12 +432,12 @@ function HeroCelestialSunAnchor({
         </div>
       </div>
 
-      {/* Soft Back Haze Cloud */}
+      {/* Soft Atmospheric Back Haze Cloud (diffused to blend photographically into real sky) */}
       <div
-        className={`absolute opacity-62 ${
+        className={`absolute opacity-45 blur-[4px] ${
           compact
-            ? "top-[-24px] left-[-78px] w-[180px]"
-            : "top-[-34px] left-[-106px] w-[250px] lg:top-[-40px] lg:left-[-124px] lg:w-[310px]"
+            ? "top-[-20px] left-[-74px] w-[168px]"
+            : "top-[-28px] left-[-96px] w-[225px] lg:top-[-34px] lg:left-[-112px] lg:w-[270px]"
         }`}
       >
         <div className="animate-cloud-b h-full w-full" style={{ animationDuration: "38s" }}>
@@ -435,28 +445,28 @@ function HeroCelestialSunAnchor({
         </div>
       </div>
 
-      {/* Luminous Golden Sun Orb (~65% revealed, dead-centered at 0,0) */}
+      {/* Photorealistic Radiant Solar Disc (feathered sunlit white-gold bloom, ZERO hard orange sticker rim!) */}
       <div
         data-sun-orb="true"
         className={`absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 ${
-          compact ? "h-[78px] w-[78px]" : "h-[104px] w-[104px] lg:h-[126px] lg:w-[126px]"
+          compact ? "h-[118px] w-[118px]" : "h-[156px] w-[156px] lg:h-[188px] lg:w-[188px]"
         }`}
       >
         <div
-          className="animate-sun-breathe h-full w-full rounded-full"
+          className="animate-sun-breathe h-full w-full rounded-full mix-blend-screen"
           style={{
             background:
-              "radial-gradient(circle at 46% 44%, #fffef7 0%, #ffebb8 35%, #f5b868 62%, rgba(238, 158, 72, 0.34) 80%, rgba(238, 158, 72, 0) 100%)",
+              "radial-gradient(circle at 50% 50%, rgba(255,255,252,0.98) 0%, rgba(255,248,224,0.94) 24%, rgba(255,222,152,0.62) 44%, rgba(248,192,102,0.22) 66%, rgba(248,192,102,0) 100%)",
           }}
         />
       </div>
 
-      {/* Main Backlit Veiling Cloud cradling bottom-right ~35% of the Sun */}
+      {/* Soft Diffused Backlit Cloud Mist cradling lower-right sun edge */}
       <div
-        className={`absolute ${
+        className={`absolute opacity-66 blur-[3px] ${
           compact
-            ? "top-[4px] left-[-54px] w-[196px]"
-            : "top-[8px] left-[-68px] w-[275px] lg:top-[10px] lg:left-[-84px] lg:w-[340px]"
+            ? "top-[6px] left-[-48px] w-[178px]"
+            : "top-[10px] left-[-62px] w-[238px] lg:top-[12px] lg:left-[-74px] lg:w-[288px]"
         }`}
       >
         <div className="animate-cloud-a h-full w-full">
@@ -608,7 +618,7 @@ export function OceanBottleSplitHero({
 
             {/* LAYER 2: Signature Rigid-Body Celestial Sun Anchor (0px zoom drift!) */}
             {site.showAtmosphere !== false && (
-              <HeroCelestialSunAnchor positionClass="left-[51%] top-[19%]" />
+              <HeroCelestialSunAnchor positionClass="left-[47.5%] top-[17.5%]" />
             )}
 
             {/* LAYER 3: 60fps Living Optical Water Canvas (Glitter + Meniscus + Caustics + Micro-Bubbles) */}
