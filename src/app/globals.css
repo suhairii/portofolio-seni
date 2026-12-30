@@ -995,6 +995,117 @@ body {
   animation: bubbleBobC 7.4s ease-in-out infinite;
 }
 
+/* V33 Awwwards Semi-Realistic Bottle Buoyancy & Living Ocean Idle Keyframes */
+@keyframes bottleBuoyancy {
+  0%,
+  100% {
+    transform: translate3d(0, -4px, 0) rotate(20.9deg);
+  }
+  50% {
+    transform: translate3d(2px, 5px, 0) rotate(23.1deg);
+  }
+}
+
+@keyframes innerBubbleRise {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.72);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.78;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-4px, -42px, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes heroSchoolGlide {
+  0% {
+    transform: translate3d(-6vw, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.44;
+  }
+  50% {
+    transform: translate3d(14vw, -8px, 0);
+    opacity: 0.48;
+  }
+  90% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(34vw, 4px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes heroBirdGlide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(28px, -7px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes scrollDropPulse {
+  0% {
+    transform: translate3d(0, -8px, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(0, 18px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes meniscusCrestSway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, 2.5px, 0) scaleY(1.04);
+  }
+}
+
+.animate-bottle-buoyancy {
+  will-change: transform;
+  animation: bottleBuoyancy 7.8s ease-in-out infinite;
+}
+.animate-inner-bubble-rise {
+  will-change: transform, opacity;
+  animation: innerBubbleRise 6.4s ease-in-out infinite;
+}
+.animate-hero-school-glide {
+  will-change: transform, opacity;
+  animation: heroSchoolGlide 26s linear infinite;
+}
+.animate-hero-bird-glide {
+  will-change: transform;
+  animation: heroBirdGlide 14s ease-in-out infinite;
+}
+.animate-scroll-drop {
+  will-change: transform, opacity;
+  animation: scrollDropPulse 2.4s ease-in-out infinite;
+}
+.animate-meniscus-sway {
+  will-change: transform;
+  animation: meniscusCrestSway 8.2s ease-in-out infinite;
+}
+
 /* On ultrawide / zoom-out viewports (>1720px), softly feather focal 16:9 plate edges into full-bleed horizon wings */
 @media (min-width: 1721px) {
   .hero-ultrawide-feather {
@@ -1060,7 +1171,13 @@ body {
   .animate-wave-climb-b,
   .animate-bubble-bob-a,
   .animate-bubble-bob-b,
-  .animate-bubble-bob-c {
+  .animate-bubble-bob-c,
+  .animate-bottle-buoyancy,
+  .animate-inner-bubble-rise,
+  .animate-hero-school-glide,
+  .animate-hero-bird-glide,
+  .animate-scroll-drop,
+  .animate-meniscus-sway {
     animation: none !important;
   }
 }
