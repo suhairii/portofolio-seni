@@ -36,10 +36,10 @@ interface BubbleSlot {
  * (positioned inside the 360x560 bottle coordinate frame, behind the front glass specular layer!).
  */
 const BOTTLE_INNER_SLOTS: BubbleSlot[] = [
-  { leftPct: 36, topPct: 45, sizePct: 28, bobClass: "animate-bubble-bob-a", delay: "0s", insideBottle: true },
-  { leftPct: 65, topPct: 49, sizePct: 26, bobClass: "animate-bubble-bob-b", delay: "1.1s", insideBottle: true },
-  { leftPct: 34, topPct: 69, sizePct: 29, bobClass: "animate-bubble-bob-c", delay: "0.6s", insideBottle: true },
-  { leftPct: 64, topPct: 73, sizePct: 28, bobClass: "animate-bubble-bob-a", delay: "1.7s", insideBottle: true },
+  { leftPct: 39, topPct: 45, sizePct: 26, bobClass: "animate-bubble-bob-a", delay: "0s", insideBottle: true },
+  { leftPct: 63, topPct: 50, sizePct: 24, bobClass: "animate-bubble-bob-b", delay: "1.1s", insideBottle: true },
+  { leftPct: 38, topPct: 69, sizePct: 26, bobClass: "animate-bubble-bob-c", delay: "0.6s", insideBottle: true },
+  { leftPct: 62, topPct: 74, sizePct: 25, bobClass: "animate-bubble-bob-a", delay: "1.7s", insideBottle: true },
 ];
 
 /**

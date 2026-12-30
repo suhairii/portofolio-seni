@@ -86,7 +86,7 @@ export function BookOpenCornerAccents() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[7px]"
+      className="pointer-events-none absolute inset-0 z-30 overflow-visible rounded-[7px]"
     >
       <svg viewBox="0 0 56 56" fill="none" className="absolute top-1 left-1 h-9 w-9 opacity-40 sm:h-11 sm:w-11">
         <path
@@ -120,6 +120,20 @@ export function BookOpenCornerAccents() {
           strokeLinecap="round"
         />
       </svg>
+
+      {/* V32: Graceful live watercolor fish gliding along the outer corners of the open book */}
+      <div
+        className="animate-critter-perch absolute -top-6 right-5 h-8 w-16 opacity-95 sm:-top-7 sm:-right-8 sm:h-9 sm:w-[72px]"
+        style={{ animationDelay: "0.2s" }}
+      >
+        <WatercolorBookFish uid="open-corner-tr" palette="coral" />
+      </div>
+      <div
+        className="animate-critter-perch absolute -bottom-5 left-4 h-7 w-14 opacity-90 sm:-bottom-6 sm:-left-7 sm:h-8 sm:w-16"
+        style={{ animationDelay: "1.4s" }}
+      >
+        <WatercolorBookFish uid="open-corner-bl" flip palette="aqua" />
+      </div>
     </div>
   );
 }
@@ -691,12 +705,12 @@ export const BookPerchedCritters = memo(function BookPerchedCritters({
             transition={
               fleeing
                 ? {
-                    duration: 0.68 + idx * 0.1,
+                    duration: 0.42 + idx * 0.06,
                     delay: fish.delay,
                     ease: [0.16, 0.84, 0.24, 1],
                   }
                 : {
-                    duration: 0.52,
+                    duration: 0.46,
                     ease: [0.4, 0, 0.2, 1],
                   }
             }
@@ -771,81 +785,81 @@ const FLIP_BUBBLE_SPECS = [
 
 const OPEN_BOOK_FISH_SPECS = [
   {
-    left: 48,
-    top: 32,
-    width: 68,
-    height: 36,
+    left: 52,
+    top: 18,
+    width: 72,
+    height: 38,
     flip: false,
     palette: "coral" as const,
-    xPath: [0, 74, 168],
-    yPath: [0, -34, -58],
-    rotate: [-16, -10, -4],
-    delay: 0.06,
-    dur: 2.45,
+    xPath: [0, 96, 210, 290],
+    yPath: [0, -48, -82, -104],
+    rotate: [-18, -12, -6, -2],
+    delay: 0.03,
+    dur: 2.35,
   },
   {
-    left: 46,
-    top: 56,
-    width: 60,
-    height: 32,
+    left: 44,
+    top: 26,
+    width: 64,
+    height: 34,
     flip: true,
     palette: "aqua" as const,
-    xPath: [0, -82, -172],
-    yPath: [0, -24, -42],
-    rotate: [14, 8, 2],
+    xPath: [0, -104, -220, -300],
+    yPath: [0, -42, -74, -96],
+    rotate: [16, 10, 4, 0],
+    delay: 0.08,
+    dur: 2.5,
+  },
+  {
+    left: 62,
+    top: 74,
+    width: 58,
+    height: 31,
+    flip: false,
+    palette: "ocean" as const,
+    xPath: [0, 112, 224, 304],
+    yPath: [0, 22, 6, -12],
+    rotate: [10, 2, -6, -10],
     delay: 0.14,
     dur: 2.6,
   },
   {
-    left: 54,
-    top: 68,
-    width: 54,
-    height: 29,
-    flip: false,
-    palette: "ocean" as const,
-    xPath: [0, 88, 184],
-    yPath: [0, 12, -14],
-    rotate: [8, -4, -10],
-    delay: 0.22,
-    dur: 2.75,
-  },
-  {
-    left: 42,
-    top: 22,
-    width: 48,
-    height: 26,
+    left: 36,
+    top: 78,
+    width: 52,
+    height: 28,
     flip: true,
     palette: "coral" as const,
-    xPath: [0, -68, -148],
-    yPath: [0, -38, -66],
-    rotate: [18, 12, 6],
-    delay: 0.28,
-    dur: 2.5,
+    xPath: [0, -96, -206, -278],
+    yPath: [0, 20, 4, -14],
+    rotate: [-10, -2, 6, 10],
+    delay: 0.18,
+    dur: 2.45,
   },
 ];
 
 const FLIP_BOOK_FISH_SPECS = [
   {
     baseLeft: 56,
-    top: 30,
-    width: 52,
-    height: 28,
+    top: 24,
+    width: 56,
+    height: 30,
     palette: "aqua" as const,
-    sweep: 126,
-    rise: 46,
-    delay: 0.04,
-    dur: 1.55,
+    sweep: 150,
+    rise: 54,
+    delay: 0.02,
+    dur: 1.5,
   },
   {
     baseLeft: 50,
-    top: 66,
-    width: 44,
-    height: 24,
+    top: 70,
+    width: 48,
+    height: 26,
     palette: "coral" as const,
-    sweep: 108,
-    rise: 34,
-    delay: 0.12,
-    dur: 1.48,
+    sweep: 128,
+    rise: 38,
+    delay: 0.09,
+    dur: 1.45,
   },
 ];
 
@@ -893,10 +907,10 @@ function SingleBurstLayer({
         {OPEN_BOOK_FISH_SPECS.map((f, i) => (
           <motion.div
             key={`${burst.id}-ofish-${i}`}
-            initial={{ opacity: 0, scale: 0.55, x: 0, y: 0, rotate: f.rotate[0] }}
+            initial={{ opacity: 0.25, scale: 0.6, x: 0, y: 0, rotate: f.rotate[0] }}
             animate={{
-              opacity: [0, 0.96, 0.92, 0],
-              scale: [0.55, 1.04, 0.98, 0.8],
+              opacity: [0.25, 1, 0.94, 0],
+              scale: [0.6, 1.06, 0.96, 0.8],
               x: f.xPath,
               y: f.yPath,
               rotate: f.rotate,
@@ -904,7 +918,7 @@ function SingleBurstLayer({
             transition={{
               duration: f.dur,
               delay: f.delay,
-              times: [0, 0.24, 0.76, 1],
+              times: [0, 0.14, 0.8, 1],
               ease: [0.22, 0.61, 0.36, 1],
             }}
             style={{
@@ -966,18 +980,18 @@ function SingleBurstLayer({
         return (
           <motion.div
             key={`${burst.id}-ffish-${i}`}
-            initial={{ opacity: 0, scale: 0.55, x: 0, y: 0 }}
+            initial={{ opacity: 0.25, scale: 0.6, x: 0, y: 0 }}
             animate={{
-              opacity: [0, 0.92, 0.84, 0],
-              scale: [0.55, 1, 0.84],
-              x: [0, travelX * 0.58, travelX],
-              y: [0, -f.rise * 0.55, -f.rise],
-              rotate: facingLeft ? [12, 6, 0] : [-12, -6, 0],
+              opacity: [0.25, 0.96, 0.88, 0],
+              scale: [0.6, 1.02, 0.92, 0.8],
+              x: [0, travelX * 0.35, travelX * 0.78, travelX],
+              y: [0, -f.rise * 0.35, -f.rise * 0.78, -f.rise],
+              rotate: facingLeft ? [12, 8, 3, 0] : [-12, -8, -3, 0],
             }}
             transition={{
               duration: f.dur,
               delay: f.delay,
-              times: [0, 0.25, 0.78, 1],
+              times: [0, 0.16, 0.8, 1],
               ease: [0.2, 0.65, 0.35, 1],
             }}
             style={{
