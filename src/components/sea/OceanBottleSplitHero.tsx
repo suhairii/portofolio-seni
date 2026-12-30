@@ -463,12 +463,14 @@ function HeroCelestialSunAnchor({
  *   and internal water meniscus line rendered OVER the bubbles so they unmistakably sit INSIDE!
  */
 function LayeredGlassBottle({
+  uid,
   artworks,
   reduce,
   onInspect,
   onHoverChange,
   compact = false,
 }: {
+  uid: string;
   artworks: Artwork[];
   reduce: boolean;
   onInspect: (art: Artwork) => void;
@@ -489,24 +491,24 @@ function LayeredGlassBottle({
         className="pointer-events-none absolute inset-0 z-10 h-full w-full"
       >
         <defs>
-          <linearGradient id="corkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={`corkGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#9d7349" />
             <stop offset="35%" stopColor="#d8af7f" />
             <stop offset="72%" stopColor="#b8895a" />
             <stop offset="100%" stopColor="#7a5532" />
           </linearGradient>
-          <linearGradient id="bottleBackGlass" x1="15%" y1="0%" x2="88%" y2="100%">
+          <linearGradient id={`bottleBackGlass-${uid}`} x1="15%" y1="0%" x2="88%" y2="100%">
             <stop offset="0%" stopColor="#e8f7ff" stopOpacity="0.46" />
             <stop offset="40%" stopColor="#a6dcf6" stopOpacity="0.22" />
             <stop offset="75%" stopColor="#46a8d2" stopOpacity="0.26" />
             <stop offset="100%" stopColor="#0f5c84" stopOpacity="0.42" />
           </linearGradient>
-          <linearGradient id="bottleInnerWater" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id={`bottleInnerWater-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#7ad6f2" stopOpacity="0.46" />
             <stop offset="35%" stopColor="#2692c2" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#0c547a" stopOpacity="0.62" />
           </linearGradient>
-          <clipPath id="bottleInteriorClip">
+          <clipPath id={`bottleInteriorClip-${uid}`}>
             <path d="M 142,108 L 218,108 L 222,164 C 224,186 286,204 294,264 L 296,474 C 296,506 254,522 180,522 C 106,522 64,506 64,474 L 66,264 C 74,204 136,186 138,164 Z" />
           </clipPath>
         </defs>
@@ -517,7 +519,7 @@ function LayeredGlassBottle({
         {/* Porous Natural Cork Stopper */}
         <path
           d="M 144,34 C 144,24 216,24 216,34 L 209,112 L 151,112 Z"
-          fill="url(#corkGrad)"
+          fill={`url(#corkGrad-${uid})`}
         />
         <ellipse cx="180" cy="34" rx="36" ry="8" fill="#e5c398" />
         <g fill="#6d4827" fillOpacity="0.34">
@@ -547,14 +549,14 @@ function LayeredGlassBottle({
         {/* Main Bottle Back Glass Body */}
         <path
           d="M 138,116 L 222,116 L 226,164 C 228,186 296,204 304,266 L 306,478 C 306,514 260,532 180,532 C 100,532 54,514 54,478 L 56,266 C 64,204 132,186 134,164 Z"
-          fill="url(#bottleBackGlass)"
+          fill={`url(#bottleBackGlass-${uid})`}
         />
 
         {/* Interior Water Volume (tilted counter-level inside the 22deg tilted bottle!) */}
-        <g clipPath="url(#bottleInteriorClip)">
+        <g clipPath={`url(#bottleInteriorClip-${uid})`}>
           <path
             d="M 34,304 C 110,292 224,316 326,300 L 326,540 L 34,540 Z"
-            fill="url(#bottleInnerWater)"
+            fill={`url(#bottleInnerWater-${uid})`}
           />
           <ellipse
             cx="180"
@@ -599,13 +601,13 @@ function LayeredGlassBottle({
         className="pointer-events-none absolute inset-0 z-30 h-full w-full"
       >
         <defs>
-          <linearGradient id="frontGlassSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={`frontGlassSheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.62" />
             <stop offset="18%" stopColor="#e8f9ff" stopOpacity="0.16" />
             <stop offset="76%" stopColor="#d8f4ff" stopOpacity="0.06" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0.46" />
           </linearGradient>
-          <linearGradient id="glassBottomRim" x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id={`glassBottomRim-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#bceeff" stopOpacity="0.12" />
             <stop offset="70%" stopColor="#9ce4fa" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0.72" />
@@ -615,7 +617,7 @@ function LayeredGlassBottle({
         {/* Subtle front glass reflection film passing directly over the bubbles */}
         <path
           d="M 138,116 L 222,116 L 226,164 C 228,186 296,204 304,266 L 306,478 C 306,514 260,532 180,532 C 100,532 54,514 54,478 L 56,266 C 64,204 132,186 134,164 Z"
-          fill="url(#frontGlassSheen)"
+          fill={`url(#frontGlassSheen-${uid})`}
           stroke="#ffffff"
           strokeOpacity="0.68"
           strokeWidth="2.4"
@@ -665,7 +667,7 @@ function LayeredGlassBottle({
         {/* Thick Refracting Glass Base */}
         <path
           d="M 62,480 C 66,510 112,526 180,526 C 248,526 294,510 298,480 C 282,498 238,506 180,506 C 122,506 78,498 62,480 Z"
-          fill="url(#glassBottomRim)"
+          fill={`url(#glassBottomRim-${uid})`}
         />
         <ellipse
           cx="180"
@@ -849,6 +851,7 @@ export function OceanBottleSplitHero({
         <div className="hidden md:block">
           <div className="absolute top-[19%] right-[7%] lg:right-[9%]">
             <LayeredGlassBottle
+              uid="desk"
               artworks={innerArtworks}
               reduce={Boolean(reduce)}
               onInspect={onInspect}
@@ -859,6 +862,7 @@ export function OceanBottleSplitHero({
         <div className="md:hidden">
           <div className="absolute top-[33%] right-[12%] sm:right-[18%]">
             <LayeredGlassBottle
+              uid="mob"
               artworks={innerArtworks}
               reduce={Boolean(reduce)}
               onInspect={onInspect}
