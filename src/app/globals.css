@@ -1152,6 +1152,126 @@ body {
   }
 }
 
+/* V48 Intermittent Oceanic Alarm Pulse: double-ring shiver + 3D expanding wave ripples + splash burst */
+@keyframes letterAlarmShiver {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-9deg);
+  }
+  7% {
+    transform: translate3d(-1.5px, -4px, 0) rotate(-16deg);
+  }
+  14% {
+    transform: translate3d(1.5px, -4.5px, 0) rotate(-2.5deg);
+  }
+  21% {
+    transform: translate3d(-1px, -3.5px, 0) rotate(-14.5deg);
+  }
+  28% {
+    transform: translate3d(1px, -2.5px, 0) rotate(-4.5deg);
+  }
+  35% {
+    transform: translate3d(0, -1.5px, 0) rotate(-11.5deg);
+  }
+  42%,
+  50% {
+    transform: translate3d(0, -1px, 0) rotate(-9deg);
+  }
+  57% {
+    transform: translate3d(-1.5px, -3.5px, 0) rotate(-15.5deg);
+  }
+  64% {
+    transform: translate3d(1.5px, -4px, 0) rotate(-3deg);
+  }
+  71% {
+    transform: translate3d(-1px, -3px, 0) rotate(-13.5deg);
+  }
+  78% {
+    transform: translate3d(0.8px, -2px, 0) rotate(-5.5deg);
+  }
+  86% {
+    transform: translate3d(0, -0.8px, 0) rotate(-10.5deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-9deg);
+  }
+}
+
+@keyframes letterAlarmWaveRing {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.54);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.92;
+  }
+  52% {
+    opacity: 0.56;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(2.45);
+    opacity: 0;
+  }
+}
+
+@keyframes letterAlarmSplashCrest {
+  0% {
+    transform: translate3d(0, 4px, 0) scale(0.55);
+    opacity: 0;
+  }
+  22% {
+    transform: translate3d(var(--sx, 8px), -6px, 0) scale(1.04);
+    opacity: 0.86;
+  }
+  65% {
+    transform: translate3d(var(--sx-end, 16px), -2px, 0) scale(1.12);
+    opacity: 0.36;
+  }
+  100% {
+    transform: translate3d(var(--sx-end, 16px), 4px, 0) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes letterAlarmBurstBubble {
+  0% {
+    transform: translate3d(0, 8px, 0) scale(0.42);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.94;
+  }
+  68% {
+    transform: translate3d(var(--bx, 6px), -34px, 0) scale(1.02);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(var(--bx-end, 10px), -58px, 0) scale(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes letterBeaconPulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  26% {
+    opacity: 0.64;
+  }
+  44%,
+  52% {
+    opacity: 0.14;
+  }
+  66%,
+  74% {
+    opacity: 0.58;
+  }
+  92% {
+    opacity: 0;
+  }
+}
+
 .animate-bottle-buoyancy {
   will-change: transform;
   animation: bottleBuoyancy 7.8s ease-in-out infinite;
@@ -1159,6 +1279,26 @@ body {
 .animate-letter-bottle-bob {
   will-change: transform;
   animation: letterBottleBob 4.8s ease-in-out infinite;
+}
+.animate-letter-alarm-shiver {
+  will-change: transform;
+  animation: letterAlarmShiver 1.24s ease-in-out forwards;
+}
+.animate-letter-alarm-wave {
+  will-change: transform, opacity;
+  animation: letterAlarmWaveRing 1.36s cubic-bezier(0.18, 0.72, 0.28, 1) forwards;
+}
+.animate-letter-alarm-splash {
+  will-change: transform, opacity;
+  animation: letterAlarmSplashCrest 0.92s ease-out forwards;
+}
+.animate-letter-alarm-bubble {
+  will-change: transform, opacity;
+  animation: letterAlarmBurstBubble 1.24s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+.animate-letter-beacon-pulse {
+  will-change: opacity;
+  animation: letterBeaconPulse 1.28s ease-in-out forwards;
 }
 .animate-letter-bubble-rise {
   will-change: transform, opacity;
@@ -1473,6 +1613,11 @@ body {
   .animate-scroll-drop,
   .animate-meniscus-sway,
   .animate-letter-bottle-bob,
+  .animate-letter-alarm-shiver,
+  .animate-letter-alarm-wave,
+  .animate-letter-alarm-splash,
+  .animate-letter-alarm-bubble,
+  .animate-letter-beacon-pulse,
   .animate-letter-bubble-rise,
   .animate-letter-ripple-arc,
   .animate-letter-glass-glint,

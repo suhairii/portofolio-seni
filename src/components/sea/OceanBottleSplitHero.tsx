@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -1086,16 +1086,33 @@ const LETTER_DISCOVERY_BUBBLES = [
   { leftPct: 64, bottomPct: 13, sizePx: 4.5, delay: "3.6s", dur: "4.2s" },
 ];
 
+const ALARM_WAVE_RINGS = [
+  { delay: "0ms", dur: "1.26s", strokeW: 2.2, op: 0.94 },
+  { delay: "170ms", dur: "1.34s", strokeW: 1.7, op: 0.78 },
+  { delay: "560ms", dur: "1.30s", strokeW: 2.2, op: 0.96 },
+  { delay: "740ms", dur: "1.38s", strokeW: 1.7, op: 0.80 },
+  { delay: "920ms", dur: "1.46s", strokeW: 1.35, op: 0.64 },
+];
+
+const ALARM_BURST_BUBBLES = [
+  { leftPct: 16, topPct: 58, sizePx: 6.5, delay: "60ms", bx: "-12px", bxEnd: "-20px" },
+  { leftPct: 84, topPct: 60, sizePx: 5.5, delay: "140ms", bx: "11px", bxEnd: "18px" },
+  { leftPct: 34, topPct: 66, sizePx: 4.5, delay: "230ms", bx: "-6px", bxEnd: "-10px" },
+  { leftPct: 78, topPct: 56, sizePx: 7.0, delay: "610ms", bx: "14px", bxEnd: "22px" },
+  { leftPct: 22, topPct: 62, sizePx: 5.0, delay: "700ms", bx: "-11px", bxEnd: "-17px" },
+  { leftPct: 62, topPct: 68, sizePx: 4.0, delay: "820ms", bx: "7px", bxEnd: "12px" },
+];
+
 /**
- * V47 OPTICALLY FUSED SLENDER BLOWN-GLASS MESSAGE-IN-A-BOTTLE:
+ * V48 OPTICALLY FUSED SLENDER BLOWN-GLASS MESSAGE-IN-A-BOTTLE WITH INTERMITTENT OCEANIC ALARM PULSE:
  * - Lives in Layer 5 (z-20, same physical ocean depth plane as the Big Bottle!) so the
  *   locally thinned waterline & 60fps RealisticOceanCanvas naturally embrace its waist,
  *   while remaining 100% clickable/hoverable through pointer-events-none water layers.
- * - True Beer-Lambert underwater absorption on the submerged lower half of glass + parchment,
- *   sky-matched driftwood cork, refractive-index edge softening underwater (n=1.14),
- *   organic surface-tension water collars & curved ripple arcs (zero flat CSS oval ring).
- * - Discovery cues: nimble buoyancy bob (-10deg..-6.8deg), 4 rising sea-glass micro-bubbles,
- *   curved waterline ripple arcs, sweeping specular sunlight gleam, and tactile hover lift.
+ * - Intermittent "Oceanic Alarm Pulse": first trigger at 2.0s after load, then every 8.8s
+ *   (~2.15s double-ring shiver + 5 3D concentric perspective water waves + flank splash crests +
+ *   6 burst micro-bubbles + warm parchment beacon pulse, followed by ~6.65s serene calm).
+ * - Smart UX: auto-pauses immediately on hover (easy to click), auto-sleeps offscreen via
+ *   IntersectionObserver, and respects prefers-reduced-motion.
  */
 const SlenderMessageBottle = memo(function SlenderMessageBottle({
   uid,
@@ -1110,20 +1127,142 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
   onClick?: () => void;
   onHoverChange: (hovered: boolean) => void;
 }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inViewRef = useRef(true);
+  const hoveredRef = useRef(false);
+  const clearTimerRef = useRef<number | null>(null);
+
+  const [alarmBurstId, setAlarmBurstId] = useState(0);
+  const [isRinging, setIsRinging] = useState(false);
+
+  // Local self-contained intermittent alarm scheduler (0 re-renders to parent Hero or sibling bubbles!)
+  useEffect(() => {
+    if (reduce || typeof window === "undefined") {
+      setIsRinging(false);
+      return;
+    }
+
+    const node = containerRef.current;
+    const observer =
+      node && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inViewRef.current = entries[0]?.isIntersecting ?? true;
+            },
+            { rootMargin: "80px" }
+          )
+        : null;
+
+    if (node && observer) {
+      observer.observe(node);
+    }
+
+    const triggerPulse = () => {
+      if (document.hidden || !inViewRef.current || hoveredRef.current) return;
+      setAlarmBurstId((prev) => prev + 1);
+      setIsRinging(true);
+      if (clearTimerRef.current !== null) {
+        window.clearTimeout(clearTimerRef.current);
+      }
+      clearTimerRef.current = window.setTimeout(() => {
+        clearTimerRef.current = null;
+        setIsRinging(false);
+      }, 2250);
+    };
+
+    // First gentle alarm call-out fires early at 2.0s so visitors notice right away; repeats every 8.8s
+    let intervalId: number | null = null;
+    const initialTimer = window.setTimeout(() => {
+      triggerPulse();
+      intervalId = window.setInterval(triggerPulse, 8800);
+    }, 2000);
+
+    return () => {
+      observer?.disconnect();
+      window.clearTimeout(initialTimer);
+      if (intervalId !== null) window.clearInterval(intervalId);
+      if (clearTimerRef.current !== null) window.clearTimeout(clearTimerRef.current);
+    };
+  }, [reduce]);
+
+  const handleHoverEnter = () => {
+    hoveredRef.current = true;
+    // Pause active alarm shiver immediately on hover so clicking is effortless
+    if (isRinging) {
+      if (clearTimerRef.current !== null) {
+        window.clearTimeout(clearTimerRef.current);
+        clearTimerRef.current = null;
+      }
+      setIsRinging(false);
+    }
+    onHoverChange(true);
+  };
+
+  const handleHoverLeave = () => {
+    hoveredRef.current = false;
+    onHoverChange(false);
+  };
+
   // Refined elongated vintage glass silhouette (graceful long neck, softly flared shoulders, solid concave punt)
   const OUTER_PATH =
     "M 53,62 L 87,62 L 89,114 C 91,134 111,150 112,176 L 112,292 C 112,312 96,322 70,322 C 44,322 28,312 28,292 L 28,176 C 29,150 49,134 51,114 Z";
   const INNER_CAVITY_PATH =
     "M 60,66 L 80,66 L 82,116 C 84,138 103,153 104,177 L 104,284 C 104,299 90,306 70,306 C 50,306 36,299 36,284 L 36,177 C 37,153 56,138 58,116 Z";
 
+  const waveBaseW = compact ? 88 : 132;
+  const waveBaseH = compact ? 22 : 30;
+
   return (
     <div
+      ref={containerRef}
+      data-alarm-ringing={isRinging ? "true" : "false"}
       className={`pointer-events-auto relative select-none ${
         compact ? "w-[52px]" : "w-[76px] lg:w-[84px]"
       } aspect-[140/340]`}
     >
-      {/* Rising translucent sea-glass discovery micro-bubbles escaping from submerged punt */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-visible">
+      {/* LAYER 1 (z-10, BEHIND GLASS): Back half of 5 3D perspective concentric alarm water waves */}
+      {isRinging && !reduce && (
+        <div
+          key={`alarm-back-${alarmBurstId}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[57.5%] left-1/2 z-10 h-0 w-0 overflow-visible"
+        >
+          {ALARM_WAVE_RINGS.map((ring, idx) => (
+            <svg
+              key={`wb-${uid}-${idx}`}
+              viewBox="0 0 180 44"
+              fill="none"
+              style={{
+                width: `${waveBaseW}px`,
+                height: `${waveBaseH}px`,
+                animationDelay: ring.delay,
+                animationDuration: ring.dur,
+              }}
+              className="animate-letter-alarm-wave absolute top-0 left-0 overflow-visible"
+            >
+              <defs>
+                <linearGradient id={`awb-${uid}-${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#a8ebff" stopOpacity="0" />
+                  <stop offset="28%" stopColor="#d8f8ff" stopOpacity={ring.op * 0.56} />
+                  <stop offset="50%" stopColor="#f2feff" stopOpacity={ring.op * 0.68} />
+                  <stop offset="72%" stopColor="#d8f8ff" stopOpacity={ring.op * 0.56} />
+                  <stop offset="100%" stopColor="#a8ebff" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {/* Rear half of tilted water-surface ripple passing BEHIND bottle */}
+              <path
+                d="M 8,23 C 26,8 154,8 172,23"
+                stroke={`url(#awb-${uid}-${idx})`}
+                strokeWidth={ring.strokeW * 0.85}
+                strokeLinecap="round"
+              />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Rising translucent sea-glass ambient discovery micro-bubbles escaping from submerged punt */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-15 overflow-visible">
         {LETTER_DISCOVERY_BUBBLES.map((b, i) => (
           <span
             key={`lmb-${uid}-${i}`}
@@ -1142,19 +1281,24 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
         ))}
       </div>
 
-      {/* Buoyant bobbing wrapper (nimble gentle sway, upright with subtle -9deg tilt) */}
+      {/* Buoyant bobbing wrapper OR active double-ring alarm shiver wrapper */}
       <div
+        key={isRinging ? `ring-${alarmBurstId}` : "calm"}
         className={`relative z-20 h-full w-full ${
-          reduce ? "-rotate-[9deg]" : "animate-letter-bottle-bob"
+          reduce
+            ? "-rotate-[9deg]"
+            : isRinging
+            ? "animate-letter-alarm-shiver"
+            : "animate-letter-bottle-bob"
         }`}
       >
         <button
           type="button"
           onClick={() => onClick?.()}
-          onMouseEnter={() => onHoverChange(true)}
-          onMouseLeave={() => onHoverChange(false)}
-          onFocus={() => onHoverChange(true)}
-          onBlur={() => onHoverChange(false)}
+          onMouseEnter={handleHoverEnter}
+          onMouseLeave={handleHoverLeave}
+          onFocus={handleHoverEnter}
+          onBlur={handleHoverLeave}
           aria-label="Message in a bottle"
           className="group relative block h-full w-full cursor-pointer transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.05] focus-visible:-translate-y-1.5 focus-visible:scale-[1.05] focus-visible:outline-none active:scale-[0.98]"
         >
@@ -1281,6 +1425,11 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
                 <stop offset="0%" stopColor="#b4f5ff" stopOpacity="0.34" />
                 <stop offset="48%" stopColor="#52c4e2" stopOpacity="0.14" />
                 <stop offset="100%" stopColor="#16729e" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id={`msgBeaconGlow-${uid}`} cx="50%" cy="50%" r="54%">
+                <stop offset="0%" stopColor="#fff8dc" stopOpacity="0.88" />
+                <stop offset="46%" stopColor="#ffd791" stopOpacity="0.40" />
+                <stop offset="100%" stopColor="#ffca72" stopOpacity="0" />
               </radialGradient>
               <clipPath id={`msgOuterClip-${uid}`}>
                 <path d={OUTER_PATH} />
@@ -1435,6 +1584,18 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
                 />
                 <circle cx="68.4" cy="216.4" r="1.0" fill="#ffe6d4" fillOpacity="0.72" />
               </g>
+
+              {/* Warm sunlit parchment beacon pulse synchronized with double-ring alarm shiver */}
+              {isRinging && !reduce && (
+                <ellipse
+                  cx="70"
+                  cy="214"
+                  rx="36"
+                  ry="68"
+                  fill={`url(#msgBeaconGlow-${uid})`}
+                  className="animate-letter-beacon-pulse"
+                />
+              )}
 
               {/* Micro condensation droplets glistening inside dry upper neck cavity */}
               <g fill="#f0fdff" fillOpacity="0.56">
@@ -1598,6 +1759,112 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
           </svg>
         </button>
       </div>
+
+      {/* LAYER 3 (z-30, IN FRONT OF WAIST): Front half of 5 3D water waves + 2 flank splash crests + 6 burst bubbles */}
+      {isRinging && !reduce && (
+        <div
+          key={`alarm-front-${alarmBurstId}`}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 overflow-visible"
+        >
+          {/* Front half of 5 concentric perspective water-wave ripples wrapping across bottle waist */}
+          <div className="absolute top-[57.5%] left-1/2 h-0 w-0 overflow-visible">
+            {ALARM_WAVE_RINGS.map((ring, idx) => (
+              <svg
+                key={`wf-${uid}-${idx}`}
+                viewBox="0 0 180 44"
+                fill="none"
+                style={{
+                  width: `${waveBaseW}px`,
+                  height: `${waveBaseH}px`,
+                  animationDelay: ring.delay,
+                  animationDuration: ring.dur,
+                }}
+                className="animate-letter-alarm-wave absolute top-0 left-0 overflow-visible"
+              >
+                <defs>
+                  <linearGradient id={`awf-${uid}-${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#a8ebff" stopOpacity="0" />
+                    <stop offset="22%" stopColor="#def9ff" stopOpacity={ring.op * 0.78} />
+                    <stop offset="50%" stopColor="#ffffff" stopOpacity={ring.op} />
+                    <stop offset="78%" stopColor="#def9ff" stopOpacity={ring.op * 0.78} />
+                    <stop offset="100%" stopColor="#a8ebff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {/* Front backlit sunlit wave crest arc */}
+                <path
+                  d="M 8,23 C 28,39 152,39 172,23"
+                  stroke={`url(#awf-${uid}-${idx})`}
+                  strokeWidth={ring.strokeW}
+                  strokeLinecap="round"
+                />
+                {/* Soft aqua refraction echo right underneath the front crest */}
+                <path
+                  d="M 18,26 C 42,41 138,41 162,26"
+                  stroke="#8ee8fa"
+                  strokeOpacity={ring.op * 0.32}
+                  strokeWidth={ring.strokeW * 1.4}
+                  strokeLinecap="round"
+                />
+              </svg>
+            ))}
+          </div>
+
+          {/* 2 Sculpted Flank Splash Wave Crests kicking up cleanly on Ring #1 & Ring #2 */}
+          {[
+            { side: "left", delay: "40ms", sx: "-10px", sxEnd: "-22px" },
+            { side: "right", delay: "120ms", sx: "10px", sxEnd: "22px" },
+            { side: "left", delay: "600ms", sx: "-11px", sxEnd: "-24px" },
+            { side: "right", delay: "680ms", sx: "11px", sxEnd: "24px" },
+          ].map((sp, idx) => (
+            <svg
+              key={`sp-${uid}-${idx}`}
+              viewBox="0 0 36 24"
+              fill="none"
+              style={
+                {
+                  animationDelay: sp.delay,
+                  "--sx": sp.sx,
+                  "--sx-end": sp.sxEnd,
+                } as CSSProperties
+              }
+              className={`animate-letter-alarm-splash absolute top-[53%] ${
+                sp.side === "left" ? "-left-3" : "-right-3"
+              } ${compact ? "h-4 w-6" : "h-5 w-8"}`}
+            >
+              <g transform={sp.side === "right" ? "translate(36 0) scale(-1 1)" : undefined}>
+                <path
+                  d="M 32,20 C 24,18 16,12 10,5 C 8,10 12,17 20,21"
+                  stroke="#eefcff"
+                  strokeOpacity="0.86"
+                  strokeWidth="2.0"
+                  strokeLinecap="round"
+                />
+                <circle cx="7" cy="4" r="1.6" fill="#ffffff" fillOpacity="0.82" />
+              </g>
+            </svg>
+          ))}
+
+          {/* 6 Sparkling Sea-Glass Splash Micro-Bubbles bursting upward from waterline turbulence */}
+          {ALARM_BURST_BUBBLES.map((bb, idx) => (
+            <span
+              key={`abb-${uid}-${idx}`}
+              style={
+                {
+                  left: `${bb.leftPct}%`,
+                  top: `${bb.topPct}%`,
+                  width: `${compact ? Math.max(3, bb.sizePx * 0.72) : bb.sizePx}px`,
+                  height: `${compact ? Math.max(3, bb.sizePx * 0.72) : bb.sizePx}px`,
+                  animationDelay: bb.delay,
+                  "--bx": bb.bx,
+                  "--bx-end": bb.bxEnd,
+                } as CSSProperties
+              }
+              className="animate-letter-alarm-bubble absolute rounded-full border border-white/90 bg-[#e8fdff]/55 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.96),0_0_7px_rgba(176,246,255,0.52)]"
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 });
