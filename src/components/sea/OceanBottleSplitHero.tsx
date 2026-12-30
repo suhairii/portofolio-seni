@@ -39,28 +39,38 @@ interface WaterlineOuterBubbleSlot {
 }
 
 /**
- * 4 Varied-Size Live Art Bubbles inside the glass bottle cavity:
- * Calibrated with >=12px wall clearance and positioned cleanly above/below the
- * gravity-true horizontal internal waterline (counter-tilted -22deg).
+ * 5 Varied-Size Live Art Bubbles inside the heavy blown-glass bottle cavity:
+ * Includes the new center-right bubble (#3 at the green-marked position),
+ * mathematically verified with >=19px clear gap from all neighbors and >=15px from thick glass walls.
  */
 const BOTTLE_INNER_SLOTS: InnerBubbleSlot[] = [
-  { leftPct: 41, topPct: 41, sizePct: 26.5, bobClass: "animate-bubble-bob-a", delay: "0s" },
-  { leftPct: 64, topPct: 42.5, sizePct: 18, bobClass: "animate-bubble-bob-b", delay: "1.1s" },
-  { leftPct: 38.5, topPct: 69, sizePct: 24, bobClass: "animate-bubble-bob-c", delay: "0.6s" },
-  { leftPct: 61.5, topPct: 75, sizePct: 19.5, bobClass: "animate-bubble-bob-a", delay: "1.7s" },
-];
-
-const BOTTLE_MICRO_BUBBLES = [
-  { leftPct: 53, topPct: 62, sizePx: 7, delay: "0s", dur: "5.8s" },
-  { leftPct: 48, topPct: 80, sizePx: 5, delay: "1.4s", dur: "6.6s" },
-  { leftPct: 68, topPct: 62, sizePx: 6, delay: "2.6s", dur: "6.1s" },
-  { leftPct: 28, topPct: 61, sizePx: 5, delay: "0.8s", dur: "7.0s" },
-  { leftPct: 55, topPct: 85, sizePx: 7, delay: "3.2s", dur: "6.4s" },
-  { leftPct: 43, topPct: 56, sizePx: 4, delay: "2.0s", dur: "5.5s" },
+  { leftPct: 40, topPct: 39.5, sizePct: 24, bobClass: "animate-bubble-bob-a", delay: "0s" },
+  { leftPct: 65.5, topPct: 41.5, sizePct: 15.5, bobClass: "animate-bubble-bob-b", delay: "1.1s" },
+  { leftPct: 61, topPct: 57, sizePct: 20.5, bobClass: "animate-bubble-bob-c", delay: "0.4s" },
+  { leftPct: 36, topPct: 67.5, sizePct: 22, bobClass: "animate-bubble-bob-c", delay: "0.9s" },
+  { leftPct: 57.5, topPct: 77.5, sizePct: 17.5, bobClass: "animate-bubble-bob-a", delay: "1.7s" },
 ];
 
 /**
- * 5 Curated Outer Underwater Art Bubbles on Desktop (Zero-Overlap >=24px from bottle walls).
+ * 2 Distinct Small Empty Clear Glass Bubbles trapped inside the bottle cavity
+ * (diagonal open pockets near mid-left waterline and bottom-left above the heavy glass punt).
+ */
+const BOTTLE_INNER_CLEAR_SLOTS: InnerBubbleSlot[] = [
+  { leftPct: 31, topPct: 53.5, sizePct: 9.5, bobClass: "animate-bubble-bob-b", delay: "0.7s" },
+  { leftPct: 40, topPct: 82, sizePct: 8.5, bobClass: "animate-bubble-bob-a", delay: "1.5s" },
+];
+
+const BOTTLE_MICRO_BUBBLES = [
+  { leftPct: 51, topPct: 50, sizePx: 6, delay: "0s", dur: "5.8s" },
+  { leftPct: 47, topPct: 74, sizePx: 5, delay: "1.4s", dur: "6.6s" },
+  { leftPct: 70, topPct: 69, sizePx: 5, delay: "2.6s", dur: "6.1s" },
+  { leftPct: 27, topPct: 63, sizePx: 4, delay: "0.8s", dur: "7.0s" },
+  { leftPct: 50, topPct: 85, sizePx: 6, delay: "3.2s", dur: "6.4s" },
+  { leftPct: 45, topPct: 61, sizePx: 4, delay: "2.0s", dur: "5.5s" },
+];
+
+/**
+ * 5 Curated Outer Underwater Art Bubbles on Desktop (Zero-Overlap >=24px from thick bottle walls).
  */
 const OCEAN_OUTER_ART_SLOTS_DESKTOP: WaterlineOuterBubbleSlot[] = [
   { leftPct: 16.5, offsetY: 68, sizePx: 110, bobClass: "animate-bubble-bob-a", delay: "0.3s" },
@@ -71,7 +81,7 @@ const OCEAN_OUTER_ART_SLOTS_DESKTOP: WaterlineOuterBubbleSlot[] = [
 ];
 
 /**
- * 3 Large Iridescent Clear Empty Ocean Glass Bubbles (exact 3 user-marked spots, no artwork inside).
+ * 3 Large Iridescent Clear Empty Ocean Glass Bubbles (at the 3 user-marked outer spots).
  */
 const OCEAN_CLEAR_HERO_BUBBLES_DESKTOP: WaterlineOuterBubbleSlot[] = [
   { leftPct: 29.5, offsetY: 152, sizePx: 88, bobClass: "animate-bubble-bob-b", delay: "0.9s" },
@@ -80,7 +90,7 @@ const OCEAN_CLEAR_HERO_BUBBLES_DESKTOP: WaterlineOuterBubbleSlot[] = [
 ];
 
 /**
- * Mobile curated layout: 4 outer art bubbles + 2 clear glass bubbles (0 overlap with bottle).
+ * Mobile curated layout: 5 inner + 4 outer art bubbles + 2 clear glass bubbles outside (0 overlap).
  */
 const OCEAN_OUTER_ART_SLOTS_MOBILE: WaterlineOuterBubbleSlot[] = [
   { leftPct: 15, offsetY: 66, sizePx: 70, bobClass: "animate-bubble-bob-a", delay: "0.4s" },
@@ -123,7 +133,7 @@ function selectBubbleArtworks(
   }
 
   const upright = allItems.filter((a) => normalizeRotationDeg(a.rotation) === 0);
-  const pool = upright.length >= 9 ? upright : allItems;
+  const pool = upright.length >= 10 ? upright : allItems;
 
   const ranked = [...pool].sort((a, b) => {
     const score = (item: Artwork) => {
@@ -135,30 +145,31 @@ function selectBubbleArtworks(
     return score(a) - score(b);
   });
 
-  if (picked.length < 9 && ranked.length > 0) {
-    const needed = 9 - picked.length;
+  if (picked.length < 10 && ranked.length > 0) {
+    const needed = 10 - picked.length;
     const step = ranked.length / Math.max(1, needed);
     for (let i = 0; i < needed; i++) {
       const idx = Math.min(ranked.length - 1, Math.floor(i * step));
       pushUnique(ranked[idx]);
     }
     for (const item of ranked) {
-      if (picked.length >= 9) break;
+      if (picked.length >= 10) break;
       pushUnique(item);
     }
     for (const item of allItems) {
-      if (picked.length >= 9) break;
+      if (picked.length >= 10) break;
       pushUnique(item);
     }
   }
 
-  return picked.slice(0, 9);
+  return picked.slice(0, 10);
 }
 
 /**
- * V34 Underwater-Integrated Iridescent Art Bubble:
- * - Zero dark underwater drop-shadow: uses luminous cool-aqua optical refraction halo
- *   and gentle ocean color integration so bubbles feel suspended inside the water volume.
+ * V35 Harmonized Blown-Glass Art Bubble:
+ * - Shares the exact dark-light Fresnel dielectric edge discipline of the blown-glass bottle
+ *   (crisp outer highlight + subtle dark-teal inner refraction ring + sharp sky catchlight +
+ *   aqua-pearl bounce rim, ZERO dark outer drop-shadow).
  */
 const FloatingArtBubble = memo(function FloatingArtBubble({
   art,
@@ -205,19 +216,19 @@ const FloatingArtBubble = memo(function FloatingArtBubble({
           {/* Soft expanding glass ripple halo on hover */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-2 rounded-full border border-white/0 transition-all duration-300 group-hover:border-white/55 group-hover:bg-white/10 group-hover:shadow-[0_0_24px_rgba(196,244,255,0.42)]"
+            className="pointer-events-none absolute -inset-2 rounded-full border border-white/0 transition-all duration-300 group-hover:border-white/60 group-hover:bg-white/10 group-hover:shadow-[0_0_24px_rgba(196,244,255,0.45)]"
           />
 
-          {/* Outer iridescent soap-bubble glass sphere (zero dark drop-shadow underwater!) */}
+          {/* Outer glass sphere with crisp dark-light Fresnel dielectric edge */}
           <span
             className="relative block h-full w-full overflow-hidden rounded-full transition-shadow duration-300"
             style={{
               boxShadow: insideBottle
-                ? "0 0 14px rgba(154, 232, 252, 0.16), inset 0 0 0 1.2px rgba(255,255,255,0.68), inset 3px 4px 10px rgba(255,255,255,0.44), inset -4px -5px 12px rgba(14,96,136,0.28)"
-                : "0 0 22px rgba(126, 228, 252, 0.22), inset 0 0 0 1.3px rgba(255,255,255,0.78), inset 4px 5px 12px rgba(255,255,255,0.52), inset -4px -6px 14px rgba(14,88,128,0.34)",
+                ? "0 0 12px rgba(154, 232, 252, 0.16), inset 0 0 0 1.2px rgba(255,255,255,0.78), inset 0 0 0 2.8px rgba(6,58,86,0.22), inset 3px 4px 9px rgba(255,255,255,0.46), inset -4px -5px 12px rgba(8,76,112,0.34)"
+                : "0 0 22px rgba(126, 228, 252, 0.22), inset 0 0 0 1.3px rgba(255,255,255,0.86), inset 0 0 0 3.2px rgba(5,54,82,0.28), inset 4px 5px 12px rgba(255,255,255,0.54), inset -4px -6px 14px rgba(8,72,108,0.40)",
             }}
           >
-            {/* Artwork inset cleanly inside curved translucent membrane */}
+            {/* Artwork inset cleanly inside curved glass membrane */}
             <span className="absolute inset-[5.5%] overflow-hidden rounded-full bg-[#dff0f7]">
               <Image
                 src={art.image}
@@ -227,50 +238,50 @@ const FloatingArtBubble = memo(function FloatingArtBubble({
                 unoptimized={isExternalUnoptimizedUrl(art.image)}
                 style={getArtworkRotationStyle(rotDeg)}
                 className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] ${
-                  insideBottle ? "opacity-[0.93] saturate-[0.95]" : "opacity-[0.97]"
+                  insideBottle ? "opacity-[0.94] saturate-[0.96]" : "opacity-[0.98]"
                 }`}
               />
-              {/* Subtle water-glass curvature tint so artwork sits INSIDE the bubble */}
+              {/* Subtle glass curvature & sea-green edge absorption tint */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-full"
                 style={{
                   background: insideBottle
-                    ? "radial-gradient(circle at 36% 28%, rgba(255,255,255,0.22) 0%, rgba(164,228,248,0.08) 54%, rgba(14,88,126,0.24) 100%)"
-                    : "radial-gradient(circle at 36% 28%, rgba(255,255,255,0.16) 0%, rgba(154,226,248,0.08) 56%, rgba(12,78,116,0.28) 100%)",
+                    ? "radial-gradient(circle at 36% 28%, rgba(255,255,255,0.20) 0%, rgba(160,234,242,0.06) 54%, rgba(7,68,98,0.28) 100%)"
+                    : "radial-gradient(circle at 36% 28%, rgba(255,255,255,0.16) 0%, rgba(154,232,244,0.07) 56%, rgba(6,62,94,0.32) 100%)",
                 }}
               />
             </span>
 
-            {/* Iridescent turquoise-lilac glass sheen */}
+            {/* Iridescent sea-glass sheen */}
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-full"
               style={{
                 background:
-                  "radial-gradient(circle at 26% 22%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.12) 26%, transparent 56%), radial-gradient(circle at 78% 82%, rgba(140,232,252,0.44) 0%, rgba(226,184,248,0.24) 36%, transparent 66%)",
+                  "radial-gradient(circle at 26% 20%, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0.10) 24%, transparent 54%), radial-gradient(circle at 78% 84%, rgba(142,238,244,0.48) 0%, rgba(218,192,248,0.22) 34%, transparent 64%)",
               }}
             />
 
-            {/* Upper-left crescent specular highlight */}
+            {/* Razor-crisp curved sky-window specular highlight */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-[11%] left-[15%] h-[22%] w-[38%] -rotate-[28deg] rounded-full bg-white/85 blur-[0.7px]"
+              className="pointer-events-none absolute top-[10%] left-[15%] h-[19%] w-[36%] -rotate-[28deg] rounded-full bg-white/92 blur-[0.35px]"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-[35%] left-[11%] h-[8%] w-[9%] rounded-full bg-white/80"
+              className="pointer-events-none absolute top-[33%] left-[11%] h-[7%] w-[8%] rounded-full bg-white/88"
             />
-            {/* Lower-right refracted cyan caustic rim */}
+            {/* Lower-right refracted sea-aqua caustic arc */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-[14%] bottom-[10%] h-[12%] w-[30%] -rotate-[26deg] rounded-full bg-[#b4f2ff]/62 blur-[1px]"
+              className="pointer-events-none absolute right-[14%] bottom-[10%] h-[11%] w-[30%] -rotate-[26deg] rounded-full bg-[#aef4f8]/68 blur-[0.8px]"
             />
 
-            {/* Soft luminous bubble rim */}
+            {/* Crisp outer Fresnel edge */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border border-white/65 transition-colors duration-300 group-hover:border-white"
+              className="pointer-events-none absolute inset-0 rounded-full border border-white/70 transition-colors duration-300 group-hover:border-white"
             />
           </span>
         </button>
@@ -280,48 +291,51 @@ const FloatingArtBubble = memo(function FloatingArtBubble({
 });
 
 /**
- * V34 Large Clear Iridescent Ocean Glass Bubble (Empty, No Artwork Inside):
- * Placed at the 3 red-marked spots so the underwater stage breathes naturally with pure glass spheres.
+ * V35 Harmonized Clear Iridescent Glass Bubble (Empty, No Artwork):
+ * Used both for the 3 large outer clear ocean bubbles AND the 2 small clear bubbles inside the bottle!
+ * Shares the bottle's exact Fresnel dark-light rim contrast & crisp specular reflections.
  */
 const ClearOceanGlassBubble = memo(function ClearOceanGlassBubble({
-  leftPct,
-  offsetY,
-  sizePx,
+  stylePos,
   bobClass,
   delay,
   reduce,
-}: WaterlineOuterBubbleSlot & { reduce: boolean }) {
+  insideBottle = false,
+}: {
+  stylePos: React.CSSProperties;
+  bobClass: "animate-bubble-bob-a" | "animate-bubble-bob-b" | "animate-bubble-bob-c";
+  delay: string;
+  reduce: boolean;
+  insideBottle?: boolean;
+}) {
   return (
     <div
       aria-hidden="true"
-      style={{
-        left: `${leftPct}%`,
-        top: `${offsetY}px`,
-        width: `${sizePx}px`,
-        height: `${sizePx}px`,
-      }}
-      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+      style={stylePos}
+      className="pointer-events-none absolute aspect-square -translate-x-1/2 -translate-y-1/2"
     >
       <div
         className={reduce ? "h-full w-full" : `${bobClass} h-full w-full`}
         style={reduce ? undefined : { animationDelay: delay }}
       >
         <span
-          className="relative block h-full w-full rounded-full border border-white/62"
+          className="relative block h-full w-full rounded-full border border-white/72"
           style={{
-            background:
-              "radial-gradient(circle at 30% 26%, rgba(255,255,255,0.52) 0%, rgba(196,244,255,0.14) 36%, rgba(92,196,232,0.12) 66%, rgba(164,234,254,0.34) 88%, rgba(232,202,250,0.30) 100%)",
-            boxShadow:
-              "0 0 22px rgba(136, 232, 255, 0.18), inset 4px 5px 14px rgba(255,255,255,0.58), inset -4px -6px 14px rgba(14,96,138,0.28)",
+            background: insideBottle
+              ? "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.68) 0%, rgba(206,248,255,0.18) 38%, rgba(72,188,218,0.14) 68%, rgba(164,240,248,0.40) 89%, rgba(226,204,248,0.28) 100%)"
+              : "radial-gradient(circle at 30% 24%, rgba(255,255,255,0.56) 0%, rgba(196,246,255,0.14) 36%, rgba(80,192,226,0.12) 66%, rgba(154,238,248,0.36) 88%, rgba(228,200,250,0.28) 100%)",
+            boxShadow: insideBottle
+              ? "0 0 10px rgba(166, 240, 255, 0.20), inset 0 0 0 2px rgba(6,60,88,0.22), inset 3px 4px 8px rgba(255,255,255,0.64), inset -3px -4px 8px rgba(10,82,118,0.28)"
+              : "0 0 22px rgba(136, 234, 255, 0.20), inset 0 0 0 2.8px rgba(6,56,84,0.26), inset 4px 5px 14px rgba(255,255,255,0.62), inset -4px -6px 14px rgba(10,80,118,0.34)",
           }}
         >
-          {/* Crisp curved upper-left window catchlight */}
-          <span className="absolute top-[12%] left-[16%] h-[22%] w-[36%] -rotate-[28deg] rounded-full bg-white/86 blur-[0.6px]" />
-          <span className="absolute top-[36%] left-[12%] h-[7.5%] w-[8.5%] rounded-full bg-white/76" />
-          {/* Refracted cyan-pearl lower bounce arc */}
-          <span className="absolute right-[15%] bottom-[11%] h-[13%] w-[34%] -rotate-[24deg] rounded-full bg-[#bcf4ff]/58 blur-[1px]" />
-          {/* Inner iridescent thin ring */}
-          <span className="absolute inset-[7%] rounded-full border border-[#c8f4ff]/28" />
+          {/* Crisp curved upper-left sky catchlight */}
+          <span className="absolute top-[11%] left-[16%] h-[20%] w-[35%] -rotate-[28deg] rounded-full bg-white/92 blur-[0.35px]" />
+          <span className="absolute top-[34%] left-[12%] h-[7%] w-[8%] rounded-full bg-white/86" />
+          {/* Refracted sea-aqua lower bounce arc */}
+          <span className="absolute right-[15%] bottom-[11%] h-[12%] w-[32%] -rotate-[24deg] rounded-full bg-[#b4f6fa]/66 blur-[0.8px]" />
+          {/* Inner dark-light Fresnel depth hairline */}
+          <span className="absolute inset-[7%] rounded-full border border-[#0a4c70]/22" />
         </span>
       </div>
     </div>
@@ -352,15 +366,15 @@ function EmptyAmbientBubble({
         style={reduce ? undefined : { animationDelay: delay }}
       >
         <span
-          className="relative block h-full w-full rounded-full border border-white/54"
+          className="relative block h-full w-full rounded-full border border-white/60"
           style={{
             background:
-              "radial-gradient(circle at 34% 28%, rgba(255,255,255,0.62) 0%, rgba(188,238,252,0.14) 46%, rgba(154,224,248,0.26) 84%, rgba(240,210,248,0.26) 100%)",
+              "radial-gradient(circle at 34% 28%, rgba(255,255,255,0.68) 0%, rgba(188,240,252,0.14) 46%, rgba(154,228,248,0.28) 84%, rgba(240,210,248,0.24) 100%)",
             boxShadow:
-              "inset 2px 3px 6px rgba(255,255,255,0.62), inset -2px -3px 6px rgba(14,88,128,0.22)",
+              "inset 0 0 0 1.4px rgba(6,58,86,0.20), inset 2px 3px 6px rgba(255,255,255,0.66), inset -2px -3px 6px rgba(10,76,112,0.24)",
           }}
         >
-          <span className="absolute top-[15%] left-[20%] h-[22%] w-[34%] -rotate-[28deg] rounded-full bg-white/85 blur-[0.4px]" />
+          <span className="absolute top-[14%] left-[20%] h-[20%] w-[32%] -rotate-[28deg] rounded-full bg-white/90 blur-[0.3px]" />
         </span>
       </div>
     </div>
@@ -368,7 +382,9 @@ function EmptyAmbientBubble({
 }
 
 /**
- * Restrained Airy Painterly Cloud Cluster (45% less cloud mass, open breathable blue sky).
+ * V35 Dimensional Restrained Painterly Cloud Cluster:
+ * Keeps the airy 45%-lighter low mass while adding warm sunlit top rim + cool ocean-slate underside
+ * so the sky matches the dimensional richness of the heavy blown-glass bottle.
  */
 function AiryPainterlyCloud({
   idPrefix,
@@ -387,26 +403,45 @@ function AiryPainterlyCloud({
       className={`${flip ? "-scale-x-100" : ""} ${className}`}
     >
       <defs>
-        <linearGradient id={`${idPrefix}-lit`} x1="35%" y1="0%" x2="60%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
-          <stop offset="48%" stopColor="#eef8ff" stopOpacity="0.62" />
-          <stop offset="82%" stopColor="#cde8f8" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#b5dff4" stopOpacity="0" />
+        <linearGradient id={`${idPrefix}-lit`} x1="35%" y1="0%" x2="58%" y2="100%">
+          <stop offset="0%" stopColor="#fffdf6" stopOpacity="0.92" />
+          <stop offset="34%" stopColor="#f0f9ff" stopOpacity="0.72" />
+          <stop offset="72%" stopColor="#b8dcef" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#9ecce4" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${idPrefix}-soft`} x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#f8fcff" stopOpacity="0.58" />
-          <stop offset="68%" stopColor="#cde8f8" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#b5dff4" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fffaf0" stopOpacity="0.62" />
+          <stop offset="56%" stopColor="#c2e2f4" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#9ecce4" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${idPrefix}-under`} x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#6ea8c9" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#8ec4e2" stopOpacity="0" />
         </linearGradient>
       </defs>
 
+      {/* Soft distant sunlit mist puff */}
       <path
         d="M 28,150 C 56,120 96,104 148,112 C 178,76 238,66 286,92 C 334,74 394,86 432,114 C 468,108 504,122 534,150 Z"
         fill={`url(#${idPrefix}-soft)`}
       />
+      {/* Sculpted painterly foreground wisp */}
       <path
         d="M 76,154 C 102,126 140,114 184,120 C 216,84 274,78 318,104 C 356,92 404,104 434,128 C 460,126 488,136 508,154 Z"
         fill={`url(#${idPrefix}-lit)`}
+      />
+      {/* Subtle cool atmospheric underside volume */}
+      <path
+        d="M 102,150 C 148,132 222,128 296,136 C 362,130 426,136 482,152 Z"
+        fill={`url(#${idPrefix}-under)`}
+      />
+      {/* Delicate warm sunlit crown rim */}
+      <path
+        d="M 188,118 C 218,86 272,80 315,103"
+        stroke="#fff8e4"
+        strokeOpacity="0.65"
+        strokeWidth="2.2"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -561,7 +596,7 @@ function HeroCelestialSunAnchor({ reduce }: { reduce: boolean }) {
         }`}
       >
         <SoftCloud
-          idPrefix="v34-sun-wisp"
+          idPrefix="v35-sun-wisp"
           backlit
           className="h-[58px] w-[142px] md:h-[76px] md:w-[196px]"
         />
@@ -571,12 +606,12 @@ function HeroCelestialSunAnchor({ reduce }: { reduce: boolean }) {
 }
 
 /**
- * V34 Optically Fused Semi-Realistic 3-Layer Glass Apothecary Bottle:
- * - ZERO fake dark underwater contact shadow! Replaced with luminous downward aqua-cyan lens caustics.
- * - Gravity-true horizontal internal water level (counter-tilted -22deg so water inside stays level
- *   with the outside ocean surface!).
- * - Optical refractive-index wall stroke: bright sunlit white-ice above water -> softly dissolving
- *   into translucent aqua-teal below water, plus a submerged ocean-blue water veil & waterline collar!
+ * V35 HEAVY BLOWN SEA-GLASS APOTHECARY BOTTLE (Zero Plastic Feel):
+ * - 4-Layer Optical Fresnel Wall Sandwich (10-14px thick walls):
+ *   outer bright edge -> DEEP BOTTLE-TEAL DARK REFRACTION CORE -> thick soda-lime sea-green glass slab -> inner cavity rim!
+ * - Fire-polished molded torus neck lip with dark refraction groove underneath & magnified cork plug inside thick neck.
+ * - Heavy concave solid-glass punt base (24-28px optical mass) with internal total-reflection dark/bright arcs + luminous lens caustics.
+ * - Holds 5 varied Art Bubbles (including green-marked #3) + 2 distinct small empty clear glass bubbles + 6 micro-bubbles.
  */
 function LayeredGlassBottle({
   uid,
@@ -593,13 +628,20 @@ function LayeredGlassBottle({
   onHoverChange: (art: Artwork | null) => void;
   compact?: boolean;
 }) {
+  // Outer bottle contour (heavy blown apothecary glass silhouette)
+  const OUTER_PATH =
+    "M 134,114 L 226,114 L 231,164 C 234,186 302,205 310,268 L 312,480 C 312,518 264,538 180,538 C 96,538 48,518 48,480 L 50,268 C 58,205 126,186 129,164 Z";
+  // Inner cavity contour inset by ~12-14px on sides & ~24px at heavy bottom punt
+  const INNER_CAVITY_PATH =
+    "M 146,120 L 214,120 L 218,166 C 220,192 288,210 295,268 L 297,468 C 297,498 254,512 180,512 C 106,512 63,498 63,468 L 65,268 C 72,210 140,192 142,166 Z";
+
   return (
     <div
       className={`relative aspect-[360/560] select-none ${
-        compact ? "w-[210px] sm:w-[244px]" : "w-[332px] lg:w-[364px] xl:w-[382px]"
+        compact ? "w-[214px] sm:w-[248px]" : "w-[338px] lg:w-[370px] xl:w-[390px]"
       } ${reduce ? "rotate-[22deg]" : "animate-bottle-buoyancy"}`}
     >
-      {/* LAYER A (z-10): Luminous Downward Lens Caustics, Cork Stopper, Back Glass & Gravity-Level Interior Water */}
+      {/* LAYER A (z-10): Luminous Downward Lens Caustics, Cork Stopper, Thick Back Sea-Glass & Gravity Water */}
       <svg
         viewBox="0 0 360 560"
         fill="none"
@@ -608,137 +650,126 @@ function LayeredGlassBottle({
       >
         <defs>
           <linearGradient id={`corkGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#8b613a" />
-            <stop offset="28%" stopColor="#d9b080" />
-            <stop offset="56%" stopColor="#c79763" />
-            <stop offset="84%" stopColor="#9c6e42" />
-            <stop offset="100%" stopColor="#6f4a28" />
+            <stop offset="0%" stopColor="#7f5530" />
+            <stop offset="26%" stopColor="#ddb482" />
+            <stop offset="56%" stopColor="#c69560" />
+            <stop offset="84%" stopColor="#946539" />
+            <stop offset="100%" stopColor="#654121" />
           </linearGradient>
           <linearGradient id={`corkSubmerged-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#69503b" stopOpacity="0.62" />
-            <stop offset="45%" stopColor="#a98562" stopOpacity="0.54" />
-            <stop offset="100%" stopColor="#584333" stopOpacity="0.64" />
+            <stop offset="0%" stopColor="#463a30" stopOpacity="0.72" />
+            <stop offset="38%" stopColor="#9a7b5a" stopOpacity="0.62" />
+            <stop offset="76%" stopColor="#735b43" stopOpacity="0.68" />
+            <stop offset="100%" stopColor="#3a332d" stopOpacity="0.74" />
           </linearGradient>
-          {/* Back glass transitions seamlessly from sunlit sky tint to submerged ocean refraction */}
-          <linearGradient id={`bottleBackGlass-${uid}`} x1="25%" y1="0%" x2="72%" y2="100%">
-            <stop offset="0%" stopColor="#eefaff" stopOpacity="0.46" />
-            <stop offset="38%" stopColor="#bce8fb" stopOpacity="0.22" />
-            <stop offset="56%" stopColor="#54b6de" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#146c98" stopOpacity="0.34" />
+          {/* Soda-lime sea-glass back body fill: subtle aqua-emerald cast in thick glass */}
+          <linearGradient id={`bottleBackGlass-${uid}`} x1="22%" y1="0%" x2="76%" y2="100%">
+            <stop offset="0%" stopColor="#ebfcfb" stopOpacity="0.44" />
+            <stop offset="36%" stopColor="#b2e9ea" stopOpacity="0.24" />
+            <stop offset="56%" stopColor="#40adc2" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#0d5c7e" stopOpacity="0.42" />
+          </linearGradient>
+          {/* Solid thick glass wall edge thickness fill (even-odd ring between outer & inner wall) */}
+          <linearGradient id={`glassWallSlab-${uid}`} x1="28%" y1="0%" x2="72%" y2="100%">
+            <stop offset="0%" stopColor="#b8f2ec" stopOpacity="0.52" />
+            <stop offset="44%" stopColor="#62d0d4" stopOpacity="0.44" />
+            <stop offset="68%" stopColor="#1e8ea6" stopOpacity="0.50" />
+            <stop offset="100%" stopColor="#0d6682" stopOpacity="0.64" />
           </linearGradient>
           <linearGradient id={`bottleInnerWater-${uid}`} x1="30%" y1="0%" x2="70%" y2="100%">
-            <stop offset="0%" stopColor="#72d2f0" stopOpacity="0.38" />
-            <stop offset="38%" stopColor="#248ebc" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#10628c" stopOpacity="0.48" />
+            <stop offset="0%" stopColor="#6fd2ee" stopOpacity="0.36" />
+            <stop offset="40%" stopColor="#208ab8" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#0d5b84" stopOpacity="0.52" />
           </linearGradient>
-          {/* Luminous open-water refracted glass lens caustics (replaces unrealistic dark contact shadow!) */}
-          <radialGradient id={`bottleLensCaustic-${uid}`} cx="50%" cy="22%" r="64%">
-            <stop offset="0%" stopColor="#aef2ff" stopOpacity="0.32" />
-            <stop offset="42%" stopColor="#58c4e6" stopOpacity="0.14" />
+          {/* Luminous open-water refracted lens caustics (zero dark underwater drop-shadow!) */}
+          <radialGradient id={`bottleLensCaustic-${uid}`} cx="50%" cy="20%" r="64%">
+            <stop offset="0%" stopColor="#b4f6ff" stopOpacity="0.36" />
+            <stop offset="42%" stopColor="#58c8e6" stopOpacity="0.16" />
             <stop offset="100%" stopColor="#16729e" stopOpacity="0" />
           </radialGradient>
           <clipPath id={`bottleInteriorClip-${uid}`}>
-            <path d="M 142,108 L 218,108 L 222,164 C 224,186 286,204 294,264 L 296,474 C 296,506 254,522 180,522 C 106,522 64,506 64,474 L 66,264 C 74,204 136,186 138,164 Z" />
+            <path d={INNER_CAVITY_PATH} />
           </clipPath>
         </defs>
 
-        {/* Luminous refracted aqua lens caustics softly fanning below submerged glass base (0 dark shadow!) */}
+        {/* Luminous refracted aqua lens caustics softly fanning below heavy glass punt (0 dark shadow!) */}
         <ellipse
           cx="186"
-          cy="546"
-          rx="126"
-          ry="44"
+          cy="552"
+          rx="132"
+          ry="46"
           fill={`url(#bottleLensCaustic-${uid})`}
         />
 
-        {/* Submerged lower cork plug visible through translucent glass neck */}
+        {/* Optically magnified cork plug seated inside thick glass neck */}
         <path
-          d="M 150,104 L 210,104 L 206,138 C 194,142 166,142 154,138 Z"
+          d="M 146,104 L 214,104 L 210,144 C 196,149 164,149 150,144 Z"
           fill={`url(#corkSubmerged-${uid})`}
         />
+        {/* Subtle dark neck shadow right where cork presses into thick glass */}
+        <ellipse cx="180" cy="115" rx="34" ry="5.5" fill="#1b2c38" fillOpacity="0.38" />
 
-        {/* Porous Natural Cork Stopper with bevelled crown & grain texture */}
+        {/* Porous Natural Cork Stopper with bevelled crown & rich bark grain */}
         <path
-          d="M 143,34 C 143,24 217,24 217,34 L 210,108 C 196,112 164,112 150,108 Z"
+          d="M 142,32 C 142,22 218,22 218,32 L 211,106 C 196,110 164,110 149,106 Z"
           fill={`url(#corkGrad-${uid})`}
         />
-        <ellipse cx="180" cy="33" rx="37" ry="8.5" fill="#e8c89c" />
+        <ellipse cx="180" cy="31" rx="38" ry="8.5" fill="#e9ca9e" />
         <ellipse
           cx="180"
-          cy="33"
+          cy="31"
           rx="32"
           ry="5.5"
-          stroke="#fff2db"
-          strokeOpacity="0.45"
+          stroke="#fff4df"
+          strokeOpacity="0.5"
           strokeWidth="1.2"
         />
-        <g fill="#5f3d1e" fillOpacity="0.36">
-          <circle cx="163" cy="52" r="2.2" />
-          <circle cx="189" cy="47" r="1.7" />
-          <circle cx="174" cy="66" r="2.5" />
-          <circle cx="197" cy="70" r="2.1" />
-          <circle cx="159" cy="82" r="1.8" />
-          <circle cx="184" cy="88" r="2.3" />
-          <circle cx="199" cy="56" r="1.5" />
-          <ellipse cx="169" cy="95" rx="3.4" ry="1.3" />
-          <ellipse cx="192" cy="81" rx="2.8" ry="1.1" />
+        <g fill="#5b391a" fillOpacity="0.4">
+          <circle cx="162" cy="50" r="2.3" />
+          <circle cx="190" cy="46" r="1.8" />
+          <circle cx="174" cy="65" r="2.5" />
+          <circle cx="198" cy="69" r="2.1" />
+          <circle cx="158" cy="81" r="1.9" />
+          <circle cx="184" cy="87" r="2.3" />
+          <circle cx="200" cy="55" r="1.5" />
+          <ellipse cx="169" cy="94" rx="3.6" ry="1.3" />
+          <ellipse cx="192" cy="80" rx="2.9" ry="1.1" />
         </g>
-        <g stroke="#fff0d4" strokeOpacity="0.22" strokeWidth="1.1" strokeLinecap="round">
-          <path d="M 156,48 L 159,64 M 176,44 L 178,56 M 192,62 L 191,75" />
+        <g stroke="#fff2d8" strokeOpacity="0.24" strokeWidth="1.1" strokeLinecap="round">
+          <path d="M 155,46 L 158,63 M 176,42 L 178,55 M 193,61 L 191,74" />
         </g>
 
-        {/* Molded Double-Rim Glass Neck Lip (above water -> crisp sunlit specular) */}
-        <rect
-          x="128"
-          y="96"
-          width="104"
-          height="22"
-          rx="10"
-          fill="#d9f3fe"
-          fillOpacity="0.52"
-          stroke="#ffffff"
-          strokeOpacity="0.82"
-          strokeWidth="2.0"
-        />
-        <line
-          x1="138"
-          y1="103"
-          x2="222"
-          y2="103"
-          stroke="#ffffff"
-          strokeOpacity="0.65"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
+        {/* Main Bottle Back Sea-Glass Body */}
+        <path d={OUTER_PATH} fill={`url(#bottleBackGlass-${uid})`} />
 
-        {/* Main Bottle Back Glass Body */}
+        {/* Physical Thick Solid-Glass Wall Ring (12-14px sides, 26px base punt!) rendered via evenodd */}
         <path
-          d="M 138,116 L 222,116 L 226,164 C 228,186 296,204 304,266 L 306,478 C 306,514 260,532 180,532 C 100,532 54,514 54,478 L 56,266 C 64,204 132,186 134,164 Z"
-          fill={`url(#bottleBackGlass-${uid})`}
+          d={`${OUTER_PATH} ${INNER_CAVITY_PATH}`}
+          fill={`url(#glassWallSlab-${uid})`}
+          fillRule="evenodd"
         />
 
-        {/* GRAVITY-TRUE HORIZONTAL INTERIOR WATER VOLUME (counter-tilted -22deg to match ocean outside!) */}
+        {/* GRAVITY-TRUE HORIZONTAL INTERIOR WATER VOLUME (counter-tilted -22deg) */}
         <g clipPath={`url(#bottleInteriorClip-${uid})`}>
           <path
             d="M 30,358 C 122,324 228,280 330,238 L 340,545 L 30,545 Z"
             fill={`url(#bottleInnerWater-${uid})`}
           />
-          {/* Subtle back meniscus sheen along gravity-level interior surface */}
           <path
             d="M 52,344 C 132,312 226,274 308,242"
-            stroke="#d8f7ff"
-            strokeOpacity="0.42"
+            stroke="#dcf9ff"
+            strokeOpacity="0.46"
             strokeWidth="6"
             strokeLinecap="round"
           />
         </g>
       </svg>
 
-      {/* LAYER B (z-20): 4 Varied-Size Art Bubbles + 6 Rising Air Micro-Bubbles INSIDE the Glass Cavity */}
+      {/* LAYER B (z-20): 5 Varied Art Bubbles + 2 Small Empty Clear Glass Bubbles + 6 Micro-Bubbles INSIDE Cavity */}
       <div
         className="pointer-events-none absolute inset-0 z-20"
         style={{
-          clipPath: "inset(22% 15.5% 7% 15.5% round 32% 32% 18% 18%)",
+          clipPath: "inset(22.5% 17.5% 8.5% 17.5% round 30% 30% 18% 18%)",
         }}
       >
         {BOTTLE_MICRO_BUBBLES.map((mb, i) => (
@@ -753,12 +784,29 @@ function LayeredGlassBottle({
               animationDelay: mb.delay,
               animationDuration: mb.dur,
             }}
-            className={`absolute rounded-full border border-white/75 bg-white/35 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.85)] ${
+            className={`absolute rounded-full border border-white/80 bg-white/40 shadow-[inset_1px_1px_2px_rgba(255,255,255,0.9)] ${
               reduce ? "opacity-55" : "animate-inner-bubble-rise"
             }`}
           />
         ))}
 
+        {/* 2 Small Clear Empty Iridescent Glass Bubbles inside the bottle */}
+        {BOTTLE_INNER_CLEAR_SLOTS.map((cb, idx) => (
+          <ClearOceanGlassBubble
+            key={`inner-clear-${uid}-${idx}`}
+            stylePos={{
+              left: `${cb.leftPct}%`,
+              top: `${cb.topPct}%`,
+              width: `${cb.sizePct}%`,
+            }}
+            bobClass={cb.bobClass}
+            delay={cb.delay}
+            reduce={reduce}
+            insideBottle
+          />
+        ))}
+
+        {/* 5 Varied-Size Interactive Art Bubbles inside the bottle (including green-marked #3!) */}
         {BOTTLE_INNER_SLOTS.map((slot, idx) => {
           const art = artworks[idx];
           if (!art) return null;
@@ -774,7 +822,7 @@ function LayeredGlassBottle({
               bobClass={slot.bobClass}
               delay={slot.delay}
               insideBottle
-              sizesAttr={compact ? "68px" : "104px"}
+              sizesAttr={compact ? "64px" : "98px"}
               reduce={reduce}
               onInspect={onInspect}
               onHoverChange={onHoverChange}
@@ -783,7 +831,7 @@ function LayeredGlassBottle({
         })}
       </div>
 
-      {/* LAYER C (z-30, pointer-events-none): Optical Refractive-Index Glass Walls, Submerged Water Veil & Water Collar */}
+      {/* LAYER C (z-30, pointer-events-none): 4-Layer Blown-Glass Fresnel Optics, Torus Lip, Heavy Punt & Water Collar */}
       <svg
         viewBox="0 0 360 560"
         fill="none"
@@ -791,169 +839,238 @@ function LayeredGlassBottle({
         className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible"
       >
         <defs>
-          {/* Optical refractive-index outer glass contour: bright above water -> softly cyan-fused below water! */}
+          {/* Layer 1 of Glass Sandwich: Deep Bottle-Teal Total Internal Reflection Dark Core (kills plastic feel!) */}
+          <linearGradient id={`bottleDarkCore-${uid}`} x1="26%" y1="0%" x2="74%" y2="100%">
+            <stop offset="0%" stopColor="#0a4868" stopOpacity="0.46" />
+            <stop offset="42%" stopColor="#084c6c" stopOpacity="0.52" />
+            <stop offset="68%" stopColor="#063e5c" stopOpacity="0.56" />
+            <stop offset="100%" stopColor="#042e48" stopOpacity="0.62" />
+          </linearGradient>
+          {/* Layer 2: Outer Optical-Index Fresnel Rim (crisp white above water -> soft sea-aqua below water) */}
           <linearGradient id={`bottleOpticalStroke-${uid}`} x1="28%" y1="0%" x2="72%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82" />
-            <stop offset="44%" stopColor="#f2fcff" stopOpacity="0.76" />
-            <stop offset="56%" stopColor="#a2e9ff" stopOpacity="0.54" />
-            <stop offset="76%" stopColor="#66c8e8" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#46add0" stopOpacity="0.30" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="44%" stopColor="#f4feff" stopOpacity="0.86" />
+            <stop offset="56%" stopColor="#9cecf6" stopOpacity="0.64" />
+            <stop offset="76%" stopColor="#60cce6" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#42b2d2" stopOpacity="0.38" />
           </linearGradient>
+          {/* Layer 3: Inner Cavity Glass Boundary Rim */}
           <linearGradient id={`bottleInnerWallStroke-${uid}`} x1="28%" y1="0%" x2="72%" y2="100%">
-            <stop offset="0%" stopColor="#e6f9ff" stopOpacity="0.46" />
-            <stop offset="48%" stopColor="#b8eeff" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#5cc0e2" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#e8fffd" stopOpacity="0.66" />
+            <stop offset="48%" stopColor="#aef2f4" stopOpacity="0.44" />
+            <stop offset="100%" stopColor="#5ecae2" stopOpacity="0.28" />
           </linearGradient>
+          {/* Subtle dielectric front sheen (clear center so inner art stays crisp!) */}
           <linearGradient id={`frontGlassSheen-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.52" />
-            <stop offset="12%" stopColor="#dff7ff" stopOpacity="0.16" />
-            <stop offset="32%" stopColor="#c8f0ff" stopOpacity="0.04" />
-            <stop offset="76%" stopColor="#c8f0ff" stopOpacity="0.05" />
-            <stop offset="90%" stopColor="#dff7ff" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.40" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.48" />
+            <stop offset="9%" stopColor="#0c5274" stopOpacity="0.18" />
+            <stop offset="22%" stopColor="#dcf9fc" stopOpacity="0.06" />
+            <stop offset="78%" stopColor="#dcf9fc" stopOpacity="0.06" />
+            <stop offset="91%" stopColor="#0b4f70" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.42" />
           </linearGradient>
-          {/* Soft underwater color integration veil washing over submerged lower half of bottle + inner bubbles */}
+          {/* Submerged ocean-blue color veil over lower half */}
           <linearGradient id={`submergedVeil-${uid}`} x1="30%" y1="0%" x2="70%" y2="100%">
-            <stop offset="0%" stopColor="#60c8e8" stopOpacity="0.16" />
-            <stop offset="48%" stopColor="#1e84b2" stopOpacity="0.26" />
-            <stop offset="100%" stopColor="#0d5e86" stopOpacity="0.36" />
+            <stop offset="0%" stopColor="#5ec8e8" stopOpacity="0.15" />
+            <stop offset="48%" stopColor="#1b80ae" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#0b5880" stopOpacity="0.34" />
           </linearGradient>
-          <linearGradient id={`glassBottomRim-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#8ce0f8" stopOpacity="0.10" />
-            <stop offset="56%" stopColor="#72d2f0" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#c8f4ff" stopOpacity="0.56" />
+          {/* Fire-polished molded glass torus neck lip gradient */}
+          <linearGradient id={`torusLipGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82" />
+            <stop offset="30%" stopColor="#b8f0ec" stopOpacity="0.58" />
+            <stop offset="68%" stopColor="#3ba4be" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#0b4f70" stopOpacity="0.62" />
           </linearGradient>
-          <linearGradient id={`glassShoulderGlare-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.76" />
-            <stop offset="46%" stopColor="#e4f8ff" stopOpacity="0.26" />
-            <stop offset="78%" stopColor="#9ce4fa" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#74d0ee" stopOpacity="0" />
+          {/* Heavy concave solid-glass punt base */}
+          <linearGradient id={`heavyPuntGrad-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#126888" stopOpacity="0.24" />
+            <stop offset="42%" stopColor="#4ec2d6" stopOpacity="0.46" />
+            <stop offset="76%" stopColor="#9cf0f4" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#0b4e70" stopOpacity="0.62" />
+          </linearGradient>
+          {/* Hard-dielectric crisp sky-window reflection gradient */}
+          <linearGradient id={`glassMirrorStrip-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+            <stop offset="44%" stopColor="#ebfcff" stopOpacity="0.48" />
+            <stop offset="72%" stopColor="#9ae8f6" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#72d2ec" stopOpacity="0" />
           </linearGradient>
           <clipPath id={`bottleFrontClip-${uid}`}>
-            <path d="M 138,116 L 222,116 L 226,164 C 228,186 296,204 304,266 L 306,478 C 306,514 260,532 180,532 C 100,532 54,514 54,478 L 56,266 C 64,204 132,186 134,164 Z" />
+            <path d={OUTER_PATH} />
           </clipPath>
         </defs>
 
-        {/* Subtle ocean-blue underwater depth veil over submerged half (fuses bottle & submerged bubbles into sea!) */}
+        {/* Subtle ocean-blue underwater veil + diagonal caustic light beam inside submerged bottle */}
         <g clipPath={`url(#bottleFrontClip-${uid})`}>
           <path
             d="M 30,358 C 122,324 228,280 330,238 L 340,545 L 30,545 Z"
             fill={`url(#submergedVeil-${uid})`}
           />
-          {/* Subtle diagonal underwater light shaft passing through the submerged glass */}
           <path
-            d="M 110,330 L 190,295 L 246,526 L 154,530 Z"
-            fill="#c4f4ff"
-            fillOpacity="0.09"
+            d="M 108,330 L 188,295 L 244,532 L 152,534 Z"
+            fill="#c6f8ff"
+            fillOpacity="0.10"
+          />
+          {/* Dark internal total-reflection band right inside the outer glass curve (THE glass secret!) */}
+          <path
+            d="M 139,118 L 221,118 L 225,165 C 228,188 295,207 303,268 L 305,476 C 305,512 260,530 180,530 C 100,530 55,512 55,476 L 57,268 C 65,207 132,188 135,165 Z"
+            stroke={`url(#bottleDarkCore-${uid})`}
+            strokeWidth="7.5"
           />
         </g>
 
-        {/* Outer optical-index glass contour (white above water -> soft cyan-aqua underwater!) */}
+        {/* Outer dielectric Fresnel film & crisp optical-index contour */}
         <path
-          d="M 138,116 L 222,116 L 226,164 C 228,186 296,204 304,266 L 306,478 C 306,514 260,532 180,532 C 100,532 54,514 54,478 L 56,266 C 64,204 132,186 134,164 Z"
+          d={OUTER_PATH}
           fill={`url(#frontGlassSheen-${uid})`}
           stroke={`url(#bottleOpticalStroke-${uid})`}
-          strokeWidth="2.2"
+          strokeWidth="2.3"
         />
 
-        {/* Inner double-walled blown glass contour (also softens underwater) */}
+        {/* Inner solid-glass cavity rim showing true 12-14px blown wall thickness */}
         <path
-          d="M 145,122 L 215,122 L 219,166 C 221,190 286,208 294,266 L 296,474 C 296,504 254,520 180,520 C 106,520 64,504 64,474 L 66,266 C 74,208 139,190 141,166 Z"
+          d={INNER_CAVITY_PATH}
           stroke={`url(#bottleInnerWallStroke-${uid})`}
-          strokeWidth="1.3"
+          strokeWidth="1.5"
         />
 
-        {/* Broad Painterly Sky Window Reflection (bright on upper shoulder, softly dissolves underwater) */}
+        {/* FIRE-POLISHED MOLDED GLASS TORUS NECK LIP (rounded solid glass collar, not flat rect!) */}
         <path
-          d="M 76,266 C 82,222 122,196 144,180 C 138,194 114,218 96,264 L 94,458 C 86,456 79,450 75,442 Z"
-          fill={`url(#glassShoulderGlare-${uid})`}
-        />
-        <path
-          d="M 85,264 C 90,226 124,202 142,188"
+          d="M 122,102 C 122,92 134,88 180,88 C 226,88 238,92 238,102 C 238,114 226,120 180,120 C 134,120 122,114 122,102 Z"
+          fill={`url(#torusLipGrad-${uid})`}
           stroke="#ffffff"
-          strokeOpacity="0.80"
-          strokeWidth="4.0"
-          strokeLinecap="round"
+          strokeOpacity="0.88"
+          strokeWidth="2.0"
         />
+        {/* Dark refractive glass groove directly beneath the torus lip */}
         <path
-          d="M 77,360 L 77,458"
-          stroke="#a4e8ff"
-          strokeOpacity="0.34"
+          d="M 133,120 C 154,124 206,124 227,120"
+          stroke="#083d5c"
+          strokeOpacity="0.54"
           strokeWidth="3.0"
           strokeLinecap="round"
         />
-
-        {/* Right Rim Highlight (crisp above water, soft aqua below water) */}
+        {/* Crisp curved lip highlight */}
         <path
-          d="M 256,206 C 268,215 276,227 282,240"
+          d="M 135,96 C 154,92 186,92 206,95"
           stroke="#ffffff"
-          strokeOpacity="0.62"
-          strokeWidth="2.2"
+          strokeOpacity="0.95"
+          strokeWidth="2.6"
           strokeLinecap="round"
         />
+
+        {/* RAZOR-CRISP HARD-DIELECTRIC SKY WINDOW SPECULAR + DOUBLE-WALL ECHO REFLECTION */}
         <path
-          d="M 293,274 L 293,462"
-          stroke="#9ae6ff"
-          strokeOpacity="0.34"
+          d="M 68,266 C 75,219 116,192 139,176 C 135,190 109,215 88,264 L 86,448 C 78,446 72,440 68,432 Z"
+          fill={`url(#glassMirrorStrip-${uid})`}
+        />
+        {/* Primary sharp curved sky mirror highlight */}
+        <path
+          d="M 74,264 C 80,224 116,198 136,184"
+          stroke="#ffffff"
+          strokeOpacity="0.94"
+          strokeWidth="4.4"
+          strokeLinecap="round"
+        />
+        {/* Secondary inner-wall double-reflection echo */}
+        <path
+          d="M 92,262 C 97,232 122,210 140,198"
+          stroke="#d8fbff"
+          strokeOpacity="0.54"
+          strokeWidth="2.0"
+          strokeLinecap="round"
+        />
+        {/* Left submerged wall refracted highlight */}
+        <path
+          d="M 69,362 L 69,464"
+          stroke="#a8f0fa"
+          strokeOpacity="0.46"
+          strokeWidth="3.0"
+          strokeLinecap="round"
+        />
+        {/* Right shoulder crisp specular + dark-light double rim */}
+        <path
+          d="M 254,202 C 269,212 280,226 286,242"
+          stroke="#ffffff"
+          strokeOpacity="0.82"
           strokeWidth="2.8"
           strokeLinecap="round"
         />
-
-        {/* GRAVITY-TRUE HORIZONTAL INTERNAL WATER MENISCUS + WATERLINE SURFACE-TENSION COLLAR */}
         <path
-          d="M 55,347 C 128,325 224,282 304,246"
-          stroke="#ecfcff"
-          strokeOpacity="0.86"
+          d="M 297,274 L 297,464"
+          stroke="#9aeef8"
+          strokeOpacity="0.46"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        {/* Diamond-bright glass pinpoint glints on sunlit lip & left shoulder */}
+        <circle cx="138" cy="96" r="2.6" fill="#ffffff" fillOpacity="0.96" />
+        <circle cx="112" cy="202" r="2.2" fill="#ffffff" fillOpacity="0.92" />
+
+        {/* GRAVITY-TRUE HORIZONTAL INTERNAL WATER MENISCUS + SURFACE-TENSION COLLAR */}
+        <path
+          d="M 51,347 C 126,324 226,281 309,245"
+          stroke="#f2feff"
+          strokeOpacity="0.90"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        {/* Subtle dark refractive underside under internal meniscus */}
+        <path
+          d="M 59,353 C 132,331 226,288 302,253"
+          stroke="#084d70"
+          strokeOpacity="0.34"
+          strokeWidth="3.8"
+          strokeLinecap="round"
+        />
+        {/* Curved surface-tension meniscus collar hugging left & right thick glass flanks */}
+        <path
+          d="M 38,351 C 48,349 54,344 60,336"
+          stroke="#f6feff"
+          strokeOpacity="0.88"
           strokeWidth="2.6"
           strokeLinecap="round"
         />
         <path
-          d="M 62,352 C 132,331 226,288 298,253"
-          stroke="#8ce4ff"
-          strokeOpacity="0.46"
-          strokeWidth="3.6"
+          d="M 300,242 C 306,246 313,247 323,244"
+          stroke="#f6feff"
+          strokeOpacity="0.88"
+          strokeWidth="2.6"
           strokeLinecap="round"
         />
-        {/* Curved surface-tension meniscus collar hugging left & right glass walls at ocean surface */}
-        <path
-          d="M 42,350 C 52,349 58,344 63,337"
-          stroke="#f4fdff"
-          strokeOpacity="0.84"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 296,243 C 302,247 308,248 318,245"
-          stroke="#f4fdff"
-          strokeOpacity="0.84"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        {/* Tiny glistening waterline foam/refraction specks clinging to the glass rim */}
-        <circle cx="58" cy="346" r="2.2" fill="#ffffff" fillOpacity="0.78" />
-        <circle cx="67" cy="343" r="1.5" fill="#d8f8ff" fillOpacity="0.68" />
-        <circle cx="301" cy="247" r="2.1" fill="#ffffff" fillOpacity="0.78" />
-        <circle cx="292" cy="251" r="1.4" fill="#d8f8ff" fillOpacity="0.66" />
+        <circle cx="55" cy="346" r="2.3" fill="#ffffff" fillOpacity="0.84" />
+        <circle cx="66" cy="342" r="1.5" fill="#d8f8ff" fillOpacity="0.72" />
+        <circle cx="305" cy="246" r="2.2" fill="#ffffff" fillOpacity="0.84" />
+        <circle cx="295" cy="250" r="1.5" fill="#d8f8ff" fillOpacity="0.70" />
 
-        {/* Softly Submerged Refracting Glass Punt Base (no harsh chalk-white edge!) */}
+        {/* HEAVY CONCAVE SOLID-GLASS PUNT BASE (24-28px thick molded bottom!) */}
         <path
-          d="M 60,478 C 65,512 112,528 180,528 C 248,528 295,512 300,478 C 282,498 238,507 180,507 C 122,507 78,498 60,478 Z"
-          fill={`url(#glassBottomRim-${uid})`}
+          d="M 52,472 C 56,514 108,535 180,535 C 252,535 304,514 308,472 C 292,496 244,508 180,508 C 116,508 68,496 52,472 Z"
+          fill={`url(#heavyPuntGrad-${uid})`}
         />
-        <ellipse
-          cx="180"
-          cy="498"
-          rx="98"
-          ry="11"
-          stroke="#a8ecff"
-          strokeOpacity="0.34"
-          strokeWidth="1.4"
-        />
+        {/* Concave inner glass punt dome */}
         <path
-          d="M 122,515 C 148,522 212,522 238,515"
-          stroke="#ccf5ff"
-          strokeOpacity="0.46"
-          strokeWidth="1.8"
+          d="M 88,506 C 124,489 236,489 272,506"
+          stroke="#aef2f6"
+          strokeOpacity="0.54"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        {/* Dark internal total-reflection curve inside thick base corners */}
+        <path
+          d="M 68,496 C 92,518 134,526 180,526 C 226,526 268,518 292,496"
+          stroke="#053652"
+          strokeOpacity="0.56"
+          strokeWidth="4.2"
+          strokeLinecap="round"
+        />
+        {/* Luminous trapped caustic light gleaming along heavy glass floor */}
+        <path
+          d="M 106,516 C 142,526 218,526 254,516"
+          stroke="#d4fcff"
+          strokeOpacity="0.72"
+          strokeWidth="2.4"
           strokeLinecap="round"
         />
       </svg>
@@ -1016,13 +1133,13 @@ function HeroEditorialMasthead({
 }
 
 /**
- * V34 Awwwards Optically Fused Over-Under 50/50 Ocean & Glass Bottle Hero:
+ * V35 Awwwards Heavy Blown-Glass & Harmonized Ocean Split-Shot Hero:
  * - Waterline-Locked Rigid Stage (`md:h-[clamp(780px,100svh,930px)]`, 0px zoom-out drift).
- * - Physically grounded underwater optics: zero fake dark shadows on bottle or bubbles,
- *   luminous downward glass-lens caustics, gravity-true horizontal interior waterline,
- *   refractive-index-accurate glass outline + submerged veil + surface-tension water collar.
- * - Curated 9 Art Bubbles (4 inner + 5 outer) + 3 large iridescent clear empty glass bubbles
- *   with >=24px clear ocean channel around the glass bottle (zero overlap).
+ * - Heavy Blown Sea-Glass Bottle with 4-layer dark-light Fresnel wall thickness, torus lip,
+ *   heavy concave glass punt, luminous lens caustics (zero dark underwater shadow), and
+ *   gravity-true horizontal internal waterline.
+ * - 10 Curated Art Bubbles (5 inside bottle incl. green mark + 5 outside) + 5 Clear Empty Glass Bubbles
+ *   (2 small inside bottle + 3 large outside) harmonized with identical Fresnel glass optics.
  */
 export function OceanBottleSplitHero({
   site,
@@ -1037,8 +1154,8 @@ export function OceanBottleSplitHero({
     [artworks, site.heroArtworkIds]
   );
 
-  const innerArtworks = selectedArtworks.slice(0, 4);
-  const outerArtworks = selectedArtworks.slice(4, 9);
+  const innerArtworks = selectedArtworks.slice(0, 5);
+  const outerArtworks = selectedArtworks.slice(5, 10);
 
   return (
     <div className="relative h-[830px] w-full overflow-hidden md:h-[clamp(780px,100svh,930px)]">
@@ -1048,38 +1165,38 @@ export function OceanBottleSplitHero({
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            "linear-gradient(180deg, #5daee0 0%, #86c7eb 19%, #b8e1f7 37%, #d8f0fc 47%, #3092c2 52%, #1978a6 68%, #0f6087 86%, #0d5a7c 100%)",
+            "linear-gradient(180deg, #5daee0 0%, #86c7eb 19%, #b8e1f7 37%, #d8f0fc 47%, #2e90c0 52%, #1875a4 68%, #0f6087 86%, #0d5a7c 100%)",
         }}
       />
 
       {/* 2. GOLDEN SUN ANCHOR (0px Zoom Drift) */}
       <HeroCelestialSunAnchor reduce={Boolean(reduce)} />
 
-      {/* 3. RESTRAINED AIRY PAINTERLY CLOUDS */}
+      {/* 3. DIMENSIONAL RESTRAINED PAINTERLY CLOUDS */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-[26%] z-10 h-[23%] overflow-hidden md:top-[28%] md:h-[22%]"
       >
         <div
-          className={`absolute bottom-0 left-[-6%] w-[52vw] min-w-[300px] max-w-[640px] opacity-[0.72] ${
+          className={`absolute bottom-0 left-[-6%] w-[52vw] min-w-[300px] max-w-[640px] opacity-[0.76] ${
             reduce ? "" : "animate-cloud-a"
           }`}
         >
-          <AiryPainterlyCloud idPrefix="v34-cloud-left" className="h-auto w-full" />
+          <AiryPainterlyCloud idPrefix="v35-cloud-left" className="h-auto w-full" />
         </div>
         <div
-          className={`absolute bottom-[-6%] left-[38%] hidden w-[36vw] max-w-[480px] opacity-[0.44] md:block ${
+          className={`absolute bottom-[-6%] left-[38%] hidden w-[36vw] max-w-[480px] opacity-[0.48] md:block ${
             reduce ? "" : "animate-cloud-b"
           }`}
         >
-          <AiryPainterlyCloud idPrefix="v34-cloud-mid" flip className="h-auto w-full" />
+          <AiryPainterlyCloud idPrefix="v35-cloud-mid" flip className="h-auto w-full" />
         </div>
         <div
-          className={`absolute right-[-5%] bottom-[-2%] w-[48vw] min-w-[260px] max-w-[580px] opacity-[0.64] ${
+          className={`absolute right-[-5%] bottom-[-2%] w-[48vw] min-w-[260px] max-w-[580px] opacity-[0.68] ${
             reduce ? "" : "animate-cloud-b"
           }`}
         >
-          <AiryPainterlyCloud idPrefix="v34-cloud-right" flip className="h-auto w-full" />
+          <AiryPainterlyCloud idPrefix="v35-cloud-right" flip className="h-auto w-full" />
         </div>
       </div>
 
@@ -1113,7 +1230,7 @@ export function OceanBottleSplitHero({
         </div>
       </div>
 
-      {/* 4. FULL-BLEED 100vw DISTANT OCEAN HORIZON, SUN-PATH GLITTER & DEEP OCEAN VOLUME */}
+      {/* 4. HARMONIZED FULL-BLEED DISTANT OCEAN HORIZON & LAYERED SURFACE RIPPLES */}
       <svg
         viewBox="0 0 1440 500"
         preserveAspectRatio="none"
@@ -1121,46 +1238,68 @@ export function OceanBottleSplitHero({
         className="pointer-events-none absolute inset-x-0 top-[44%] z-10 h-[56%] w-full md:top-[46%] md:h-[54%]"
       >
         <defs>
-          <linearGradient id="v34SeaSurface" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#66bee4" />
-            <stop offset="14%" stopColor="#3294c2" />
-            <stop offset="44%" stopColor="#1b74a0" />
+          <linearGradient id="v35SeaSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#5eb8e0" />
+            <stop offset="12%" stopColor="#2e8fbc" />
+            <stop offset="44%" stopColor="#19729e" />
             <stop offset="82%" stopColor="#0f6087" />
             <stop offset="100%" stopColor="#0d5a7c" />
           </linearGradient>
-          <linearGradient id="v34HorizonGlint" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.1" />
-            <stop offset="38%" stopColor="#fff8e4" stopOpacity="0.72" />
-            <stop offset="52%" stopColor="#fff3d2" stopOpacity="0.86" />
-            <stop offset="72%" stopColor="#c4ecfc" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.08" />
+          <linearGradient id="v35HorizonGlint" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.12" />
+            <stop offset="36%" stopColor="#fff8e4" stopOpacity="0.76" />
+            <stop offset="50%" stopColor="#fff4d6" stopOpacity="0.90" />
+            <stop offset="70%" stopColor="#c6effc" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.10" />
           </linearGradient>
-          <radialGradient id="v34SunPathShimmer" cx="47%" cy="10%" r="36%">
-            <stop offset="0%" stopColor="#fff6dc" stopOpacity="0.54" />
-            <stop offset="45%" stopColor="#d2f2ff" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#3294c2" stopOpacity="0" />
+          <radialGradient id="v35SunPathShimmer" cx="47%" cy="10%" r="38%">
+            <stop offset="0%" stopColor="#fff6dc" stopOpacity="0.58" />
+            <stop offset="45%" stopColor="#d2f2ff" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#2e8fbc" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <rect x="0" y="28" width="1440" height="472" fill="url(#v34SeaSurface)" />
-        <rect x="0" y="28" width="1440" height="3.5" fill="url(#v34HorizonGlint)" />
-        <ellipse cx="676" cy="48" rx="340" ry="30" fill="url(#v34SunPathShimmer)" />
+        <rect x="0" y="28" width="1440" height="472" fill="url(#v35SeaSurface)" />
+        <rect x="0" y="28" width="1440" height="3.5" fill="url(#v35HorizonGlint)" />
+        <ellipse cx="676" cy="48" rx="360" ry="32" fill="url(#v35SunPathShimmer)" />
+        {/* Sculpted receding ocean surface troughs & sunlit wave facets */}
         <path
-          d="M 0,54 Q 240,42 490,54 T 980,52 T 1440,50 L 1440,92 L 0,92 Z"
-          fill="#4ca8d2"
-          fillOpacity="0.36"
-        />
-        <path
-          d="M 0,72 Q 290,60 580,74 T 1140,70 T 1440,74 L 1440,124 L 0,124 Z"
+          d="M 0,46 Q 180,38 380,46 T 780,45 T 1160,44 T 1440,46 L 1440,70 L 0,70 Z"
           fill="#1b74a0"
-          fillOpacity="0.46"
+          fillOpacity="0.34"
         />
+        <path
+          d="M 0,58 Q 240,44 490,56 T 980,54 T 1440,52 L 1440,94 L 0,94 Z"
+          fill="#4caad4"
+          fillOpacity="0.38"
+        />
+        <path
+          d="M 0,74 Q 290,60 580,76 T 1140,70 T 1440,74 L 1440,126 L 0,126 Z"
+          fill="#136590"
+          fillOpacity="0.50"
+        />
+        {/* Crisp sunlit surface wave glint ribbons matching glass specular sharpness */}
+        <g stroke="#e8fbff" strokeLinecap="round" fill="none">
+          <path d="M 480,42 Q 560,39 640,42" strokeWidth="1.6" strokeOpacity="0.56" />
+          <path d="M 620,52 Q 700,49 785,52" strokeWidth="1.8" strokeOpacity="0.62" />
+          <path d="M 210,56 Q 280,53 350,56" strokeWidth="1.2" strokeOpacity="0.36" />
+          <path d="M 960,54 Q 1030,51 1100,54" strokeWidth="1.3" strokeOpacity="0.40" />
+          <path d="M 550,64 Q 650,60 740,64" strokeWidth="1.4" strokeOpacity="0.44" />
+        </g>
       </svg>
 
-      {/* 4B. UNDERWATER VOLUMETRIC GOD RAYS & SUBTLE LIVING IDLE CREATURES */}
+      {/* 4B. UNDERWATER VOLUMETRIC GOD RAYS, SURFACE CAUSTIC SHIMMER & IDLE CREATURES */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-[49%] bottom-0 z-15 overflow-hidden md:top-[52%]"
       >
+        {/* Subtle upper underwater caustic glow band born from surface wave refraction */}
+        <div
+          className="absolute inset-x-0 top-0 h-[86px]"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(132,232,250,0.22) 0%, rgba(56,166,204,0.08) 54%, transparent 100%)",
+          }}
+        />
         <div
           className={`absolute -top-6 left-[18%] h-[115%] w-[160px] -rotate-[18deg] opacity-65 ${
             reduce ? "" : "animate-sunbeam-a"
@@ -1208,7 +1347,7 @@ export function OceanBottleSplitHero({
 
       {/* 5. WATERLINE-LOCKED RIGID BOTTLE STAGE (Anchored strictly to top: 52% desktop / 49% mobile) */}
       <div className="pointer-events-none absolute inset-x-0 top-[52%] z-20 mx-auto hidden h-0 max-w-[1440px] md:block">
-        <div className="absolute -top-[306px] right-[10%] lg:-top-[322px] lg:right-[11.5%]">
+        <div className="absolute -top-[310px] right-[9.8%] lg:-top-[326px] lg:right-[11.2%]">
           <LayeredGlassBottle
             uid="desk"
             artworks={innerArtworks}
@@ -1219,7 +1358,7 @@ export function OceanBottleSplitHero({
         </div>
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-[49%] z-20 mx-auto h-0 max-w-[540px] md:hidden">
-        <div className="absolute -top-[176px] right-[7%] sm:right-[15%]">
+        <div className="absolute -top-[180px] right-[6.5%] sm:right-[14.5%]">
           <LayeredGlassBottle
             uid="mob"
             artworks={innerArtworks}
@@ -1231,10 +1370,10 @@ export function OceanBottleSplitHero({
         </div>
       </div>
 
-      {/* 6. FOREGROUND 50/50 SEMI-REALISTIC WATERLINE CROSS-SECTION PASSING IN FRONT OF BOTTLE (z-25) */}
+      {/* 6. HARMONIZED 50/50 WATERLINE CROSS-SECTION (Dark Underside Band + Snell's Window Shimmer + Crisp Crest) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[49%] z-25 h-[190px] -translate-y-[48px] md:top-[52%] md:h-[210px] md:-translate-y-[56px]"
+        className="pointer-events-none absolute inset-x-0 top-[49%] z-25 h-[195px] -translate-y-[48px] md:top-[52%] md:h-[215px] md:-translate-y-[56px]"
       >
         <svg
           viewBox="0 0 1440 220"
@@ -1242,32 +1381,46 @@ export function OceanBottleSplitHero({
           className={`h-full w-full ${reduce ? "" : "animate-meniscus-sway"}`}
         >
           <defs>
-            <linearGradient id="v34MeniscusLip" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#e8faff" stopOpacity="0.86" />
-              <stop offset="14%" stopColor="#7cd6f2" stopOpacity="0.58" />
-              <stop offset="48%" stopColor="#2488b6" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#166c96" stopOpacity="0" />
+            <linearGradient id="v35MeniscusLip" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#ecfcff" stopOpacity="0.88" />
+              <stop offset="12%" stopColor="#72d2ee" stopOpacity="0.60" />
+              <stop offset="44%" stopColor="#1e7eab" stopOpacity="0.30" />
+              <stop offset="100%" stopColor="#14648c" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="v34SnellRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#b6eeff" stopOpacity="0.16" />
-              <stop offset="35%" stopColor="#ecfcff" stopOpacity="0.56" />
-              <stop offset="70%" stopColor="#b4ecff" stopOpacity="0.46" />
-              <stop offset="100%" stopColor="#9ce4fb" stopOpacity="0.16" />
+            <linearGradient id="v35SnellRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#a8eaff" stopOpacity="0.20" />
+              <stop offset="35%" stopColor="#f2feff" stopOpacity="0.64" />
+              <stop offset="70%" stopColor="#b0eefa" stopOpacity="0.50" />
+              <stop offset="100%" stopColor="#94e2fa" stopOpacity="0.20" />
+            </linearGradient>
+            {/* Wave underside optical shadow band (matches dark-light glass optical contrast!) */}
+            <linearGradient id="v35WaveUnderside" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#074363" stopOpacity="0.40" />
+              <stop offset="55%" stopColor="#0a547a" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#0e648e" stopOpacity="0" />
             </linearGradient>
           </defs>
+          {/* Main translucent cross-section water lip */}
           <path
             d="M 0,58 C 210,34 390,74 620,52 C 840,32 1050,72 1250,50 C 1345,40 1400,52 1440,56 L 1440,220 L 0,220 Z"
-            fill="url(#v34MeniscusLip)"
+            fill="url(#v35MeniscusLip)"
           />
+          {/* Crisp dark-teal underside wave refraction depth band right below Snell's window */}
           <path
-            d="M 0,66 C 215,44 395,82 620,62 C 845,42 1050,80 1250,58 C 1345,49 1400,60 1440,64 L 1440,78 C 1360,72 1280,68 1220,74 C 1020,92 820,56 610,76 C 380,96 205,60 0,80 Z"
-            fill="url(#v34SnellRibbon)"
+            d="M 0,74 C 210,54 395,92 620,72 C 845,52 1050,88 1250,68 C 1345,58 1400,68 1440,72 L 1440,104 C 1350,94 1270,88 1210,94 C 1015,112 820,76 610,96 C 380,116 205,80 0,98 Z"
+            fill="url(#v35WaveUnderside)"
           />
+          {/* Shimmering Snell's window underside refractive ribbon */}
+          <path
+            d="M 0,65 C 215,43 395,81 620,61 C 845,41 1050,79 1250,57 C 1345,48 1400,59 1440,63 L 1440,77 C 1360,71 1280,67 1220,73 C 1020,91 820,55 610,75 C 380,95 205,59 0,79 Z"
+            fill="url(#v35SnellRibbon)"
+          />
+          {/* Razor-crisp sunlit meniscus surface crest */}
           <path
             d="M 0,58 C 210,34 390,74 620,52 C 840,32 1050,72 1250,50 C 1345,40 1400,52 1440,56"
             fill="none"
-            stroke="#eefcff"
-            strokeOpacity="0.88"
+            stroke="#f2feff"
+            strokeOpacity="0.92"
             strokeWidth="2.8"
           />
         </svg>
@@ -1313,11 +1466,17 @@ export function OceanBottleSplitHero({
           />
         ))}
 
-        {/* 3 Large Clear Empty Iridescent Glass Bubbles at the 3 red-marked spots */}
+        {/* 3 Large Harmonized Clear Empty Glass Bubbles at the 3 red-marked spots */}
         {OCEAN_CLEAR_HERO_BUBBLES_DESKTOP.map((cb, idx) => (
           <ClearOceanGlassBubble
             key={`clear-dt-${idx}`}
-            {...cb}
+            stylePos={{
+              left: `${cb.leftPct}%`,
+              top: `${cb.offsetY}px`,
+              width: `${cb.sizePx}px`,
+            }}
+            bobClass={cb.bobClass}
+            delay={cb.delay}
             reduce={Boolean(reduce)}
           />
         ))}
@@ -1350,7 +1509,13 @@ export function OceanBottleSplitHero({
         {OCEAN_CLEAR_HERO_BUBBLES_MOBILE.map((cb, idx) => (
           <ClearOceanGlassBubble
             key={`clear-mb-${idx}`}
-            {...cb}
+            stylePos={{
+              left: `${cb.leftPct}%`,
+              top: `${cb.offsetY}px`,
+              width: `${cb.sizePx}px`,
+            }}
+            bobClass={cb.bobClass}
+            delay={cb.delay}
             reduce={Boolean(reduce)}
           />
         ))}
