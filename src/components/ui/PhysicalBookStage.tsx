@@ -254,10 +254,10 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
       <div
         className={`relative flex min-h-0 flex-1 flex-col items-center justify-between text-center ${
           isShelf
-            ? "gap-2 px-4 py-5 sm:px-5 sm:py-6"
+            ? "gap-1.5 px-4 py-4 sm:px-5 sm:py-5"
             : compact
-            ? "gap-2 px-5 py-5 sm:px-6 sm:py-6"
-            : "gap-3 px-6 py-7 sm:px-8 sm:py-8"
+            ? "gap-1.5 px-5 py-4 sm:px-6 sm:py-5"
+            : "gap-2 px-6 py-5 sm:px-8 sm:py-6"
         }`}
       >
         <BookCoverCoralAccents variant={variant} />
@@ -306,56 +306,58 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
           <div className="mx-auto mt-2 h-px w-10 bg-[#f5ddb0]/58" />
         </div>
 
-        {/* Center: Deeper Vignette-Faded Cover Artwork (Supports both transparent PNG no-bg & JPG!) */}
+        {/* Center: Tall Rectangular Soft-Faded Cover Artwork (Expands full height between title divider and page count) */}
         <div
           className={`relative z-10 flex min-h-0 w-full flex-1 items-center justify-center ${
-            isShelf ? "px-1 py-0.5" : "px-2 py-1"
+            isShelf ? "px-1 py-0" : "px-1.5 py-0"
           }`}
         >
-          {/* Soft sunlit atmospheric mist behind center artwork */}
+          {/* Subtle rectangular ambient mist behind artwork (matches rectangular fade, zero oval spotlight!) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 62% 58% at 50% 48%, rgba(224,249,255,0.32) 0%, rgba(103,159,182,0) 70%)",
-            }}
+            className="book-cover-art-fade pointer-events-none absolute inset-x-3 inset-y-1 bg-[#e2f9ff]/12"
           />
           <div
             className={`relative flex h-full w-full items-center justify-center ${
               isShelf
-                ? "max-h-[245px] max-w-[235px]"
+                ? "max-w-[260px]"
                 : compact
-                ? "max-h-[220px] max-w-[215px]"
-                : "max-h-[345px] max-w-[325px]"
+                ? "max-w-[245px]"
+                : "max-w-[360px]"
             }`}
           >
             {coverImage ? (
               <div
                 className={`${
                   isPngCover ? "book-cover-art-fade-png" : "book-cover-art-fade"
-                } relative overflow-hidden ${
-                  isRotated ? "aspect-square max-h-full w-full" : "h-full w-full"
-                }`}
-                style={isRotated ? getArtworkRotationStyle(deg) : undefined}
+                } relative flex h-full w-full items-center justify-center overflow-hidden`}
               >
-                <Image
-                  src={coverImage}
-                  alt={chapterTitle}
-                  fill
-                  draggable={false}
-                  sizes={
-                    isShelf
-                      ? "(max-width: 640px) 66vw, 260px"
-                      : "(max-width: 640px) 78vw, 340px"
+                <div
+                  className={
+                    isRotated
+                      ? "relative aspect-square max-h-full w-full"
+                      : "relative h-full w-full"
                   }
-                  unoptimized={isExternalUnoptimizedUrl(coverImage)}
-                  className={`pointer-events-none select-none transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-100 will-change-transform ${
-                    isPngCover
-                      ? "object-contain opacity-[0.95]"
-                      : "object-cover object-[50%_40%] opacity-[0.88]"
-                  }`}
-                />
+                  style={isRotated ? getArtworkRotationStyle(deg) : undefined}
+                >
+                  <Image
+                    src={coverImage}
+                    alt={chapterTitle}
+                    fill
+                    draggable={false}
+                    sizes={
+                      isShelf
+                        ? "(max-width: 640px) 70vw, 280px"
+                        : "(max-width: 640px) 84vw, 380px"
+                    }
+                    unoptimized={isExternalUnoptimizedUrl(coverImage)}
+                    className={`pointer-events-none select-none transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-100 will-change-transform ${
+                      isPngCover
+                        ? "object-contain opacity-[0.95]"
+                        : "object-cover object-[50%_40%] opacity-[0.90]"
+                    }`}
+                  />
+                </div>
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center gap-1.5 text-[#e2f7ff]/70">
