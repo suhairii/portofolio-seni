@@ -156,6 +156,7 @@ const BookVolumeCard = memo(function BookVolumeCard({
             variant={variant}
             hintText={hintText}
             causticIndex={variantIndex}
+            tone={tone}
           />
         </div>
       </button>
@@ -721,6 +722,7 @@ export function SubgroupSliderSection({
                             coverRotation={chapter.coverRotation}
                             pageCount={chapter.items.length}
                             variant="mini"
+                            tone={tone}
                           />
                         </button>
                       </motion.div>
@@ -729,17 +731,27 @@ export function SubgroupSliderSection({
                 </div>
               )}
 
-              {/* STATE A: ALL BOOKS CLOSED ON SHELF (60fps Zero-Lag Isolated Book Cards!) */}
+              {/* STATE A: ALL BOOKS CLOSED ON SHELF (Shared overhead sunbeam pool fuses books & water!) */}
               {bookViewMode === "shelf" && (
-                <div
-                  className={`mx-auto grid gap-7 sm:gap-9 ${
-                    chapters.length === 1
-                      ? "max-w-[340px] grid-cols-1"
-                      : chapters.length === 2
-                      ? "max-w-3xl grid-cols-1 sm:grid-cols-2"
-                      : "max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                  }`}
-                >
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-x-10 -top-12 -bottom-10 -z-10 rounded-[48px]"
+                    style={{
+                      background: isDeep
+                        ? "radial-gradient(ellipse 68% 54% at 50% 24%, rgba(72, 166, 204, 0.16) 0%, rgba(28, 92, 128, 0.08) 54%, transparent 82%)"
+                        : "radial-gradient(ellipse 72% 58% at 50% 22%, rgba(102, 198, 228, 0.22) 0%, rgba(44, 126, 162, 0.10) 56%, transparent 84%)",
+                    }}
+                  />
+                  <div
+                    className={`mx-auto grid gap-7 sm:gap-9 ${
+                      chapters.length === 1
+                        ? "max-w-[340px] grid-cols-1"
+                        : chapters.length === 2
+                        ? "max-w-3xl grid-cols-1 sm:grid-cols-2"
+                        : "max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                    }`}
+                  >
                   {chapters.map((chapter, idx) => (
                     <BookVolumeCard
                       key={chapter.id}
@@ -757,6 +769,7 @@ export function SubgroupSliderSection({
                       onSelect={() => handleSelectShelfBook(idx)}
                     />
                   ))}
+                  </div>
                 </div>
               )}
 

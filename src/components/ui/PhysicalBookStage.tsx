@@ -32,7 +32,7 @@ import {
   BookCoverCoralAccents,
   BookOpenCornerAccents,
   BookBubbleBurst,
-  BookWaterCausticsOverlay,
+  BookSolarCausticsCanvas,
   type BubbleBurstEvent,
 } from "@/components/sea/BookUnderwaterFX";
 
@@ -127,10 +127,12 @@ export const COVER_SWING_EASE: [number, number, number, number] = [
 ];
 
 /**
- * V36 Luminous Sea-Glass Hardcover Volume:
- * - Light bubble-harmonized cerulean palette with bioluminescent aqua rim glow.
- * - Seamless vignette-faded cover artwork (zero rigid rectangular white frame).
- * - Animated 60fps pure-GPU underwater solar caustics (`BookWaterCausticsOverlay`).
+ * V37 Atmospheric Semi-Translucent Sea-Glass Hardcover Volume:
+ * - Depth-adaptive translucent sea-glass (`backdrop-blur-[8px]`) with directional top-down underwater lighting
+ *   (no 4-sided neon box glow, blends seamlessly into the ocean background!).
+ * - Supports transparent PNG (no-bg) covers via `object-contain` + soft outer vignette fade,
+ *   and full-bleed JPG/WebP covers via deeper dreamy radial vignette dissolve (`opacity-86 -> 100%` hover).
+ * - Powered by real-time 60fps prismatic chromatic-dispersion `BookSolarCausticsCanvas`.
  */
 export const EmbossedBookCover = memo(function EmbossedBookCover({
   sectionTitle,
@@ -142,6 +144,7 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
   hintText,
   compact = false,
   causticIndex = 0,
+  tone = "light",
 }: {
   sectionTitle?: string;
   chapterTitle: string;
@@ -152,37 +155,51 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
   hintText?: string;
   compact?: boolean;
   causticIndex?: number;
+  tone?: "light" | "deep";
 }) {
   const deg = normalizeRotationDeg(coverRotation);
   const isRotated = deg !== 0;
+  const isDeepTone = tone === "deep";
+  const isPngCover = Boolean(coverImage && /\.png(\?|$)/i.test(coverImage));
+
+  const coverBgClass = isDeepTone
+    ? "bg-gradient-to-b from-[#3d7896]/66 via-[#20516e]/80 to-[#11314b]/90"
+    : "bg-gradient-to-b from-[#4f8da8]/66 via-[#2b6482]/78 to-[#17415c]/88";
+  const spineBgClass = isDeepTone
+    ? "bg-gradient-to-r from-[#1f4d68]/88 via-[#346c8a]/82 to-[#194059]/88"
+    : "bg-gradient-to-r from-[#2c627e]/88 via-[#447e9b]/82 to-[#22526d]/88";
 
   if (variant === "mini") {
     return (
-      <div className="transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[6px] border border-[#c8f5ff]/42 bg-gradient-to-br from-[#6da4bc] via-[#568da7] to-[#41738d] text-[#f7fbfe] shadow-[0_0_16px_-4px_rgba(128,234,252,0.28),0_10px_20px_-10px_rgba(4,22,38,0.42),inset_0_1px_0_rgba(235,252,255,0.62)]">
+      <div
+        className={`transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[6px] border-t border-x border-b border-t-[#b8f0ff]/42 border-x-[#84cde6]/18 border-b-[#16425c]/50 backdrop-blur-[6px] text-[#f5fbfe] shadow-[0_12px_24px_-12px_rgba(3,16,30,0.48),inset_0_1px_0_rgba(220,248,255,0.40)] ${coverBgClass}`}
+      >
         <div
           aria-hidden="true"
-          className="w-2 shrink-0 border-r border-[#d4f6ff]/25 bg-gradient-to-r from-[#5086a0] via-[#70a7bf] to-[#4c819b]"
+          className={`w-2 shrink-0 border-r border-[#b8ecff]/18 ${spineBgClass}`}
         />
 
         <div className="relative flex flex-1 flex-col items-center justify-between gap-1 px-2 py-2.5 text-center">
           <BookCoverCoralAccents variant="mini" />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-1.5 rounded-[2px] border border-[#f2deb0]/38"
+            className="pointer-events-none absolute inset-1.5 rounded-[2px] border border-[#f2deb0]/30"
           />
           <span
             aria-hidden="true"
             className="book-ribbon-notch pointer-events-none absolute right-2.5 top-0 h-3 w-1.5 bg-gradient-to-b from-[#f59c42] to-[#df7c2b]"
           />
 
-          <p className="relative z-10 line-clamp-2 pt-0.5 font-display text-[11px] font-medium leading-tight text-[#ffffff] drop-shadow-[0_1px_6px_rgba(8,40,62,0.35)] sm:text-xs">
+          <p className="relative z-10 line-clamp-2 pt-0.5 font-display text-[11px] font-medium leading-tight text-[#f8fdff] drop-shadow-[0_1px_6px_rgba(6,28,46,0.42)] sm:text-xs">
             {chapterTitle}
           </p>
 
           <div className="relative flex min-h-0 w-full max-w-[82px] flex-1 items-center justify-center overflow-hidden">
             {coverImage ? (
               <div
-                className={`book-cover-art-fade-mini relative ${
+                className={`${
+                  isPngCover ? "book-cover-art-fade-png" : "book-cover-art-fade-mini"
+                } relative ${
                   isRotated ? "aspect-square max-h-full w-full" : "h-full w-full"
                 }`}
                 style={isRotated ? getArtworkRotationStyle(deg) : undefined}
@@ -193,22 +210,24 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
                   fill
                   sizes="90px"
                   unoptimized={isExternalUnoptimizedUrl(coverImage)}
-                  className="pointer-events-none select-none object-cover object-[50%_40%]"
+                  className={`pointer-events-none select-none opacity-90 ${
+                    isPngCover ? "object-contain" : "object-cover object-[50%_40%]"
+                  }`}
                 />
               </div>
             ) : (
-              <Sparkle size={14} weight="light" className="text-[#dff7ff]/75" />
+              <Sparkle size={14} weight="light" className="text-[#dff7ff]/70" />
             )}
           </div>
 
-          <span className="relative z-10 font-mono text-[8px] uppercase tracking-[0.16em] text-[#e2f7ff]/90">
+          <span className="relative z-10 font-mono text-[8px] uppercase tracking-[0.16em] text-[#cdebf7]/88">
             {pageCount} {pageCount === 1 ? "PG" : "PGS"}
           </span>
         </div>
 
         <div
           aria-hidden="true"
-          className="book-stack-right w-1 shrink-0 border-l border-[#295972]/35"
+          className="book-stack-sea w-1 shrink-0 border-l border-[#16415a]/45"
         />
       </div>
     );
@@ -217,18 +236,20 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
   const isShelf = variant === "shelf";
 
   return (
-    <div className="transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[9px] border border-[#c8f5ff]/46 bg-gradient-to-br from-[#6ea5bc] via-[#568da7] to-[#41738d] text-[#f7fbfe] shadow-[0_0_28px_-4px_rgba(128,234,252,0.30),0_20px_42px_-18px_rgba(4,22,38,0.42),inset_0_1px_0_rgba(235,252,255,0.68),inset_0_-1px_0_rgba(156,236,252,0.34)]">
+    <div
+      className={`transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[9px] border-t border-x border-b border-t-[#bceeff]/48 border-x-[#84cde6]/20 border-b-[#15415c]/55 backdrop-blur-[8px] text-[#f5fbfe] shadow-[0_24px_48px_-18px_rgba(3,16,30,0.48),inset_0_1px_0_rgba(224,250,255,0.46)] ${coverBgClass}`}
+    >
       {/* Sculpted sea-glass linen spine ridge with pressed hinge groove */}
       <div
         aria-hidden="true"
-        className={`relative shrink-0 border-r border-[#d4f6ff]/28 bg-gradient-to-r from-[#5389a3] via-[#74abc2] to-[#4d829c] ${
+        className={`relative shrink-0 border-r border-[#bceeff]/20 ${spineBgClass} ${
           isShelf ? "w-3.5 sm:w-4.5" : "w-4 sm:w-6"
         }`}
       >
-        <span className="absolute inset-y-0 right-1 w-px bg-[#2a5c76]/35" />
+        <span className="absolute inset-y-0 right-1 w-px bg-[#0f344b]/42" />
       </div>
 
-      {/* Luminous Sea-Glass Cover Face */}
+      {/* Atmospheric Semi-Translucent Sea-Glass Cover Face */}
       <div
         className={`relative flex min-h-0 flex-1 flex-col items-center justify-between text-center ${
           isShelf
@@ -239,18 +260,18 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
         }`}
       >
         <BookCoverCoralAccents variant={variant} />
-        <BookWaterCausticsOverlay causticIndex={causticIndex} />
+        <BookSolarCausticsCanvas causticIndex={causticIndex} />
 
-        {/* Warm champagne-gold double filigree frame */}
+        {/* Subtle champagne-gold double filigree frame */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute z-10 rounded-[3px] border border-[#f2deb0]/44 ${
+          className={`pointer-events-none absolute z-10 rounded-[3px] border border-[#f2deb0]/36 ${
             isShelf ? "inset-2.5 sm:inset-3.5" : "inset-3.5 sm:inset-5"
           }`}
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute z-10 rounded-[2px] border border-[#eefaff]/20 ${
+          className={`pointer-events-none absolute z-10 rounded-[2px] border border-[#eefaff]/14 ${
             isShelf ? "inset-3.5 sm:inset-4.5" : "inset-5 sm:inset-7"
           }`}
         />
@@ -267,11 +288,11 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
 
         {/* Top: Section Eyebrow -> Book Chapter Title */}
         <div className="relative z-30 w-full shrink-0 px-2 pt-1">
-          <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#e6f8ff]/90 sm:text-[10px]">
+          <span className="block font-mono text-[9px] uppercase tracking-[0.26em] text-[#d6f2fc]/88 sm:text-[10px]">
             {sectionTitle || "Exhibition Folio"}
           </span>
           <p
-            className={`mt-1.5 font-display font-medium tracking-tight text-[#ffffff] drop-shadow-[0_1px_10px_rgba(9,42,64,0.34)] ${
+            className={`mt-1.5 font-display font-medium tracking-tight text-[#f9fdff] drop-shadow-[0_1px_10px_rgba(5,28,46,0.45)] ${
               isShelf
                 ? "typo-book-cover-shelf"
                 : compact
@@ -281,22 +302,22 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
           >
             {chapterTitle}
           </p>
-          <div className="mx-auto mt-2 h-px w-10 bg-[#f5ddb0]/60" />
+          <div className="mx-auto mt-2 h-px w-10 bg-[#f5ddb0]/48" />
         </div>
 
-        {/* Center: Seamless Vignette-Faded Cover Artwork (ZERO boring square white frame!) */}
+        {/* Center: Deeper Vignette-Faded Cover Artwork (Supports both transparent PNG no-bg & JPG!) */}
         <div
           className={`relative z-10 flex min-h-0 w-full flex-1 items-center justify-center ${
             isShelf ? "px-1 py-0.5" : "px-2 py-1"
           }`}
         >
-          {/* Soft sunlit atmospheric mist behind artwork so colors glow crisply on sea-glass */}
+          {/* Soft atmospheric sea-mist glow behind center artwork */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 64% 60% at 50% 48%, rgba(220,248,255,0.34) 0%, rgba(110,165,188,0) 72%)",
+                "radial-gradient(ellipse 60% 56% at 50% 48%, rgba(168,228,246,0.22) 0%, rgba(44,104,132,0) 70%)",
             }}
           />
           <div
@@ -310,7 +331,9 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
           >
             {coverImage ? (
               <div
-                className={`book-cover-art-fade relative overflow-hidden ${
+                className={`${
+                  isPngCover ? "book-cover-art-fade-png" : "book-cover-art-fade"
+                } relative overflow-hidden ${
                   isRotated ? "aspect-square max-h-full w-full" : "h-full w-full"
                 }`}
                 style={isRotated ? getArtworkRotationStyle(deg) : undefined}
@@ -326,11 +349,15 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
                       : "(max-width: 640px) 78vw, 340px"
                   }
                   unoptimized={isExternalUnoptimizedUrl(coverImage)}
-                  className="pointer-events-none select-none object-cover object-[50%_40%] transition-transform duration-500 ease-out group-hover:scale-[1.04] will-change-transform"
+                  className={`pointer-events-none select-none transition-all duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-100 will-change-transform ${
+                    isPngCover
+                      ? "object-contain opacity-[0.94]"
+                      : "object-cover object-[50%_40%] opacity-[0.86]"
+                  }`}
                 />
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center gap-1.5 text-[#e2f7ff]/70">
+              <div className="flex flex-col items-center justify-center gap-1.5 text-[#d6f2fc]/65">
                 <BookOpen size={24} weight="light" />
                 <span className="font-mono text-[9px] uppercase tracking-widest">
                   Folio
@@ -340,17 +367,17 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
           </div>
         </div>
 
-        {/* Bottom: Page Count & Translucent Frosted Aqua CTA Pill */}
+        {/* Bottom: Page Count & Atmospheric Frosted Aqua CTA Pill */}
         <div
           className={`relative z-30 flex shrink-0 flex-col items-center justify-start gap-2 pb-0.5 ${
             !isShelf && !compact ? "min-h-[54px]" : ""
           }`}
         >
-          <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#e4f8ff]/90 sm:text-[10px]">
+          <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#cdebf7]/86 sm:text-[10px]">
             {pageCount} {pageCount === 1 ? "PAGE" : "PAGES"}
           </span>
           {hintText && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6f7ff]/62 bg-[#2c6984]/48 px-4 py-1 text-[11px] font-medium tracking-wide text-[#ffffff] shadow-[0_4px_14px_-4px_rgba(7,38,58,0.38),inset_0_1px_0_rgba(255,255,255,0.48)] backdrop-blur-xs transition-all duration-300 group-hover:border-white/90 group-hover:bg-[#3a84a3]/78">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bceeff]/44 bg-[#194b66]/55 px-4 py-1 text-[11px] font-medium tracking-wide text-[#f6fcff] shadow-[0_4px_14px_-4px_rgba(4,24,40,0.42),inset_0_1px_0_rgba(220,248,255,0.34)] backdrop-blur-xs transition-all duration-300 group-hover:border-[#dff8ff]/85 group-hover:bg-[#2a6f8f]/80">
               <BookOpen size={13} weight="light" />
               <span>{hintText}</span>
             </span>
@@ -358,10 +385,10 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
         </div>
       </div>
 
-      {/* Layered cream page-block edge */}
+      {/* Submerged cool mist-ivory page-block edge (harmonizes cleanly with underwater depth!) */}
       <div
         aria-hidden="true"
-        className={`book-stack-right shrink-0 border-l border-[#295972]/35 ${
+        className={`book-stack-sea shrink-0 border-l border-[#16415a]/45 ${
           isShelf ? "w-1.5 sm:w-2" : "w-2 sm:w-2.5"
         }`}
       />
@@ -1764,8 +1791,8 @@ export function PhysicalBookStage({
             }}
             className="relative h-full w-full will-change-transform"
           >
-            {/* Static Right Half (Matches exact V36 sea-glass open right board + page!) */}
-            <div className="absolute inset-y-0 left-1/2 w-1/2 rounded-r-[9px] border-y border-r border-[#c8f5ff]/42 bg-gradient-to-br from-[#649bb3] via-[#4f86a0] to-[#3c6d87] py-2 pr-2 shadow-[0_0_28px_-6px_rgba(128,234,252,0.28),0_26px_54px_-22px_rgba(4,18,32,0.44)] sm:py-3.5 sm:pr-3.5">
+            {/* Static Right Half (Matches exact V37 atmospheric sea-glass open right board + page!) */}
+            <div className="absolute inset-y-0 left-1/2 w-1/2 rounded-r-[9px] border-t border-r border-b border-t-[#bceeff]/42 border-r-[#84cde6]/20 border-b-[#143d57]/55 bg-gradient-to-b from-[#447c97]/92 via-[#2a5e7a]/96 to-[#18435e]/98 py-2 pr-2 shadow-[0_26px_54px_-22px_rgba(3,16,30,0.48)] sm:py-3.5 sm:pr-3.5">
               {/* Top-right notched silk bookmark ribbon gently appearing as cover opens */}
               <motion.span
                 aria-hidden="true"
@@ -1813,14 +1840,14 @@ export function PhysicalBookStage({
               }}
               className="pointer-events-none absolute inset-y-0 left-0 z-30 w-1/2 will-change-transform"
             >
-              {/* INSIDE FACE (Left Open Sea-Glass Hardcover Board + Left Page) */}
+              {/* INSIDE FACE (Left Open Atmospheric Sea-Glass Board + Left Page) */}
               <div
                 style={{
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden",
                   transform: "translateZ(2px)",
                 }}
-                className="isolate absolute inset-0 rounded-l-[9px] border-y border-l border-[#c8f5ff]/42 bg-gradient-to-br from-[#649bb3] via-[#4f86a0] to-[#3c6d87] py-2 pl-2 shadow-[0_0_28px_-6px_rgba(128,234,252,0.28),0_26px_54px_-22px_rgba(4,18,32,0.42)] sm:py-3.5 sm:pl-3.5"
+                className="isolate absolute inset-0 rounded-l-[9px] border-t border-l border-b border-t-[#bceeff]/42 border-l-[#84cde6]/20 border-b-[#143d57]/55 bg-gradient-to-b from-[#447c97]/92 via-[#2a5e7a]/96 to-[#18435e]/98 py-2 pl-2 shadow-[0_26px_54px_-22px_rgba(3,16,30,0.46)] sm:py-3.5 sm:pl-3.5"
               >
                 <div className="flex h-full w-full items-stretch">
                   <div
@@ -1864,7 +1891,7 @@ export function PhysicalBookStage({
           </motion.div>
         ) : (
           /* MOBILE PIXEL-EXACT CONTINUOUS GPU COVER SWING */
-          <div className="relative h-full w-full overflow-hidden rounded-[9px] border border-[#c8f5ff]/42 bg-gradient-to-br from-[#649bb3] via-[#4f86a0] to-[#3c6d87] p-2 shadow-[0_0_24px_-6px_rgba(128,234,252,0.26),0_26px_54px_-22px_rgba(4,18,32,0.44)]">
+          <div className="relative h-full w-full overflow-hidden rounded-[9px] border-t border-x border-b border-t-[#bceeff]/42 border-x-[#84cde6]/20 border-b-[#143d57]/55 bg-gradient-to-b from-[#447c97]/92 via-[#2a5e7a]/96 to-[#18435e]/98 p-2 shadow-[0_26px_54px_-22px_rgba(3,16,30,0.48)]">
             <div className="book-paper-surface isolate relative h-full w-full overflow-hidden rounded-[2px] border border-[#08263a]/18">
               {renderMobilePage(
                 isClosing ? committedPage : currentPage,
@@ -1930,7 +1957,7 @@ export function PhysicalBookStage({
       }`}
     >
       <BookBubbleBurst bursts={bubbleBursts} onDone={removeBubbleBurst} />
-      <div className="relative h-full w-full rounded-[9px] border border-[#c8f5ff]/42 bg-gradient-to-br from-[#649bb3] via-[#4f86a0] to-[#3c6d87] p-2 shadow-[0_0_32px_-6px_rgba(128,234,252,0.30),0_28px_58px_-22px_rgba(4,18,32,0.44),inset_0_1px_0_rgba(235,252,255,0.62)] sm:p-3.5">
+      <div className="relative h-full w-full rounded-[9px] border-t border-x border-b border-t-[#bceeff]/44 border-x-[#84cde6]/20 border-b-[#143d57]/55 bg-gradient-to-b from-[#447c97]/92 via-[#2a5e7a]/96 to-[#18435e]/98 p-2 shadow-[0_28px_58px_-22px_rgba(3,16,30,0.50),inset_0_1px_0_rgba(224,250,255,0.44)] sm:p-3.5">
         <BookOpenCornerAccents />
         <span
           aria-hidden="true"

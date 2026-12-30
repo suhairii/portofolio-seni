@@ -43,7 +43,7 @@ import {
   getArtworkRotationStyle,
   normalizeRotationDeg,
 } from "@/lib/rotation";
-import { prepareArtworkImage } from "@/lib/image-client";
+import { prepareBookCoverPng } from "@/lib/image-client";
 
 interface SectionsManagerProps {
   site: SiteSettings;
@@ -312,9 +312,9 @@ export function SectionsManager({
     const key = `${sectionId}:${groupId}`;
     setUploadingCoverKey(key);
     try {
-      const prepared = await prepareArtworkImage(file);
+      const pngFile = await prepareBookCoverPng(file);
       const fd = new FormData();
-      fd.append("file", prepared.file);
+      fd.append("file", pngFile);
       const res = await fetch("/api/studio/upload", {
         method: "POST",
         body: fd,
@@ -322,7 +322,15 @@ export function SectionsManager({
       const data = (await res.json()) as { url?: string; error?: string };
       if (res.ok && data.url) {
         updateGroup(sectionId, groupId, { coverImage: data.url });
+      } else if (data.error) {
+        window.alert(data.error);
       }
+    } catch (err) {
+      window.alert(
+        err instanceof Error
+          ? err.message
+          : "Please upload a valid transparent PNG (.png) file."
+      );
     } finally {
       setUploadingCoverKey(null);
     }
@@ -1060,10 +1068,13 @@ export function SectionsManager({
                                     </select>
                                   </div>
 
-                                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#136d5f]/30 bg-[#edf7f4] px-2.5 py-1 text-[10px] font-semibold text-[#136d5f] hover:bg-[#dcefe9]">
+                                  <label
+                                    title="Upload transparent PNG (no-bg) cover image. Soft fade frame is applied automatically."
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#136d5f]/30 bg-[#edf7f4] px-2.5 py-1 text-[10px] font-semibold text-[#136d5f] hover:bg-[#dcefe9]"
+                                  >
                                     <input
                                       type="file"
-                                      accept="image/jpeg,image/png,image/webp,image/avif"
+                                      accept="image/png,.png"
                                       className="hidden"
                                       disabled={isUploadingCover}
                                       onChange={(e) => {
@@ -1084,7 +1095,7 @@ export function SectionsManager({
                                           size={11}
                                           className="animate-spin"
                                         />
-                                        <span>Uploading...</span>
+                                        <span>Uploading PNG...</span>
                                       </>
                                     ) : (
                                       <>
@@ -1092,11 +1103,14 @@ export function SectionsManager({
                                           size={11}
                                           weight="bold"
                                         />
-                                        <span>Upload Cover</span>
+                                        <span>Upload PNG Cover</span>
                                       </>
                                     )}
                                   </label>
                                 </div>
+                                <p className="mt-1 text-[10px] text-[#456761]">
+                                  Transparent PNG (no-bg) supported · Auto soft-fade frame
+                                </p>
                               </div>
                             );
                           })}

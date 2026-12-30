@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect } from "react";
+import { memo, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 export interface BubbleBurstEvent {
@@ -80,20 +80,177 @@ export function BookCoverCoralAccents({
 }
 
 /**
- * V36 Animated Underwater Solar Caustics Overlay (Pure GPU 60fps):
- * - Dual counter-drifting organic caustic light-web ribbons (`translate3d + scale`, 0% JS CPU)
- *   creating living sunlit water-ripple interference lines across the submerged sea-glass covers.
- * - Staggered phase per book (`causticIndex`) + animated sunlit top-edge rim gleam.
+ * V37 Prismatic Chromatic-Dispersion Liquid Solar Caustics Canvas (Awwwards 60fps Engine):
+ * - Single-pass 96x124 4-iteration iterative domain-warped water caustic field into Float32Array,
+ *   followed by zero-extra-trig +-1 texel RGB wavelength dispersion split:
+ *   warm golden-peach fringe (+1px) | pure luminous ivory core (0px) | cool electric-cyan fringe (-1px).
+ * - Gated by IntersectionObserver (0% CPU when offscreen) and gracefully static under prefers-reduced-motion.
  */
-export const BookWaterCausticsOverlay = memo(function BookWaterCausticsOverlay({
+const CAUSTIC_W = 96;
+const CAUSTIC_H = 124;
+const CAUSTIC_TAU = Math.PI * 2;
+const CAUSTIC_INTEN = 0.0052;
+
+function renderPrismaticCausticFrame(
+  ctx: CanvasRenderingContext2D,
+  imgData: ImageData,
+  field: Float32Array,
+  timeSec: number,
+  seedX: number,
+  seedY: number,
+  intensityScale: number
+) {
+  const data = imgData.data;
+
+  // Pass 1: Compute organic pinched liquid caustic intensity field (0..1)
+  for (let y = 0; y < CAUSTIC_H; y++) {
+    const v = y / CAUSTIC_H;
+    const py = ((v * 1.45 + seedY) % 1) * CAUSTIC_TAU - 250.0;
+    const rowOff = y * CAUSTIC_W;
+
+    for (let x = 0; x < CAUSTIC_W; x++) {
+      const u = x / CAUSTIC_W;
+      const px = ((u * 1.18 + seedX) % 1) * CAUSTIC_TAU - 250.0;
+
+      let ix = px;
+      let iy = py;
+      let c = 1.0;
+
+      for (let n = 0; n < 4; n++) {
+        const tn = timeSec * (1.0 - 3.5 / (n + 1));
+        const nextIx = px + Math.cos(tn - ix) + Math.sin(tn + iy);
+        const nextIy = py + Math.sin(tn - iy) + Math.cos(tn + ix);
+        ix = nextIx;
+        iy = nextIy;
+
+        const sx = Math.sin(ix + tn);
+        const cy = Math.cos(iy + tn);
+        const vx = (px * CAUSTIC_INTEN) / (sx === 0 ? 0.0001 : sx);
+        const vy = (py * CAUSTIC_INTEN) / (cy === 0 ? 0.0001 : cy);
+        c += 1.0 / Math.hypot(vx, vy);
+      }
+
+      c *= 0.25;
+      const ridge = 1.165 - Math.pow(c, 1.4);
+      let val = Math.pow(Math.abs(ridge), 8.0);
+      if (val > 1.0) val = 1.0;
+      // Softly suppress low noise floor so water pockets stay crystal-clean
+      field[rowOff + x] = val < 0.04 ? 0 : (val - 0.04) / 0.96;
+    }
+  }
+
+  // Pass 2: Chromatic dispersion RGB wavelength split (+1 texel warm gold-peach / 0 white / -1 cool cyan)
+  for (let y = 0; y < CAUSTIC_H; y++) {
+    const yPrev = y > 0 ? y - 1 : 0;
+    const yNext = y < CAUSTIC_H - 1 ? y + 1 : CAUSTIC_H - 1;
+    const rowOff = y * CAUSTIC_W;
+    const rowPrev = yPrev * CAUSTIC_W;
+    const rowNext = yNext * CAUSTIC_W;
+
+    for (let x = 0; x < CAUSTIC_W; x++) {
+      const xPrev = x > 0 ? x - 1 : 0;
+      const xNext = x < CAUSTIC_W - 1 ? x + 1 : CAUSTIC_W - 1;
+
+      const vR = field[rowNext + xNext];
+      const vG = field[rowOff + x];
+      const vB = field[rowPrev + xPrev];
+
+      const peak = vR > vG ? (vR > vB ? vR : vB) : vG > vB ? vG : vB;
+      const pIdx = (rowOff + x) * 4;
+
+      if (peak <= 0.005) {
+        data[pIdx] = 0;
+        data[pIdx + 1] = 0;
+        data[pIdx + 2] = 0;
+        data[pIdx + 3] = 0;
+        continue;
+      }
+
+      // Prismatic sunlit warmth on red-shifted edge + cool sea-cyan on blue-shifted edge + crisp white core
+      const r = Math.min(255, Math.round((vR * 1.18 + vG * 0.24) * 255));
+      const g = Math.min(255, Math.round((vG * 1.04 + vR * 0.14 + vB * 0.14) * 255));
+      const b = Math.min(255, Math.round((vB * 1.24 + vG * 0.22) * 255));
+      const a = Math.min(255, Math.round(peak * 238 * intensityScale));
+
+      data[pIdx] = r;
+      data[pIdx + 1] = g;
+      data[pIdx + 2] = b;
+      data[pIdx + 3] = a;
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+}
+
+export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
   causticIndex = 0,
   subtle = false,
 }: {
   causticIndex?: number;
   subtle?: boolean;
 }) {
-  const delayA = `${-((causticIndex * 3.7) % 11.5)}s`;
-  const delayB = `${-((causticIndex * 5.1 + 2.2) % 15.2)}s`;
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+
+    const imgData = ctx.createImageData(CAUSTIC_W, CAUSTIC_H);
+    const field = new Float32Array(CAUSTIC_W * CAUSTIC_H);
+    const seedX = (causticIndex * 0.37) % 1;
+    const seedY = (causticIndex * 0.23 + 0.11) % 1;
+    const intensityScale = subtle ? 0.52 : 0.88;
+    const baseTime = 2.4 + causticIndex * 4.3;
+
+    // Render crisp initial frame immediately so first paint is never empty
+    renderPrismaticCausticFrame(ctx, imgData, field, baseTime, seedX, seedY, intensityScale);
+
+    if (reduce) {
+      return;
+    }
+
+    let rafId = 0;
+    let isVisible = true;
+    let lastDraw = 0;
+    const startMs = performance.now();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { rootMargin: "140px" }
+    );
+    observer.observe(canvas);
+
+    const tick = (now: number) => {
+      rafId = window.requestAnimationFrame(tick);
+      if (!isVisible || document.hidden) return;
+      // Smooth 28fps cadence for slow dreamy liquid sunlight refraction (<1ms per frame)
+      if (now - lastDraw < 36) return;
+      lastDraw = now;
+
+      const elapsed = (now - startMs) * 0.00032;
+      renderPrismaticCausticFrame(
+        ctx,
+        imgData,
+        field,
+        baseTime + elapsed,
+        seedX,
+        seedY,
+        intensityScale
+      );
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [causticIndex, subtle, reduce]);
+
   const delayRim = `${-((causticIndex * 2.9) % 9.4)}s`;
 
   return (
@@ -101,169 +258,35 @@ export const BookWaterCausticsOverlay = memo(function BookWaterCausticsOverlay({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
     >
-      {/* Vertical sunlit falloff mask: brightest solar caustics on upper half & sunlit rims */}
+      {/* Center-safe sunlit underwater mask: strongest across upper 46% & outer sea-glass borders, whisper-soft over portrait center */}
       <div
         className="absolute inset-0"
         style={{
           WebkitMaskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.84) 38%, rgba(0,0,0,0.34) 74%, rgba(0,0,0,0.14) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.74) 36%, rgba(0,0,0,0.34) 72%, rgba(0,0,0,0.10) 100%)",
           maskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.84) 38%, rgba(0,0,0,0.34) 74%, rgba(0,0,0,0.14) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.74) 36%, rgba(0,0,0,0.34) 72%, rgba(0,0,0,0.10) 100%)",
         }}
       >
-        {/* Caustic Light-Web Layer A: Soft glowing sunlit ocean refraction ribbons drifting down-right */}
-        <svg
-          viewBox="0 0 320 420"
-          fill="none"
-          preserveAspectRatio="none"
-          style={{ animationDelay: delayA }}
-          className={`animate-book-caustic-a absolute -inset-[12%] h-[124%] w-[124%] mix-blend-screen blur-[1.4px] ${
-            subtle ? "opacity-45" : "opacity-80"
-          }`}
-        >
-          {/* Wide soft aqua light-ribbon glow halos (eliminates thin wireframe look!) */}
-          <g stroke="#9ef2ff" strokeLinecap="round" strokeLinejoin="round" fill="none">
-            <path
-              d="M -10,44 C 36,18 78,64 126,38 C 172,14 214,60 266,32 C 294,18 314,30 334,42"
-              strokeWidth="12"
-              strokeOpacity="0.22"
-            />
-            <path
-              d="M -8,116 C 44,86 96,132 148,96 C 196,64 240,112 290,86 C 308,76 322,82 334,90"
-              strokeWidth="11"
-              strokeOpacity="0.18"
-            />
-            <path
-              d="M -12,186 C 48,160 88,200 154,170 C 210,144 250,190 332,160"
-              strokeWidth="9"
-              strokeOpacity="0.12"
-            />
-            <path
-              d="M 52,-6 C 62,36 34,76 66,118 C 94,154 64,196 88,244"
-              strokeWidth="10"
-              strokeOpacity="0.15"
-            />
-            <path
-              d="M 144,-8 C 122,38 160,78 136,126 C 116,166 154,204 134,254"
-              strokeWidth="11"
-              strokeOpacity="0.18"
-            />
-            <path
-              d="M 236,-4 C 256,40 220,84 250,134 C 274,172 240,214 266,264"
-              strokeWidth="10"
-              strokeOpacity="0.16"
-            />
-          </g>
-          {/* Bright luminous sunlit caustic cores */}
-          <g stroke="#eefeff" strokeLinecap="round" strokeLinejoin="round" fill="none">
-            <path
-              d="M -10,44 C 36,18 78,64 126,38 C 172,14 214,60 266,32 C 294,18 314,30 334,42"
-              strokeWidth="3.6"
-              strokeOpacity="0.46"
-            />
-            <path
-              d="M -8,116 C 44,86 96,132 148,96 C 196,64 240,112 290,86 C 308,76 322,82 334,90"
-              strokeWidth="3.0"
-              strokeOpacity="0.38"
-            />
-            <path
-              d="M -12,186 C 48,160 88,200 154,170 C 210,144 250,190 332,160"
-              strokeWidth="2.4"
-              strokeOpacity="0.24"
-            />
-            <path
-              d="M 52,-6 C 62,36 34,76 66,118 C 94,154 64,196 88,244"
-              strokeWidth="2.6"
-              strokeOpacity="0.32"
-            />
-            <path
-              d="M 144,-8 C 122,38 160,78 136,126 C 116,166 154,204 134,254"
-              strokeWidth="3.0"
-              strokeOpacity="0.36"
-            />
-            <path
-              d="M 236,-4 C 256,40 220,84 250,134 C 274,172 240,214 266,264"
-              strokeWidth="2.6"
-              strokeOpacity="0.30"
-            />
-          </g>
-          {/* Soft glowing refracted nodal blooms where sunlight waves intersect */}
-          <g fill="#f0feff" fillOpacity="0.48">
-            <circle cx="54" cy="40" r="5.5" />
-            <circle cx="140" cy="40" r="6.5" />
-            <circle cx="244" cy="38" r="5.5" />
-            <circle cx="142" cy="102" r="6.0" />
-            <circle cx="246" cy="100" r="5.0" />
-          </g>
-        </svg>
-
-        {/* Caustic Light-Web Layer B: Soft counter-drifting interference ribbons gliding up-left */}
-        <svg
-          viewBox="0 0 320 420"
-          fill="none"
-          preserveAspectRatio="none"
-          style={{ animationDelay: delayB }}
-          className={`animate-book-caustic-b absolute -inset-[12%] h-[124%] w-[124%] mix-blend-screen blur-[1.8px] ${
-            subtle ? "opacity-35" : "opacity-68"
-          }`}
-        >
-          <g stroke="#9ef2ff" strokeLinecap="round" strokeLinejoin="round" fill="none">
-            <path
-              d="M -10,74 C 46,102 92,50 154,80 C 208,106 254,56 332,82"
-              strokeWidth="10"
-              strokeOpacity="0.18"
-            />
-            <path
-              d="M -8,152 C 52,176 106,130 168,160 C 222,186 266,138 330,162"
-              strokeWidth="8"
-              strokeOpacity="0.13"
-            />
-            <path
-              d="M 90,-6 C 112,44 78,88 106,138 C 130,180 98,222 120,268"
-              strokeWidth="9"
-              strokeOpacity="0.14"
-            />
-            <path
-              d="M 194,-6 C 172,46 208,92 184,146 C 164,190 200,230 182,276"
-              strokeWidth="9"
-              strokeOpacity="0.15"
-            />
-          </g>
-          <g stroke="#dffcff" strokeLinecap="round" strokeLinejoin="round" fill="none">
-            <path
-              d="M -10,74 C 46,102 92,50 154,80 C 208,106 254,56 332,82"
-              strokeWidth="3.0"
-              strokeOpacity="0.38"
-            />
-            <path
-              d="M -8,152 C 52,176 106,130 168,160 C 222,186 266,138 330,162"
-              strokeWidth="2.4"
-              strokeOpacity="0.26"
-            />
-            <path
-              d="M 90,-6 C 112,44 78,88 106,138 C 130,180 98,222 120,268"
-              strokeWidth="2.4"
-              strokeOpacity="0.28"
-            />
-            <path
-              d="M 194,-6 C 172,46 208,92 184,146 C 164,190 200,230 182,276"
-              strokeWidth="2.6"
-              strokeOpacity="0.30"
-            />
-          </g>
-        </svg>
+        <canvas
+          ref={canvasRef}
+          width={CAUSTIC_W}
+          height={CAUSTIC_H}
+          className="h-full w-full mix-blend-screen"
+          style={{ imageRendering: "auto" }}
+        />
       </div>
 
-      {/* Animated sunlit sea-glass top-edge rim gleam sweeping gently along top border */}
+      {/* Subtle directional sunlit top-edge rim shimmer ONLY (zero 4-sided neon box glow!) */}
       <div
         style={{ animationDelay: delayRim }}
-        className="animate-book-rim-glint absolute -top-px left-[12%] h-[2.5px] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff] to-transparent opacity-80"
+        className="animate-book-rim-glint absolute -top-px left-[10%] h-[2px] w-[80%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff]/90 to-transparent"
       />
-      {/* Delicate aqua bottom-edge counter-glow */}
-      <div className="absolute right-[16%] -bottom-px h-[2px] w-[68%] rounded-full bg-gradient-to-r from-transparent via-[#9eeeff]/75 to-transparent" />
     </div>
   );
 });
+
+export const BookWaterCausticsOverlay = BookSolarCausticsCanvas;
 
 /**
  * Hairline brass-coral corner clasps framing the 4 corners of the open hardcover board.

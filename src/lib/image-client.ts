@@ -324,3 +324,61 @@ export async function prepareArtworkImage(file: File): Promise<PreparedImage> {
     URL.revokeObjectURL(objectUrl);
   }
 }
+
+/**
+ * Prepares a transparent (no-bg) PNG book cover for /studio upload:
+ * - Strictly preserves 100% PNG alpha transparency (never converts to JPEG/WebP, never fills white).
+ * - Files <= 1600px and <= 3.8MB are uploaded completely untouched.
+ */
+export async function prepareBookCoverPng(file: File): Promise<File> {
+  const isPng =
+    file.type === "image/png" || /\.png$/i.test(file.name);
+  if (!isPng) {
+    throw new Error("Please select a transparent PNG (.png) file for the book cover.");
+  }
+
+  const maxEdge = 1600;
+  const maxBytes = 3.8 * 1024 * 1024;
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not read PNG file."));
+      el.src = objectUrl;
+    });
+
+    const width = img.naturalWidth || 1;
+    const height = img.naturalHeight || 1;
+
+    if (Math.max(width, height) <= maxEdge && file.size <= maxBytes) {
+      return file;
+    }
+
+    const scale = Math.min(1, maxEdge / Math.max(width, height));
+    const targetW = Math.max(1, Math.round(width * scale));
+    const targetH = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.clearRect(0, 0, targetW, targetH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png")
+    );
+    if (!blob) return file;
+
+    const baseName = file.name.replace(/\.[^/.]+$/, "") || "book-cover";
+    return new File([blob], `${baseName}.png`, { type: "image/png" });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
