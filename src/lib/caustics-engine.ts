@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * V41 Shared Seamless WebGL1 Ultra-Thin Pure Water Caustics Engine:
- * - Uses Inigo Quilez 2-pass exact perpendicular border distance on a low-frequency,
- *   organically wave-warped periodic field (3x3 + 4x4 dual layer).
- * - Produces razor-thin (~1.2-2px) continuous, curved, silky sunlit-aqua water veins
- *   with delicate Y-junction focal glints (zero spiderweb, zero fat blobs, zero chromatic smear).
+ * V42 Shared Seamless WebGL1 Awwwards Ultra-Thin Water Caustics Engine:
+ * - Uses 2-octave periodic liquid curl-warp + Inigo Quilez 2-pass exact perpendicular border
+ *   distance with polynomial smooth-min (smin) Y-cusp rounding for fluid S-curved organic water veins.
+ * - Optical wave-focus thickness/luminance modulation + zero-cost directional sunlit trailing aqua sheen
+ *   (pure sunlit aqua -> pearl white, zero chromatic orange smear, zero spiderweb).
  * - Single shared 512x512 offscreen WebGL1 canvas with IntersectionObserver auto-sleep (0% offscreen cost).
  */
 
@@ -28,7 +28,7 @@ void main() {
 }
 `;
 
-// Seamless 512x512 ultra-thin pure water caustics (organic wave-warped IQ exact-border ridges, zero chromatic)
+// Seamless 512x512 V42 Awwwards ultra-thin S-curved pure water caustics (smin Y-cusps + directional aqua sheen)
 const FRAGMENT_SHADER_SRC = `
 precision mediump float;
 varying vec2 v_uv;
@@ -43,17 +43,27 @@ vec2 hash2Periodic(vec2 p, float period) {
   return fract((p3.xx + p3.yz) * p3.zy);
 }
 
-// Smooth periodic water swell warp so every ridge curves like real liquid water (zero straight polygons)
+// Polynomial smooth-min to fillet sharp 3-way polygon corners into soft optical liquid Y-cusps
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// 2-octave periodic liquid curl-warp so every water vein bends into graceful S-curves (zero straight segments)
 vec2 waveWarp(vec2 uv, float t, float amp) {
   float ax = uv.x * TAU;
   float ay = uv.y * TAU;
-  float wx = amp * sin(ay + t * 0.36) + (amp * 0.48) * cos(ax * 2.0 - ay + t * 0.24);
-  float wy = amp * cos(ax - t * 0.32) + (amp * 0.48) * sin(ay * 2.0 + ax - t * 0.21);
+  float wx = amp * sin(ay + t * 0.34)
+           + (amp * 0.44) * cos(ax * 2.0 - ay + t * 0.23)
+           + (amp * 0.24) * sin(ay * 2.0 + ax * 2.0 - t * 0.19);
+  float wy = amp * cos(ax - t * 0.31)
+           + (amp * 0.44) * sin(ay * 2.0 + ax - t * 0.21)
+           + (amp * 0.24) * cos(ax * 2.0 - ay * 2.0 + t * 0.17);
   return fract(uv + vec2(wx, wy));
 }
 
-// Returns vec2(exactBorderDist, secondBorderDist) for uniform razor-thin lines + Y-junction focal glints
-vec2 exactCausticDist(vec2 uv, float period, float t) {
+// Returns vec3(smoothBorderDist, secondBorderDist, directionalTrailDist) in a single 2-pass IQ traversal
+vec3 exactCausticDist(vec2 uv, float period, float t) {
   vec2 x = uv * period;
   vec2 n = floor(x);
   vec2 f = fract(x);
@@ -67,7 +77,7 @@ vec2 exactCausticDist(vec2 uv, float period, float t) {
     for (int i = -1; i <= 1; i++) {
       vec2 g = vec2(float(i), float(j));
       vec2 h = hash2Periodic(n + g, period);
-      vec2 o = 0.5 + 0.34 * sin(t * 0.44 + TAU * h);
+      vec2 o = 0.5 + 0.34 * sin(t * 0.40 + TAU * h);
       vec2 r = g + o - f;
       float d = dot(r, r);
       if (d < md) {
@@ -78,60 +88,70 @@ vec2 exactCausticDist(vec2 uv, float period, float t) {
     }
   }
 
-  // Pass 2: exact perpendicular distance to closest & second-closest ridge bisector
-  float edge1 = 8.0;
-  float edge2 = 8.0;
+  // Pass 2: smooth-filleted exact perpendicular distance + second-closest ridge (Y-node) + directional sunlit trail
+  float smoothEdge = 8.0;
+  float raw1 = 8.0;
+  float raw2 = 8.0;
+  float trailEdge = 8.0;
+  vec2 sunShift = vec2(0.014, 0.018);
+
   for (int j = -1; j <= 1; j++) {
     for (int i = -1; i <= 1; i++) {
       vec2 g = mg + vec2(float(i), float(j));
       vec2 h = hash2Periodic(n + g, period);
-      vec2 o = 0.5 + 0.34 * sin(t * 0.44 + TAU * h);
+      vec2 o = 0.5 + 0.34 * sin(t * 0.40 + TAU * h);
       vec2 r = g + o - f;
       vec2 diff = r - mr;
       float lenSq = dot(diff, diff);
       if (lenSq > 0.0001) {
-        float d = dot(0.5 * (mr + r), diff * inversesqrt(lenSq));
-        if (d < edge1) {
-          edge2 = edge1;
-          edge1 = d;
-        } else if (d < edge2) {
-          edge2 = d;
+        vec2 dir = diff * inversesqrt(lenSq);
+        vec2 mid = 0.5 * (mr + r);
+        float d = dot(mid, dir);
+        float dt = dot(mid - sunShift, dir);
+        smoothEdge = smin(smoothEdge, d, 0.022);
+        trailEdge = min(trailEdge, abs(dt));
+        if (d < raw1) {
+          raw2 = raw1;
+          raw1 = d;
+        } else if (d < raw2) {
+          raw2 = d;
         }
       }
     }
   }
 
-  return vec2(max(0.0, edge1), max(0.0, edge2));
+  return vec3(max(0.0, smoothEdge), max(0.0, raw2), max(0.0, trailEdge));
 }
 
 void main() {
-  // Primary graceful open water veins (3x3 periodic -> large smooth curved cells, zero spiderweb)
-  vec2 uv1 = waveWarp(fract(v_uv + vec2(u_time * 0.006, u_time * 0.004)), u_time, 0.052);
-  vec2 e1 = exactCausticDist(uv1, 3.0, u_time);
+  // Primary graceful S-curved open water veins (3x3 periodic -> large organic arcs, zero spiderweb)
+  vec2 uv1 = waveWarp(fract(v_uv + vec2(u_time * 0.0055, u_time * 0.0038)), u_time, 0.072);
+  vec3 e1 = exactCausticDist(uv1, 3.0, u_time);
 
-  // Razor-thin (~1.3-2px) primary optical filament + whisper-soft water sheen + Y-junction knot glint
-  float thin1 = exp(-e1.x * 92.0);
-  float sheen1 = exp(-e1.x * 24.0) * 0.13;
-  float knot1 = exp(-e1.y * 34.0) * 0.42;
+  // Seamless optical wave-focusing modulation: bright at wave crests/nodes, gossamer-thin (~0.9px) along bridges
+  float focus = 0.55 + 0.45 * (0.5 + 0.5 * sin(uv1.x * TAU * 2.0 + uv1.y * TAU - u_time * 0.36));
+  float thin1 = exp(-e1.x * (106.0 - 18.0 * focus)) * (0.68 + 0.32 * focus);
+  float trailSheen = exp(-e1.z * 26.0) * 0.12;
+  float knot1 = exp(-e1.y * 36.0) * 0.46;
 
-  // Secondary whisper-faint counter-drifting echo vein (adds depth & natural water ripple complexity)
-  vec2 uv2 = waveWarp(fract(v_uv + vec2(-u_time * 0.004, u_time * 0.005) + vec2(0.37, 0.61)), u_time * 0.85 + 2.1, 0.044);
-  vec2 e2 = exactCausticDist(uv2, 4.0, u_time * 0.82 + 1.7);
-  float thin2 = exp(-e2.x * 105.0) * 0.40;
-  float sheen2 = exp(-e2.x * 28.0) * 0.06;
+  // Secondary whisper-faint counter-drifting echo vein for natural layered water depth
+  vec2 uv2 = waveWarp(fract(v_uv + vec2(-u_time * 0.0036, u_time * 0.0044) + vec2(0.37, 0.61)), u_time * 0.82 + 2.1, 0.056);
+  vec3 e2 = exactCausticDist(uv2, 4.0, u_time * 0.78 + 1.7);
+  float thin2 = exp(-e2.x * 112.0) * 0.34;
+  float sheen2 = exp(-e2.x * 30.0) * 0.05;
 
-  float filament = clamp(thin1 * 0.92 + thin2 + knot1 * 0.65, 0.0, 1.0);
-  float total = clamp(filament + sheen1 + sheen2, 0.0, 1.0);
+  float filament = clamp(thin1 * 0.94 + thin2 + knot1 * 0.68, 0.0, 1.0);
+  float total = clamp(filament + trailSheen + sheen2, 0.0, 1.0);
 
-  // Pure sunlit shallow-water palette (NO orange/chromatic fringes - crisp pale aqua to pure white glints)
-  vec3 softAqua  = vec3(0.76, 0.94, 1.00);
-  vec3 silkWhite = vec3(0.95, 0.99, 1.00);
+  // Pure sunlit shallow-water palette (0% chromatic orange/rainbow -> pale aqua to pure sunlit white)
+  vec3 softAqua  = vec3(0.78, 0.95, 1.00);
+  vec3 silkWhite = vec3(0.96, 0.995, 1.00);
   vec3 nodeGlow  = vec3(1.00, 1.00, 1.00);
 
-  vec3 color = mix(softAqua, silkWhite, smoothstep(0.14, 0.78, filament));
-  color = mix(color, nodeGlow, clamp(knot1 * 0.9, 0.0, 1.0));
+  vec3 color = mix(softAqua, silkWhite, smoothstep(0.14, 0.76, filament));
+  color = mix(color, nodeGlow, clamp(knot1 * 0.92, 0.0, 1.0));
 
-  float alpha = smoothstep(0.02, 0.94, total) * 0.86;
+  float alpha = smoothstep(0.02, 0.94, total) * 0.88;
   gl_FragColor = vec4(color, alpha);
 }
 `;
@@ -284,8 +304,8 @@ class SharedSilkCausticsEngine {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    // Calibrated airy transparency for razor-thin sunlit water veins on bright sea-glass
-    ctx.globalAlpha = subtle ? 0.36 : 0.72;
+    // Calibrated airy transparency for razor-thin S-curved sunlit water veins on bright sea-glass
+    ctx.globalAlpha = subtle ? 0.36 : 0.74;
 
     // Distinct seamless crop window per book so each volume shimmers independently
     const shiftX = Math.round((causticIndex * 173) % SHARED_CAUSTIC_SIZE);
@@ -297,8 +317,8 @@ class SharedSilkCausticsEngine {
       ctx.scale(-1, 1);
     }
 
-    // Open, graceful cell scale (~2.1 sweeping organic water cells across book width, zero spiderweb!)
-    const tileDraw = Math.round(Math.max(w, h) * 1.15);
+    // Open, graceful cell scale (~2.0 sweeping organic water cells across book width, zero spiderweb!)
+    const tileDraw = Math.round(Math.max(w, h) * 1.18);
     const ox = -((shiftX / SHARED_CAUSTIC_SIZE) * tileDraw);
     const oy = -((shiftY / SHARED_CAUSTIC_SIZE) * tileDraw);
 
@@ -322,8 +342,8 @@ class SharedSilkCausticsEngine {
       return;
     }
 
-    // Calm, silky water drift (smooth 60fps, never frantic)
-    const elapsedSec = 6.5 + (now - this.startMs) * 0.00046;
+    // Serene laminar water drift (calm & living at 60fps, never frantic)
+    const elapsedSec = 6.5 + (now - this.startMs) * 0.00042;
     const source = this.renderSourceFrame(elapsedSec);
 
     for (const sub of this.subscribers) {

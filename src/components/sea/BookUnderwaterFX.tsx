@@ -84,20 +84,22 @@ export function BookCoverCoralAccents({
 }
 
 /**
- * V41 Ultra-Thin Corner-Only Pure Water Caustics Canvas:
- * - High-resolution 360x450 canvas rendering razor-thin (~1.3-2px) curved sunlit-aqua water veins
- *   strictly in the 4 corners of the book (strongest in top-left & top-right corners, whisper-faint
- *   in bottom-left & bottom-right corners).
- * - 0% over the center title ("TRADITIONAL ARTS" / book title), center artwork, and bottom CTA.
+ * V42 Sculpted Corner + Top-Rim Whisper Pure Water Caustics Canvas:
+ * - High-resolution 360x450 canvas rendering ultra-thin S-curved sunlit-aqua water veins
+ *   hugging the top-left & top-right corners cleanly (never intruding on the center title),
+ *   linked by an ultra-faint top-bevel hairline whisper (0%-9% above "TRADITIONAL ARTS"),
+ *   plus whisper-faint glints tucked strictly in bottom-left & bottom-right corners.
+ * - 0% over the center title, center artwork, and bottom CTA; gentle +10% GPU hover brightening.
  */
 const BOOK_CAUSTIC_W = 360;
 const BOOK_CAUSTIC_H = 450;
 
-const FOUR_CORNER_CAUSTIC_MASK = [
-  "radial-gradient(ellipse 46% 40% at 0% 0%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.68) 44%, rgba(0,0,0,0.16) 74%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 46% 40% at 100% 0%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.68) 44%, rgba(0,0,0,0.16) 74%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 36% 26% at 0% 100%, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0.16) 50%, rgba(0,0,0,0) 100%)",
-  "radial-gradient(ellipse 36% 26% at 100% 100%, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0.16) 50%, rgba(0,0,0,0) 100%)",
+const SCULPTED_CORNER_CAUSTIC_MASK = [
+  "radial-gradient(ellipse 40% 44% at 0% 0%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.70) 44%, rgba(0,0,0,0.18) 74%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 40% 44% at 100% 0%, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.70) 44%, rgba(0,0,0,0.18) 74%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 58% 10% at 50% 0%, rgba(0,0,0,0.24) 0%, rgba(0,0,0,0.10) 58%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 32% 24% at 0% 100%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.14) 50%, rgba(0,0,0,0) 100%)",
+  "radial-gradient(ellipse 32% 24% at 100% 100%, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.14) 50%, rgba(0,0,0,0) 100%)",
 ].join(", ");
 
 export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
@@ -148,12 +150,12 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
     >
-      {/* 4-Corner Sculpted Mask: razor-thin water veins strictly in corners (strongest top corners, whisper-faint bottom corners, 0% center title/art/CTA) */}
+      {/* V42 Sculpted Corner + Top-Rim Whisper Mask with gentle GPU hover luminescence */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 opacity-[0.90] transition-opacity duration-500 ease-out group-hover:opacity-100"
         style={{
-          WebkitMaskImage: FOUR_CORNER_CAUSTIC_MASK,
-          maskImage: FOUR_CORNER_CAUSTIC_MASK,
+          WebkitMaskImage: SCULPTED_CORNER_CAUSTIC_MASK,
+          maskImage: SCULPTED_CORNER_CAUSTIC_MASK,
           WebkitMaskComposite: "source-over",
           maskComposite: "add",
         }}

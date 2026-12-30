@@ -238,7 +238,7 @@ export const EmbossedBookCover = memo(function EmbossedBookCover({
 
   return (
     <div
-      className={`transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[9px] border border-[#c6f3ff]/44 text-[#f7fbfe] shadow-[0_0_24px_-6px_rgba(128,234,252,0.26),0_22px_44px_-18px_rgba(4,22,38,0.42),inset_0_1px_0_rgba(235,252,255,0.62),inset_0_-1px_0_rgba(156,236,252,0.28)] ${coverBgClass}`}
+      className={`group transform-gpu [contain:layout_style] relative flex h-full w-full overflow-hidden rounded-[9px] border border-[#cef4ff]/46 text-[#f7fbfe] shadow-[0_-4px_20px_-6px_rgba(168,242,255,0.28),0_22px_44px_-18px_rgba(4,22,38,0.46),inset_0_1px_0_rgba(244,253,255,0.74),inset_0_-1px_0_rgba(156,236,252,0.18)] ${coverBgClass}`}
     >
       {/* Sculpted light sea-glass linen spine ridge with pressed hinge groove */}
       <div
