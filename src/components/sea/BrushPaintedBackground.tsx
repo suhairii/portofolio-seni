@@ -57,6 +57,12 @@ export const BrushPaintedBackground = memo(function BrushPaintedBackground({
       ref={ref}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      style={{
+        WebkitMaskImage:
+          "linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%)",
+        maskImage:
+          "linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%)",
+      }}
     >
       <svg
         viewBox="0 0 1440 900"
@@ -99,8 +105,9 @@ export const BrushPaintedBackground = memo(function BrushPaintedBackground({
           </linearGradient>
 
           <linearGradient id={`shaft-${safeId}`} x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
-            <stop offset="65%" stopColor="#e0f2fa" stopOpacity="0.1" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="22%" stopColor="#ffffff" stopOpacity="0.22" />
+            <stop offset="68%" stopColor="#e0f2fa" stopOpacity="0.08" />
             <stop offset="100%" stopColor="#c6e5f4" stopOpacity="0" />
           </linearGradient>
         </defs>

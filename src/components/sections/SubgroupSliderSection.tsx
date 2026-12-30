@@ -731,18 +731,9 @@ export function SubgroupSliderSection({
                 </div>
               )}
 
-              {/* STATE A: ALL BOOKS CLOSED ON SHELF (Shared overhead sunbeam pool fuses books & water!) */}
+              {/* STATE A: ALL BOOKS CLOSED ON SHELF (100% pure seamless ocean backdrop, zero clipped glow box!) */}
               {bookViewMode === "shelf" && (
                 <div className="relative">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-x-10 -top-12 -bottom-10 -z-10 rounded-[48px]"
-                    style={{
-                      background: isDeep
-                        ? "radial-gradient(ellipse 68% 54% at 50% 24%, rgba(72, 166, 204, 0.16) 0%, rgba(28, 92, 128, 0.08) 54%, transparent 82%)"
-                        : "radial-gradient(ellipse 72% 58% at 50% 22%, rgba(102, 198, 228, 0.22) 0%, rgba(44, 126, 162, 0.10) 56%, transparent 84%)",
-                    }}
-                  />
                   <div
                     className={`mx-auto grid gap-7 sm:gap-9 ${
                       chapters.length === 1
