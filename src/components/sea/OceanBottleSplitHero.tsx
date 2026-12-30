@@ -1159,13 +1159,17 @@ export function OceanBottleSplitHero({
 
   return (
     <div className="relative h-[830px] w-full overflow-hidden md:h-[clamp(780px,100svh,930px)]">
-      {/* 1. FULL-BLEED 100vw ATMOSPHERIC SKY -> SUNLIT OCEAN DEPTH GRADIENT */}
+      {/* 1. FULL-BLEED 100vw ATMOSPHERIC SKY -> SUNLIT OCEAN DEPTH GRADIENT (alpha-dissolves to 0 into continuous body ocean!) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
             "linear-gradient(180deg, #5daee0 0%, #86c7eb 19%, #b8e1f7 37%, #d8f0fc 47%, #2e90c0 52%, #1875a4 68%, #0f6087 86%, #0d5a7c 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0.65) 84%, rgba(0,0,0,0.20) 94%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0.65) 84%, rgba(0,0,0,0.20) 94%, transparent 100%)",
         }}
       />
 
@@ -1236,6 +1240,12 @@ export function OceanBottleSplitHero({
         preserveAspectRatio="none"
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-[44%] z-10 h-[56%] w-full md:top-[46%] md:h-[54%]"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 54%, rgba(0,0,0,0.58) 76%, rgba(0,0,0,0.16) 91%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 54%, rgba(0,0,0,0.58) 76%, rgba(0,0,0,0.16) 91%, transparent 100%)",
+        }}
       >
         <defs>
           <linearGradient id="v35SeaSurface" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1291,6 +1301,12 @@ export function OceanBottleSplitHero({
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-[49%] bottom-0 z-15 overflow-hidden md:top-[52%]"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,0.45) 84%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 62%, rgba(0,0,0,0.45) 84%, transparent 100%)",
+        }}
       >
         {/* Subtle upper underwater caustic glow band born from surface wave refraction */}
         <div
@@ -1426,8 +1442,16 @@ export function OceanBottleSplitHero({
         </svg>
       </div>
 
-      {/* 7. 60fps FULL-BLEED LIVING OPTICAL WATER CANVAS */}
-      <div className="pointer-events-none absolute inset-0 z-25">
+      {/* 7. 60fps FULL-BLEED LIVING OPTICAL WATER CANVAS (dissolves cleanly to 0 at bottom edge -> 0.00px seam!) */}
+      <div
+        className="pointer-events-none absolute inset-0 z-25"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0.55) 86%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,0.55) 86%, transparent 100%)",
+        }}
+      >
         <div className="hidden h-full w-full md:block">
           <RealisticOceanCanvas
             waterlineRatio={0.52}
@@ -1445,16 +1469,6 @@ export function OceanBottleSplitHero({
           />
         </div>
       </div>
-
-      {/* 7B. ZERO-SEAM BOTTOM BATHYMETRY BLEND */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-25 h-[128px]"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(13,90,124,0) 0%, rgba(13,90,124,0.58) 55%, #0d5a7c 100%)",
-        }}
-      />
 
       {/* 8. WATERLINE-LOCKED OUTER BUBBLES: 5 ART BUBBLES + 3 CLEAR GLASS BUBBLES (Zero-Overlap) */}
       <div className="pointer-events-none absolute inset-x-0 top-[52%] z-30 mx-auto hidden h-0 max-w-[1440px] md:block">

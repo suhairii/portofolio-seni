@@ -10,7 +10,6 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { SeaMapContours } from "@/components/sea/SeaMapContours";
-import { TapBrushCanvas } from "@/components/sea/TapBrushCanvas";
 import { GuidingWindLayer } from "@/components/sea/GuidingWindLayer";
 import { EditorialBoardHero } from "@/components/sections/EditorialBoardHero";
 import { DynamicSectionRenderer } from "@/components/sections/DynamicSectionRenderer";
@@ -123,7 +122,6 @@ export function PortfolioGallery({
       <ScrollProgressBar />
       <SeaMapContours />
       <GuidingWindLayer />
-      {site.showTapBrush !== false && <TapBrushCanvas />}
       <Navbar brandName={site.brandName} navItems={navItems} />
       <main className="relative z-10">
         <EditorialBoardHero

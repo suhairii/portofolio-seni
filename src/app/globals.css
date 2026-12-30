@@ -39,18 +39,19 @@ html {
 }
 
 body {
-  /* V31 Seamless Photographic Over-Under Ocean Blue Bathymetry:
-     Calibrated to the exact bottom edge of the photorealistic split-shot Hero (#0a516f / #064964)
-     for a guaranteed 0.00px seam diving straight into Traditional Arts -> Digital Arts -> Abyssal Coral Reef */
+  /* V44 Seamless Continuous Ocean Bathymetry:
+     Pixel-anchored upper ocean holds exact #0d5a7c across the entire Hero-to-Traditional-Arts
+     transition zone while the Hero's backdrop layers alpha-dissolve to 0 -> guaranteed 0.00px seam */
   background: linear-gradient(
     180deg,
-    #82b6de 0%,
-    #a8d0ea 10%,
-    #0d5e80 18%,
-    #0d587a 32%,
-    #0b496b 54%,
-    #093657 74%,
-    #072541 88%,
+    #5daee0 0px,
+    #a8d0ea 340px,
+    #0d5e80 460px,
+    #0d5a7c 880px,
+    #0c5273 1280px,
+    #0a4464 62%,
+    #083250 78%,
+    #06213b 90%,
     #05192e 100%
   );
   color: var(--sea-ink);
