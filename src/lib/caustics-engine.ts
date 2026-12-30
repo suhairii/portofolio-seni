@@ -1,13 +1,12 @@
 "use client";
 
 /**
- * V38 Shared Seamless WebGL1 Silk Underwater Caustics Engine:
- * - Uses EXACTLY ONE (1) offscreen WebGL1 context (320x320 seamless tileable Voronoi ridge shader)
- *   for the entire application, preventing browser WebGL context-limit warnings regardless of book count.
- * - Produces razor-fine, anti-aliased, organically branching Y-junction sunlight filaments with
- *   microscopic chromatic dispersion (+-0.0042 UV: warm pearl-gold / luminous ivory / cool sea-cyan).
- * - Calm, meditative 60fps laminar drift; automatically sleeps at 0% GPU/CPU when all subscribers
- *   are offscreen (IntersectionObserver), when tab is hidden, or under prefers-reduced-motion.
+ * V39 Shared Seamless WebGL1 Whisper-Soft Chromatic Liquid Caustics Engine:
+ * - Replaces Voronoi spiderweb cells with smooth, open, slender iterative liquid-wave caustics
+ *   (the organic chromatic sunlight refraction style from V37, upgraded to 0px-pixelation GPU).
+ * - Calm, meditative 60fps laminar drift (zero brutal jumping), whisper-soft opacity, and
+ *   microscopic warm-peach / ivory / cool-cyan chromatic dispersion (+-0.0038 UV).
+ * - Single shared offscreen WebGL1 context (320x320) with IntersectionObserver auto-sleep (0% CPU/GPU offscreen).
  */
 
 export const SHARED_CAUSTIC_SIZE = 320;
@@ -29,86 +28,64 @@ void main() {
 }
 `;
 
-// Seamless tileable dual-octave Voronoi ridge caustics with microscopic RGB chromatic dispersion
+// Seamless 2*PI periodic slender harmonic liquid-wave caustics with whisper-soft chromatic dispersion
 const FRAGMENT_SHADER_SRC = `
 precision mediump float;
 varying vec2 v_uv;
 uniform float u_time;
 
-vec2 hash22(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.xx + p3.yz) * p3.zy);
-}
+const float TAU = 6.28318530718;
 
-// Seamless periodic Worley F2 - F1 ridge distance -> razor-fine organic water caustic web
-float voronoiCaustic(vec2 uv, float period, float t, float orbitAmp) {
-  vec2 p = uv * period;
-  vec2 ip = floor(p);
-  vec2 fp = fract(p);
+float liquidCaustic(vec2 uv, float t) {
+  // Exact 2x seamless periodic domain (open flowing water arcs, zero closed spiderweb!)
+  vec2 drift = vec2(t * 0.011, t * 0.008);
+  vec2 p = fract(uv + drift) * (2.0 * TAU);
+  vec2 i = p;
+  float c = 1.0;
 
-  float d1 = 8.0;
-  float d2 = 8.0;
-
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 neighbor = vec2(float(x), float(y));
-      vec2 wrapped = mod(ip + neighbor + period, period);
-      vec2 rnd = hash22(wrapped);
-      // Calm, meditative sinusoidal drift (zero chaotic jumping!)
-      vec2 pt = 0.5 + orbitAmp * sin(t + 6.2831853 * rnd);
-      vec2 diff = neighbor + pt - fp;
-      float dist = length(diff);
-      if (dist < d1) {
-        d2 = d1;
-        d1 = dist;
-      } else if (dist < d2) {
-        d2 = dist;
-      }
-    }
+  for (int n = 0; n < 4; n++) {
+    // Calm, unified slow harmonic progression (eliminates brutal -2.5x jumping!)
+    float tn = t * (0.30 + 0.055 * float(n));
+    i = p + vec2(
+      cos(tn - i.x) + sin(tn + i.y),
+      sin(tn - i.y) + cos(tn + i.x)
+    );
+    float sx = sin(i.x + tn);
+    float cy = cos(i.y + tn);
+    sx = (abs(sx) < 0.0005) ? 0.0005 : sx;
+    cy = (abs(cy) < 0.0005) ? 0.0005 : cy;
+    float vx = 1.24 / sx;
+    float vy = 1.24 / cy;
+    c += 1.0 / length(vec2(vx, vy));
   }
 
-  float edge = d2 - d1;
-  // Fine delicate silk filament profile with smooth anti-aliased falloff
-  float fineLine = 1.0 - smoothstep(0.0, 0.135, edge);
-  float softHalo = 1.0 - smoothstep(0.0, 0.30, edge);
-  return pow(fineLine, 2.35) * 0.88 + pow(softHalo, 3.2) * 0.24;
-}
-
-float sampleCausticField(vec2 uv, float t) {
-  // Primary fine sunlit water web (4.0 cells across -> ~2.3x finer than V37!)
-  vec2 uvA = fract(uv + vec2(t * 0.018, t * 0.013));
-  float cA = voronoiCaustic(uvA, 4.0, t * 0.46, 0.34);
-
-  // Secondary whisper-fine ripple web counter-drifting slowly
-  vec2 uvB = fract(uv + vec2(-t * 0.012, t * 0.016) + vec2(0.37, 0.61));
-  float cB = voronoiCaustic(uvB, 6.0, t * 0.36 + 1.9, 0.30);
-
-  // Combine smoothly: delicate crisp intersections + calm open water pockets
-  float combined = cA * 0.72 + cB * 0.42 + (cA * cB) * 0.58;
-  return clamp(combined, 0.0, 1.0);
+  c *= 0.25;
+  float ridge = clamp(1.155 - pow(c, 1.4), 0.0, 1.0);
+  // High exponent (9.5) carves ultra-slim, delicate, wispy sunlight ribbons with wide clean pockets
+  float slimArc = pow(ridge, 9.5);
+  return smoothstep(0.02, 0.95, slimArc);
 }
 
 void main() {
-  // Microscopic chromatic dispersion (+-0.0042 UV -> ~1.3 sub-pixels on 320px tile!)
-  vec2 disp = vec2(0.0042, 0.0030);
-  float rField = sampleCausticField(v_uv + disp, u_time);
-  float gField = sampleCausticField(v_uv, u_time);
-  float bField = sampleCausticField(v_uv - disp, u_time);
+  // Microscopic chromatic dispersion (+-0.0038 UV -> ~1.2 sub-pixels, zero blocky RGB artifacts!)
+  vec2 disp = vec2(0.0038, 0.0028);
+  float rField = liquidCaustic(v_uv + disp, u_time);
+  float gField = liquidCaustic(v_uv, u_time);
+  float bField = liquidCaustic(v_uv - disp, u_time);
 
-  // Elegant warm pearl-gold rim | sunlit ivory core | cool sea-cyan rim
-  vec3 warmGold = vec3(1.00, 0.90, 0.76);
-  vec3 pureCore = vec3(0.96, 0.99, 1.00);
-  vec3 coolCyan = vec3(0.68, 0.95, 1.00);
+  // Subtle sunlit prismatic palette: warm pearl-peach | luminous ivory | cool sea-cyan
+  vec3 warmPeach = vec3(1.00, 0.87, 0.72);
+  vec3 ivoryCore = vec3(0.97, 0.99, 1.00);
+  vec3 coolCyan  = vec3(0.66, 0.94, 1.00);
 
   vec3 color =
-    warmGold * (rField * 0.52) +
-    pureCore * (gField * 0.56) +
-    coolCyan * (bField * 0.58);
+    warmPeach * (rField * 0.56) +
+    ivoryCore * (gField * 0.52) +
+    coolCyan  * (bField * 0.60);
 
   float peak = max(rField, max(gField, bField));
-  // Soft S-curve alpha keeps water pockets 100% transparent & clean
-  float alpha = smoothstep(0.03, 0.92, peak) * 0.76;
+  // Whisper-soft opacity ("kaya gaada tapi ada")
+  float alpha = smoothstep(0.02, 0.90, peak) * 0.56;
 
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), alpha);
 }
@@ -220,28 +197,27 @@ class SharedSilkCausticsEngine {
     if (ctx) {
       ctx.clearRect(0, 0, c.width, c.height);
       const arcs = [
-        [24, 58, 92, 22, 168, 72, 248, 34, 316, 62],
-        [10, 146, 84, 110, 152, 162, 232, 122, 310, 154],
-        [36, 232, 108, 198, 186, 246, 260, 206, 314, 234],
+        [18, 64, 96, 26, 174, 78, 254, 38],
+        [44, 152, 120, 118, 204, 168, 294, 128],
       ];
       ctx.lineCap = "round";
       for (const a of arcs) {
-        ctx.strokeStyle = "rgba(255, 232, 198, 0.22)";
-        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = "rgba(255, 224, 186, 0.16)";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(a[0] + 1.5, a[1] + 1.5);
-        ctx.bezierCurveTo(a[2] + 1.5, a[3] + 1.5, a[4] + 1.5, a[5] + 1.5, a[6] + 1.5, a[7] + 1.5);
+        ctx.moveTo(a[0] + 1.4, a[1] + 1.2);
+        ctx.bezierCurveTo(a[2] + 1.4, a[3] + 1.2, a[4] + 1.4, a[5] + 1.2, a[6] + 1.4, a[7] + 1.2);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(182, 244, 255, 0.28)";
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = "rgba(176, 242, 255, 0.18)";
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.moveTo(a[0] - 1.2, a[1] - 1.2);
-        ctx.bezierCurveTo(a[2] - 1.2, a[3] - 1.2, a[4] - 1.2, a[5] - 1.2, a[6] - 1.2, a[7] - 1.2);
+        ctx.moveTo(a[0] - 1.2, a[1] - 1.0);
+        ctx.bezierCurveTo(a[2] - 1.2, a[3] - 1.0, a[4] - 1.2, a[5] - 1.0, a[6] - 1.2, a[7] - 1.0);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(246, 253, 255, 0.44)";
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "rgba(248, 254, 255, 0.30)";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         ctx.bezierCurveTo(a[2], a[3], a[4], a[5], a[6], a[7]);
@@ -270,11 +246,12 @@ class SharedSilkCausticsEngine {
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    ctx.globalAlpha = subtle ? 0.44 : 0.74;
+    // Whisper-soft overall presence ("tipis aja kaya gaada tapi ada")
+    ctx.globalAlpha = subtle ? 0.32 : 0.56;
 
-    // Seamless tileable crop/offset per book so each volume has its own distinct sunlight pattern
-    const shiftX = Math.round(((causticIndex * 107) % SHARED_CAUSTIC_SIZE));
-    const shiftY = Math.round(((causticIndex * 73) % SHARED_CAUSTIC_SIZE));
+    // Distinct seamless crop window per book so each volume shimmers independently
+    const shiftX = Math.round((causticIndex * 109) % SHARED_CAUSTIC_SIZE);
+    const shiftY = Math.round((causticIndex * 83) % SHARED_CAUSTIC_SIZE);
     const mirrorX = causticIndex % 2 === 1;
 
     if (mirrorX) {
@@ -282,16 +259,15 @@ class SharedSilkCausticsEngine {
       ctx.scale(-1, 1);
     }
 
-    // Draw 2x2 seamless wrap from the periodic 320x320 tile onto the book canvas
-    const drawW = w;
-    const drawH = h;
-    const ox = -((shiftX / SHARED_CAUSTIC_SIZE) * drawW);
-    const oy = -((shiftY / SHARED_CAUSTIC_SIZE) * drawH);
+    // Preserve aspect ratio (1:1 tile drawn cleanly across top crown band without stretching!)
+    const tileDraw = Math.max(w, h);
+    const ox = -((shiftX / SHARED_CAUSTIC_SIZE) * tileDraw);
+    const oy = -((shiftY / SHARED_CAUSTIC_SIZE) * tileDraw);
 
-    ctx.drawImage(source, ox, oy, drawW, drawH);
-    ctx.drawImage(source, ox + drawW, oy, drawW, drawH);
-    ctx.drawImage(source, ox, oy + drawH, drawW, drawH);
-    ctx.drawImage(source, ox + drawW, oy + drawH, drawW, drawH);
+    ctx.drawImage(source, ox, oy, tileDraw, tileDraw);
+    ctx.drawImage(source, ox + tileDraw, oy, tileDraw, tileDraw);
+    ctx.drawImage(source, ox, oy + tileDraw, tileDraw, tileDraw);
+    ctx.drawImage(source, ox + tileDraw, oy + tileDraw, tileDraw, tileDraw);
     ctx.restore();
   }
 
@@ -308,8 +284,8 @@ class SharedSilkCausticsEngine {
       return;
     }
 
-    // Calm, meditative ocean time progression (60fps silky-smooth!)
-    const elapsedSec = 4.2 + (now - this.startMs) * 0.00055;
+    // Ultra-calm meditative ocean tempo (60fps silky-smooth, zero frantic motion)
+    const elapsedSec = 6.5 + (now - this.startMs) * 0.00038;
     const source = this.renderSourceFrame(elapsedSec);
 
     for (const sub of this.subscribers) {
@@ -350,8 +326,7 @@ class SharedSilkCausticsEngine {
     this.bindVisibilityOnce();
     this.subscribers.add(sub);
 
-    // Paint an immediate crisp frame so first render is never blank
-    const source = this.renderSourceFrame(4.2);
+    const source = this.renderSourceFrame(6.5);
     this.blitToSubscriber(source, sub);
     this.ensureLoop();
   }

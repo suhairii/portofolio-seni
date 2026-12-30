@@ -84,13 +84,13 @@ export function BookCoverCoralAccents({
 }
 
 /**
- * V38 Fine Silk Underwater Solar Caustics Canvas (Shared 1-Context WebGL1 -> Crisp 240x300 2D Blit):
- * - Razor-fine, delicate, anti-aliased branching light filaments (2.3x smaller & much thinner than V37).
- * - Calm, meditative 60fps laminar flow with microscopic warm-gold / ivory / cool-cyan chromatic sheen.
- * - Zero pixelation, 0% CPU math loops, and IntersectionObserver auto-sleep when offscreen.
+ * V39 Whisper-Soft Top-Crown Chromatic Liquid Caustics Canvas:
+ * - Strictly confined to the top ~28%-38% crown band of the book cover (0% across the artwork & lower body).
+ * - Ultra-slender, barely-there ("kaya gaada tapi ada") open liquid sunlight ribbons with
+ *   subtle warm-peach / ivory / cool-cyan chromatic sheen, zero spiderweb, zero pixelation.
  */
 const BOOK_CAUSTIC_W = 240;
-const BOOK_CAUSTIC_H = 300;
+const BOOK_CAUSTIC_H = 140;
 
 export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
   causticIndex = 0,
@@ -140,14 +140,14 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]"
     >
-      {/* Vertical sunlit falloff + gentle center-portrait protection mask */}
+      {/* Top-Crown-Only Whisper Mask: gently kisses top ~28-38% above the artwork, 0% across painting & bottom */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-x-0 top-0 h-[44%]"
         style={{
           WebkitMaskImage:
-            "linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 34%, rgba(0,0,0,0.34) 70%, rgba(0,0,0,0.08) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.74) 30%, rgba(0,0,0,0.28) 62%, rgba(0,0,0,0) 100%)",
           maskImage:
-            "linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 34%, rgba(0,0,0,0.34) 70%, rgba(0,0,0,0.08) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.74) 30%, rgba(0,0,0,0.28) 62%, rgba(0,0,0,0) 100%)",
         }}
       >
         <canvas
@@ -158,10 +158,10 @@ export const BookSolarCausticsCanvas = memo(function BookSolarCausticsCanvas({
         />
       </div>
 
-      {/* Subtle directional sunlit top-edge rim shimmer ONLY */}
+      {/* Whisper-thin directional sunlit top-edge rim sheen */}
       <div
         style={{ animationDelay: delayRim }}
-        className="animate-book-rim-glint absolute -top-px left-[10%] h-[2px] w-[80%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff]/85 to-transparent"
+        className="animate-book-rim-glint absolute -top-px left-[12%] h-[1.5px] w-[76%] rounded-full bg-gradient-to-r from-transparent via-[#e8feff]/70 to-transparent"
       />
     </div>
   );
