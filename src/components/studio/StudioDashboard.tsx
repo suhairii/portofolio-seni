@@ -179,12 +179,6 @@ export function StudioDashboard({
   const [siteDraft, setSiteDraft] = useState<SiteSettings | null>(
     initialCatalog?.site ?? null
   );
-  const [bioTagsInput, setBioTagsInput] = useState<string>(
-    (
-      initialCatalog?.site?.bioLetter?.specialties ??
-      DEFAULT_BIO_LETTER.specialties
-    ).join(", ")
-  );
 
   useEffect(() => {
     if (!authenticated) return;
@@ -220,11 +214,6 @@ export function StudioDashboard({
     const data = (await res.json()) as PortfolioCatalog;
     setCatalog(data);
     setSiteDraft(data.site);
-    setBioTagsInput(
-      (data.site.bioLetter?.specialties ?? DEFAULT_BIO_LETTER.specialties).join(
-        ", "
-      )
-    );
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -545,12 +534,6 @@ export function StudioDashboard({
       }
       setCatalog(data.catalog);
       setSiteDraft(data.catalog.site);
-      setBioTagsInput(
-        (
-          data.catalog.site.bioLetter?.specialties ??
-          DEFAULT_BIO_LETTER.specialties
-        ).join(", ")
-      );
       showToast("ok", "Starter collection restored.");
     } catch (err) {
       showToast(
@@ -1977,52 +1960,6 @@ export function StudioDashboard({
                       className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs leading-relaxed text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
                     />
                   </div>
-
-                  <div>
-                    <label
-                      htmlFor="bio-specialties"
-                      className="block text-[11px] font-semibold text-[#082e29]"
-                    >
-                      Mediums / Specialties (comma-separated, up to 8)
-                    </label>
-                    <input
-                      id="bio-specialties"
-                      type="text"
-                      value={bioTagsInput}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        setBioTagsInput(raw);
-                        const parsed = raw
-                          .split(",")
-                          .map((s) => s.trim())
-                          .filter(Boolean)
-                          .slice(0, 8);
-                        updateBioLetter({ specialties: parsed });
-                      }}
-                      placeholder="Colored Pencil, Graphite, Watercolor, Digital Illustration"
-                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bio-signature"
-                      className="block text-[11px] font-semibold text-[#082e29]"
-                    >
-                      Closing Signature
-                    </label>
-                    <input
-                      id="bio-signature"
-                      type="text"
-                      maxLength={60}
-                      value={draftBio.signature}
-                      onChange={(e) =>
-                        updateBioLetter({ signature: e.target.value })
-                      }
-                      placeholder="Warmly, Fina"
-                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
-                    />
-                  </div>
                 </div>
 
                 {/* Live Mini Sea-Dampened Parchment Letter Preview */}
@@ -2042,24 +1979,9 @@ export function StudioDashboard({
                     <p className="font-display text-lg font-medium leading-tight text-[#112c3c]">
                       {draftBio.greeting || DEFAULT_BIO_LETTER.greeting}
                     </p>
-                    <p className="mt-2 line-clamp-3 whitespace-pre-line text-[11px] leading-relaxed text-[#1d3948]">
+                    <p className="mt-2 line-clamp-4 whitespace-pre-line text-[11px] leading-relaxed text-[#1d3948]">
                       {draftBio.body || DEFAULT_BIO_LETTER.body}
                     </p>
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#9e835c]/22 pt-2">
-                      <div className="flex flex-wrap gap-1">
-                        {(draftBio.specialties || []).slice(0, 4).map((tag, i) => (
-                          <span
-                            key={`${tag}-${i}`}
-                            className="rounded-full border border-[#196c84]/20 bg-[#e8f4f7]/70 px-2 py-0.5 text-[9px] font-medium text-[#154c61]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <span className="font-display text-sm italic text-[#143040]">
-                        {draftBio.signature || DEFAULT_BIO_LETTER.signature}
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>

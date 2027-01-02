@@ -2,11 +2,7 @@
 
 import { useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import {
-  X,
-  InstagramLogo,
-  EnvelopeSimple,
-} from "@phosphor-icons/react";
+import { X } from "@phosphor-icons/react";
 import {
   DEFAULT_BIO_LETTER,
   type BioLetterSettings,
@@ -36,8 +32,6 @@ export function BioLetterModal({
   open,
   bio,
   brandName,
-  instagramUrl,
-  contactEmail,
   onClose,
 }: BioLetterModalProps) {
   const reduce = useReducedMotion();
@@ -48,10 +42,6 @@ export function BioLetterModal({
     greeting:
       bio?.greeting ||
       (brandName ? `Hello, I'm ${brandName}` : DEFAULT_BIO_LETTER.greeting),
-    specialties:
-      bio?.specialties && Array.isArray(bio.specialties)
-        ? bio.specialties
-        : DEFAULT_BIO_LETTER.specialties,
   };
 
   const paragraphs = letter.body
@@ -339,81 +329,13 @@ export function BioLetterModal({
                     className="mt-3.5 h-px w-16 bg-gradient-to-r from-[#d4803d]/78 via-[#a6895f]/45 to-transparent"
                   />
 
-                  {/* Multi-paragraph Artist Bio */}
-                  <div className="mt-5 space-y-3.5 text-[13.5px] leading-[1.78] text-[#1d3948] sm:text-[14.5px]">
+                  {/* Multi-paragraph Artist Bio (pure, minimal letter face - close via X, backdrop click, or Escape) */}
+                  <div className="mt-5 space-y-3.5 text-[13.5px] leading-[1.82] text-[#1d3948] sm:text-[14.5px]">
                     {paragraphs.map((para, idx) => (
                       <p key={idx} className="whitespace-pre-line">
                         {para}
                       </p>
                     ))}
-                  </div>
-
-                  {/* Optional Specialty Tags */}
-                  {letter.specialties.length > 0 && (
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {letter.specialties.map((tag, idx) => (
-                        <span
-                          key={`${tag}-${idx}`}
-                          className="rounded-full border border-[#196c84]/22 bg-[#e8f4f7]/65 px-2.5 py-0.5 text-[11px] font-medium text-[#154c61]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Signature, Wax Seal & Optional Social/Contact Footer */}
-                  <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-[#9e835c]/24 pt-5">
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f5be96]/70 bg-gradient-to-br from-[#de7946] via-[#c85e32] to-[#9b411f] text-[#fff2e4] shadow-[0_3px_10px_-2px_rgba(120,46,20,0.48),inset_0_1px_2px_rgba(255,232,212,0.55)]"
-                      >
-                        <span className="font-display text-sm italic">
-                          {(brandName || letter.signature || "F")
-                            .trim()
-                            .charAt(0)
-                            .toUpperCase()}
-                        </span>
-                      </span>
-                      <div>
-                        <p className="font-display text-xl italic leading-tight text-[#143040]">
-                          {letter.signature}
-                        </p>
-                        {(instagramUrl || contactEmail) && (
-                          <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#1d647a]">
-                            {instagramUrl && (
-                              <a
-                                href={instagramUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 transition-colors hover:text-[#0d3b4e]"
-                              >
-                                <InstagramLogo size={13} weight="light" />
-                                <span>Instagram</span>
-                              </a>
-                            )}
-                            {contactEmail && (
-                              <a
-                                href={`mailto:${contactEmail}`}
-                                className="inline-flex items-center gap-1 transition-colors hover:text-[#0d3b4e]"
-                              >
-                                <EnvelopeSimple size={13} weight="light" />
-                                <span>Email</span>
-                              </a>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#8f744e]/32 bg-[#fbf5e9]/85 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-[#244354] shadow-2xs transition-all hover:border-[#156982] hover:bg-white hover:text-[#0c3549] active:scale-95"
-                    >
-                      <span>Roll &amp; Return</span>
-                    </button>
                   </div>
                 </motion.div>
               </motion.div>
