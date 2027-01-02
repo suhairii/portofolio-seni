@@ -1324,12 +1324,20 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
         ))}
       </div>
 
-      {/* Buoyant bobbing wrapper OR active double-ring alarm shiver wrapper */}
+      {/* Buoyant bobbing wrapper OR active double-ring alarm shiver OR tactile uncork recoil */}
       <div
-        key={isRinging ? `ring-${alarmBurstId}` : "calm"}
+        key={
+          bottleStage === "uncorking"
+            ? "uncork-recoil"
+            : isRinging
+            ? `ring-${alarmBurstId}`
+            : "calm"
+        }
         className={`relative z-20 h-full w-full ${
           reduce
             ? "-rotate-[9deg]"
+            : bottleStage === "uncorking"
+            ? "animate-bottle-uncork-recoil"
             : isRinging
             ? "animate-letter-alarm-shiver"
             : "animate-letter-bottle-bob"
@@ -1832,17 +1840,19 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
         </button>
       </div>
 
-      {/* Tiny sparkling air/mist burst right at bottle mouth when cork pops out */}
+      {/* Sparkling air/mist burst right at bottle mouth when cork pops out */}
       {bottleStage === "uncorking" && !reduce && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-[12%] left-1/2 z-30 h-0 w-0 overflow-visible"
         >
           {[
-            { cx: "-18px", cy: "-28px", sz: 5, delay: "0ms" },
-            { cx: "16px", cy: "-32px", sz: 4.5, delay: "35ms" },
-            { cx: "-8px", cy: "-38px", sz: 3.5, delay: "70ms" },
-            { cx: "22px", cy: "-20px", sz: 4, delay: "55ms" },
+            { cx: "-20px", cy: "-30px", sz: 5.5, delay: "0ms" },
+            { cx: "18px", cy: "-34px", sz: 4.5, delay: "30ms" },
+            { cx: "-9px", cy: "-42px", sz: 3.5, delay: "65ms" },
+            { cx: "24px", cy: "-22px", sz: 4.0, delay: "50ms" },
+            { cx: "-26px", cy: "-16px", sz: 3.8, delay: "80ms" },
+            { cx: "8px", cy: "-46px", sz: 3.2, delay: "95ms" },
           ].map((d, i) => (
             <span
               key={`cp-${uid}-${i}`}
@@ -2087,10 +2097,11 @@ export function OceanBottleSplitHero({
       return;
     }
     setLetterStage("uncorking");
+    // Overlap modal unfurl cleanly at 290ms while scroll is still ascending for seamless continuity!
     stageTimerRef.current = window.setTimeout(() => {
       stageTimerRef.current = null;
       setLetterStage("open");
-    }, 380);
+    }, 290);
   };
 
   const handleCloseLetterBottle = () => {
@@ -2103,10 +2114,11 @@ export function OceanBottleSplitHero({
       return;
     }
     setLetterStage("closing");
+    // Allow modal refurl + bottle scroll return & cork reseat to complete smoothly
     stageTimerRef.current = window.setTimeout(() => {
       stageTimerRef.current = null;
       setLetterStage("closed");
-    }, 460);
+    }, 640);
   };
 
   const selectedArtworks = useMemo(

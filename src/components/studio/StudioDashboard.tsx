@@ -1938,27 +1938,7 @@ export function StudioDashboard({
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="bio-eyebrow"
-                      className="block text-[11px] font-semibold text-[#082e29]"
-                    >
-                      Letter Eyebrow
-                    </label>
-                    <input
-                      id="bio-eyebrow"
-                      type="text"
-                      maxLength={60}
-                      value={draftBio.eyebrow}
-                      onChange={(e) =>
-                        updateBioLetter({ eyebrow: e.target.value })
-                      }
-                      placeholder="A Note From the Artist"
-                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
+                  <div className="sm:col-span-2">
                     <label
                       htmlFor="bio-greeting"
                       className="block text-[11px] font-semibold text-[#082e29]"
@@ -1974,46 +1954,6 @@ export function StudioDashboard({
                         updateBioLetter({ greeting: e.target.value })
                       }
                       placeholder="Hello, I'm Fina Rusmita"
-                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bio-role"
-                      className="block text-[11px] font-semibold text-[#082e29]"
-                    >
-                      Artist Role / Practice
-                    </label>
-                    <input
-                      id="bio-role"
-                      type="text"
-                      maxLength={90}
-                      value={draftBio.role}
-                      onChange={(e) =>
-                        updateBioLetter({ role: e.target.value })
-                      }
-                      placeholder="Traditional & Digital Illustrator"
-                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bio-location"
-                      className="block text-[11px] font-semibold text-[#082e29]"
-                    >
-                      Location (optional)
-                    </label>
-                    <input
-                      id="bio-location"
-                      type="text"
-                      maxLength={60}
-                      value={draftBio.location || ""}
-                      onChange={(e) =>
-                        updateBioLetter({ location: e.target.value })
-                      }
-                      placeholder="Indonesia"
                       className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -2099,15 +2039,8 @@ export function StudioDashboard({
                       aria-hidden="true"
                       className="pointer-events-none absolute bottom-0 left-0 h-16 w-24 rounded-tr-full bg-[#87bccb]/18 blur-[1px]"
                     />
-                    <p className="text-[9px] font-semibold tracking-[0.2em] text-[#1a6b82] uppercase">
-                      {draftBio.eyebrow || DEFAULT_BIO_LETTER.eyebrow}
-                    </p>
-                    <p className="mt-1 font-display text-lg font-medium leading-tight text-[#112c3c]">
+                    <p className="font-display text-lg font-medium leading-tight text-[#112c3c]">
                       {draftBio.greeting || DEFAULT_BIO_LETTER.greeting}
-                    </p>
-                    <p className="mt-0.5 text-[10px] font-medium text-[#375c70]">
-                      {draftBio.role || DEFAULT_BIO_LETTER.role}
-                      {draftBio.location ? ` · ${draftBio.location}` : ""}
                     </p>
                     <p className="mt-2 line-clamp-3 whitespace-pre-line text-[11px] leading-relaxed text-[#1d3948]">
                       {draftBio.body || DEFAULT_BIO_LETTER.body}
