@@ -70,13 +70,20 @@ export function BioLetterModal({
           aria-labelledby="bio-letter-heading"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{
+            opacity: 0,
+            transition: {
+              duration: reduce ? 0.14 : 0.34,
+              delay: reduce ? 0 : 0.52,
+              ease: "easeInOut",
+            },
+          }}
           transition={{ duration: reduce ? 0.14 : 0.36, ease: "easeOut" }}
           onClick={onClose}
           style={{ perspective: 1200 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#041b2c]/36 px-4 py-8 backdrop-blur-[2.5px] sm:px-6"
         >
-          {/* Floating Parchment Scroll Stage (bounded centered sheet, never full-screen) */}
+          {/* Floating Parchment Scroll Stage (stays visible while rolling up, then glides down toward the bottle!) */}
           <motion.div
             initial={
               reduce
@@ -105,10 +112,15 @@ export function BioLetterModal({
                 ? { opacity: 0, scale: 0.96 }
                 : {
                     opacity: 0,
-                    y: 44,
-                    scale: 0.84,
-                    rotateZ: 3,
-                    rotateX: 10,
+                    y: 86,
+                    scale: 0.48,
+                    rotateZ: -10,
+                    rotateX: 12,
+                    transition: {
+                      duration: 0.34,
+                      delay: 0.54,
+                      ease: SILK_REFURL_EASE,
+                    },
                   }
             }
             transition={{
@@ -120,9 +132,25 @@ export function BioLetterModal({
           >
             {/* Gentle hovering buoyancy wrapper while open */}
             <div className={reduce ? "" : "animate-parchment-float-idle"}>
-              {/* TOP ROLLED PARCHMENT CYLINDER (pixel-locked to top edge of unfurling paper!) */}
-              <div
+              {/* TOP ROLLED PARCHMENT CYLINDER (thickens subtly as paper winds around it on close!) */}
+              <motion.div
                 aria-hidden="true"
+                initial={reduce ? false : { scaleY: 1.18, scaleX: 0.96 }}
+                animate={{ scaleY: 1, scaleX: 1 }}
+                exit={
+                  reduce
+                    ? undefined
+                    : {
+                        scaleY: 1.24,
+                        scaleX: 0.95,
+                        transition: {
+                          duration: 0.48,
+                          delay: 0.08,
+                          ease: SILK_REFURL_EASE,
+                        },
+                      }
+                }
+                transition={{ duration: reduce ? 0.12 : 0.66, delay: reduce ? 0 : 0.1, ease: SILK_UNFURL_EASE }}
                 className="relative z-20 mx-[-7px] h-[19px] rounded-full border border-[#b49b74]/58 shadow-[0_6px_14px_-4px_rgba(12,34,48,0.34),inset_0_2px_4px_rgba(255,252,244,0.88),inset_0_-4px_6px_rgba(138,108,68,0.36)] sm:mx-[-11px] sm:h-[21px]"
                 style={{
                   background:
@@ -132,9 +160,9 @@ export function BioLetterModal({
                 <span className="absolute top-[2px] bottom-[2px] left-1.5 w-2.5 rounded-full bg-[#b99b70]/75 shadow-[inset_1px_0_2px_rgba(74,52,28,0.45)]" />
                 <span className="absolute top-[2px] right-1.5 bottom-[2px] w-2.5 rounded-full bg-[#b99b70]/75 shadow-[inset_-1px_0_2px_rgba(74,52,28,0.45)]" />
                 <span className="absolute top-[3px] right-[16%] left-[12%] h-[2px] rounded-full bg-white/70" />
-              </div>
+              </motion.div>
 
-              {/* TRUE SYNCHRONIZED UNFURLING PAPER BODY (height: 0 -> auto keeps rollers glued to paper edges!) */}
+              {/* TRUE SYNCHRONIZED UNFURLING & REFURLING PAPER BODY (rolls completely shut before gliding back to bottle!) */}
               <motion.div
                 initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0.92 }}
                 animate={{ height: "auto", opacity: 1 }}
@@ -143,10 +171,10 @@ export function BioLetterModal({
                     ? { opacity: 0 }
                     : {
                         height: 0,
-                        opacity: 0.85,
+                        opacity: 1,
                         transition: {
-                          height: { duration: 0.42, delay: 0.08, ease: SILK_REFURL_EASE },
-                          opacity: { duration: 0.36, delay: 0.14, ease: "easeIn" },
+                          height: { duration: 0.48, delay: 0.08, ease: SILK_REFURL_EASE },
+                          opacity: { duration: 0.12 },
                         },
                       }
                 }
@@ -340,9 +368,25 @@ export function BioLetterModal({
                 </motion.div>
               </motion.div>
 
-              {/* BOTTOM ROLLED PARCHMENT CYLINDER (pixel-locked to bottom edge of unfurling paper!) */}
-              <div
+              {/* BOTTOM ROLLED PARCHMENT CYLINDER (thickens subtly as paper winds back up on close!) */}
+              <motion.div
                 aria-hidden="true"
+                initial={reduce ? false : { scaleY: 1.18, scaleX: 0.96 }}
+                animate={{ scaleY: 1, scaleX: 1 }}
+                exit={
+                  reduce
+                    ? undefined
+                    : {
+                        scaleY: 1.24,
+                        scaleX: 0.95,
+                        transition: {
+                          duration: 0.48,
+                          delay: 0.08,
+                          ease: SILK_REFURL_EASE,
+                        },
+                      }
+                }
+                transition={{ duration: reduce ? 0.12 : 0.66, delay: reduce ? 0 : 0.1, ease: SILK_UNFURL_EASE }}
                 className="relative z-20 mx-[-7px] h-[19px] rounded-full border border-[#b49b74]/58 shadow-[0_12px_24px_-6px_rgba(6,24,38,0.44),inset_0_2px_4px_rgba(255,252,244,0.84),inset_0_-4px_6px_rgba(138,108,68,0.38)] sm:mx-[-11px] sm:h-[21px]"
                 style={{
                   background:
@@ -351,7 +395,7 @@ export function BioLetterModal({
               >
                 <span className="absolute top-[2px] bottom-[2px] left-1.5 w-2.5 rounded-full bg-[#b99b70]/75 shadow-[inset_1px_0_2px_rgba(74,52,28,0.45)]" />
                 <span className="absolute top-[2px] right-1.5 bottom-[2px] w-2.5 rounded-full bg-[#b99b70]/75 shadow-[inset_-1px_0_2px_rgba(74,52,28,0.45)]" />
-              </div>
+              </motion.div>
             </div>
           </motion.div>
         </motion.div>

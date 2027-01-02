@@ -17,7 +17,7 @@ import { SoftCloud } from "@/components/sea/SurfaceAtmosphereTop";
 import { RealisticOceanCanvas } from "@/components/sea/RealisticOceanCanvas";
 import { BioLetterModal } from "@/components/sea/BioLetterModal";
 
-type BottleLetterStage = "closed" | "uncorking" | "open" | "closing";
+type BottleLetterStage = "closed" | "uncorking" | "open" | "refurling" | "closing";
 
 interface OceanBottleSplitHeroProps {
   site: SiteSettings;
@@ -1512,7 +1512,7 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
               className={
                 bottleStage === "uncorking"
                   ? "animate-cork-pop-out"
-                  : bottleStage === "open"
+                  : bottleStage === "open" || bottleStage === "refurling"
                   ? "opacity-0"
                   : bottleStage === "closing"
                   ? "animate-cork-reseat"
@@ -1576,7 +1576,7 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
                 className={
                   bottleStage === "uncorking"
                     ? "animate-scroll-emerge"
-                    : bottleStage === "open"
+                    : bottleStage === "open" || bottleStage === "refurling"
                     ? "opacity-0"
                     : bottleStage === "closing"
                     ? "animate-scroll-return"
@@ -2141,12 +2141,16 @@ export function OceanBottleSplitHero({
       setLetterStage("closed");
       return;
     }
-    setLetterStage("closing");
-    // Allow modal refurl + bottle scroll return & cork reseat to complete smoothly
+    // Phase A (0-520ms): Modal paper visibly rolls completely shut in mid-air while bottle stays open & empty
+    setLetterStage("refurling");
     stageTimerRef.current = window.setTimeout(() => {
-      stageTimerRef.current = null;
-      setLetterStage("closed");
-    }, 640);
+      // Phase B (520-1120ms): Rolled scroll drops back into the bottle and cork reseats smoothly!
+      setLetterStage("closing");
+      stageTimerRef.current = window.setTimeout(() => {
+        stageTimerRef.current = null;
+        setLetterStage("closed");
+      }, 620);
+    }, 520);
   };
 
   const selectedArtworks = useMemo(
