@@ -15,6 +15,9 @@ import {
 } from "@/lib/rotation";
 import { SoftCloud } from "@/components/sea/SurfaceAtmosphereTop";
 import { RealisticOceanCanvas } from "@/components/sea/RealisticOceanCanvas";
+import { BioLetterModal } from "@/components/sea/BioLetterModal";
+
+type BottleLetterStage = "closed" | "uncorking" | "open" | "closing";
 
 interface OceanBottleSplitHeroProps {
   site: SiteSettings;
@@ -1136,22 +1139,36 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
   uid,
   reduce,
   compact = false,
+  bottleStage = "closed",
   onClick,
   onHoverChange,
 }: {
   uid: string;
   reduce: boolean;
   compact?: boolean;
+  bottleStage?: BottleLetterStage;
   onClick?: () => void;
   onHoverChange: (hovered: boolean) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inViewRef = useRef(true);
   const hoveredRef = useRef(false);
+  const stageRef = useRef<BottleLetterStage>(bottleStage);
   const clearTimerRef = useRef<number | null>(null);
 
   const [alarmBurstId, setAlarmBurstId] = useState(0);
   const [isRinging, setIsRinging] = useState(false);
+
+  useEffect(() => {
+    stageRef.current = bottleStage;
+    if (bottleStage !== "closed") {
+      if (clearTimerRef.current !== null) {
+        window.clearTimeout(clearTimerRef.current);
+        clearTimerRef.current = null;
+      }
+      setIsRinging(false);
+    }
+  }, [bottleStage]);
 
   // Local self-contained intermittent alarm scheduler (0 re-renders to parent Hero or sibling bubbles!)
   useEffect(() => {
@@ -1176,7 +1193,14 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
     }
 
     const triggerPulse = () => {
-      if (document.hidden || !inViewRef.current || hoveredRef.current) return;
+      if (
+        document.hidden ||
+        !inViewRef.current ||
+        hoveredRef.current ||
+        stageRef.current !== "closed"
+      ) {
+        return;
+      }
       setAlarmBurstId((prev) => prev + 1);
       setIsRinging(true);
       if (clearTimerRef.current !== null) {
@@ -1234,6 +1258,7 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
     <div
       ref={containerRef}
       data-alarm-ringing={isRinging ? "true" : "false"}
+      data-bottle-stage={bottleStage}
       className={`pointer-events-auto relative select-none ${
         compact ? "w-[52px]" : "w-[76px] lg:w-[84px]"
       } aspect-[140/340]`}
@@ -1466,42 +1491,55 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
               fill={`url(#msgLensCaustic-${uid})`}
             />
 
-            {/* Submerged cork plug magnified inside thick slender glass neck */}
-            <path
-              d="M 59,56 L 81,56 L 79,79 C 74,81 66,81 61,79 Z"
-              fill={`url(#msgCorkSub-${uid})`}
-            />
-            <ellipse cx="70" cy="61" rx="11.5" ry="2.2" fill="#182e3c" fillOpacity="0.36" />
+            {/* Animated Cork Stopper Assembly: pops out on click, stays open while reading, reseats on close */}
+            <g
+              className={
+                bottleStage === "uncorking"
+                  ? "animate-cork-pop-out"
+                  : bottleStage === "open"
+                  ? "opacity-0"
+                  : bottleStage === "closing"
+                  ? "animate-cork-reseat"
+                  : ""
+              }
+            >
+              {/* Submerged cork plug magnified inside thick slender glass neck */}
+              <path
+                d="M 59,56 L 81,56 L 79,79 C 74,81 66,81 61,79 Z"
+                fill={`url(#msgCorkSub-${uid})`}
+              />
+              <ellipse cx="70" cy="61" rx="11.5" ry="2.2" fill="#182e3c" fillOpacity="0.36" />
 
-            {/* Sun-bleached natural porous cork stopper with subtle sky-blue ambient edge */}
-            <path
-              d="M 56,17 C 56,12 84,12 84,17 L 81,56 C 75,58 65,58 59,56 Z"
-              fill={`url(#msgCork-${uid})`}
-            />
-            <ellipse cx="70" cy="17" rx="14" ry="3.4" fill="#e6cfa9" />
-            <ellipse
-              cx="70"
-              cy="17"
-              rx="11"
-              ry="2.0"
-              stroke="#e4f6ff"
-              strokeOpacity="0.54"
-              strokeWidth="0.9"
-            />
-            <path
-              d="M 57,20 L 59.5,53"
-              stroke="#d6eefc"
-              strokeOpacity="0.42"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-            />
-            <g fill="#5b3e24" fillOpacity="0.34">
-              <circle cx="63" cy="27" r="1.1" />
-              <circle cx="75" cy="25" r="0.9" />
-              <circle cx="68" cy="37" r="1.2" />
-              <circle cx="77" cy="41" r="1.0" />
-              <circle cx="62" cy="45" r="0.9" />
-              <ellipse cx="72" cy="49" rx="1.8" ry="0.65" />
+              {/* Sun-bleached natural porous cork stopper with subtle sky-blue ambient edge */}
+              <path
+                d="M 56,17 C 56,12 84,12 84,17 L 81,56 C 75,58 65,58 59,56 Z"
+                fill={`url(#msgCork-${uid})`}
+              />
+              <ellipse cx="70" cy="17" rx="14" ry="3.4" fill="#e6cfa9" />
+              <ellipse
+                cx="70"
+                cy="17"
+                rx="11"
+                ry="2.0"
+                stroke="#e4f6ff"
+                strokeOpacity="0.54"
+                strokeWidth="0.9"
+              />
+              <path
+                d="M 57,20 L 59.5,53"
+                stroke="#d6eefc"
+                strokeOpacity="0.42"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+              <g fill="#5b3e24" fillOpacity="0.34">
+                <circle cx="63" cy="27" r="1.1" />
+                <circle cx="75" cy="25" r="0.9" />
+                <circle cx="68" cy="37" r="1.2" />
+                <circle cx="77" cy="41" r="1.0" />
+                <circle cx="62" cy="45" r="0.9" />
+                <ellipse cx="72" cy="49" rx="1.8" ry="0.65" />
+              </g>
             </g>
 
             {/* Back Sea-Glass Body & Solid Thick Glass Wall Ring */}
@@ -1512,9 +1550,24 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
               fillRule="evenodd"
             />
 
-            {/* HANDCRAFTED ROLLED ARCHIVAL PARCHMENT LETTER INSIDE GLASS CAVITY */}
-            <g clipPath={`url(#msgInnerClip-${uid})`}>
-              <g transform="rotate(3.5 70 220)">
+            {/* HANDCRAFTED ROLLED ARCHIVAL PARCHMENT LETTER (slides upward out of neck when uncorked!) */}
+            <g
+              clipPath={
+                bottleStage === "closed" ? `url(#msgInnerClip-${uid})` : undefined
+              }
+            >
+              <g
+                className={
+                  bottleStage === "uncorking"
+                    ? "animate-scroll-emerge"
+                    : bottleStage === "open"
+                    ? "opacity-0"
+                    : bottleStage === "closing"
+                    ? "animate-scroll-return"
+                    : ""
+                }
+              >
+                <g transform="rotate(3.5 70 220)">
                 {/* Soft inner ambient contact shadow of parchment inside glass */}
                 <path
                   d="M 51,156 L 90,154 L 93,283 C 81,288 61,288 50,283 Z"
@@ -1601,6 +1654,7 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
                   strokeWidth="0.75"
                 />
                 <circle cx="68.4" cy="216.4" r="1.0" fill="#ffe6d4" fillOpacity="0.72" />
+                </g>
               </g>
 
               {/* Warm sunlit parchment beacon pulse synchronized with double-ring alarm shiver */}
@@ -1777,6 +1831,35 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
           </svg>
         </button>
       </div>
+
+      {/* Tiny sparkling air/mist burst right at bottle mouth when cork pops out */}
+      {bottleStage === "uncorking" && !reduce && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[12%] left-1/2 z-30 h-0 w-0 overflow-visible"
+        >
+          {[
+            { cx: "-18px", cy: "-28px", sz: 5, delay: "0ms" },
+            { cx: "16px", cy: "-32px", sz: 4.5, delay: "35ms" },
+            { cx: "-8px", cy: "-38px", sz: 3.5, delay: "70ms" },
+            { cx: "22px", cy: "-20px", sz: 4, delay: "55ms" },
+          ].map((d, i) => (
+            <span
+              key={`cp-${uid}-${i}`}
+              style={
+                {
+                  width: `${compact ? Math.max(3, d.sz * 0.75) : d.sz}px`,
+                  height: `${compact ? Math.max(3, d.sz * 0.75) : d.sz}px`,
+                  animationDelay: d.delay,
+                  "--cx": d.cx,
+                  "--cy": d.cy,
+                } as CSSProperties
+              }
+              className="animate-cork-splash-drop absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/90 bg-[#e6fcff]/75 shadow-[0_0_6px_rgba(255,255,255,0.85)]"
+            />
+          ))}
+        </div>
+      )}
 
       {/* LAYER 3 (z-30, IN FRONT OF WAIST): Front half of 5 3D water waves + 2 flank splash crests + 6 burst bubbles */}
       {isRinging && !reduce && (
@@ -1981,6 +2064,50 @@ export function OceanBottleSplitHero({
   const reduce = useReducedMotion();
   const [hoveredArt, setHoveredArt] = useState<Artwork | null>(null);
   const [hoveredLetter, setHoveredLetter] = useState(false);
+  const [letterStage, setLetterStage] = useState<BottleLetterStage>("closed");
+  const stageTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (stageTimerRef.current !== null) {
+        window.clearTimeout(stageTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleOpenLetterBottle = () => {
+    onOpenLetterBottle?.();
+    if (letterStage !== "closed") return;
+    setHoveredLetter(false);
+    if (stageTimerRef.current !== null) {
+      window.clearTimeout(stageTimerRef.current);
+    }
+    if (reduce) {
+      setLetterStage("open");
+      return;
+    }
+    setLetterStage("uncorking");
+    stageTimerRef.current = window.setTimeout(() => {
+      stageTimerRef.current = null;
+      setLetterStage("open");
+    }, 380);
+  };
+
+  const handleCloseLetterBottle = () => {
+    if (letterStage !== "open" && letterStage !== "uncorking") return;
+    if (stageTimerRef.current !== null) {
+      window.clearTimeout(stageTimerRef.current);
+    }
+    if (reduce) {
+      setLetterStage("closed");
+      return;
+    }
+    setLetterStage("closing");
+    stageTimerRef.current = window.setTimeout(() => {
+      stageTimerRef.current = null;
+      setLetterStage("closed");
+    }, 460);
+  };
 
   const selectedArtworks = useMemo(
     () => selectBubbleArtworks(artworks, site.heroArtworkIds),
@@ -2196,12 +2323,13 @@ export function OceanBottleSplitHero({
 
       {/* 5. WATERLINE-LOCKED RIGID BOTTLE STAGE (Both Bottles in True z-20 Underwater Depth Plane!) */}
       <div className="pointer-events-none absolute inset-x-0 top-[52%] z-20 mx-auto hidden h-0 max-w-[1440px] md:block">
-        {/* V47 Optically Fused Slender Message-in-a-Bottle (z-20 inside water, 100% clickable, 0 bubbles moved!) */}
+        {/* V50 Optically Fused Slender Message-in-a-Bottle (uncorks -> emerges scroll -> floating damp bio letter!) */}
         <div className="pointer-events-none absolute -top-[116px] left-[32.0%] -translate-x-1/2 lg:-top-[120px]">
           <SlenderMessageBottle
             uid="letter-desk"
             reduce={Boolean(reduce)}
-            onClick={onOpenLetterBottle}
+            bottleStage={letterStage}
+            onClick={handleOpenLetterBottle}
             onHoverChange={setHoveredLetter}
           />
         </div>
@@ -2217,13 +2345,14 @@ export function OceanBottleSplitHero({
         </div>
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-[49%] z-20 mx-auto h-0 max-w-[540px] md:hidden">
-        {/* V47 Mobile Slender Message-in-a-Bottle (z-20 inside water, 100% clickable!) */}
+        {/* V50 Mobile Slender Message-in-a-Bottle */}
         <div className="pointer-events-none absolute -top-[72px] left-[33%] -translate-x-1/2">
           <SlenderMessageBottle
             uid="letter-mob"
             reduce={Boolean(reduce)}
             compact
-            onClick={onOpenLetterBottle}
+            bottleStage={letterStage}
+            onClick={handleOpenLetterBottle}
             onHoverChange={setHoveredLetter}
           />
         </div>
@@ -2432,25 +2561,8 @@ export function OceanBottleSplitHero({
         <HeroEditorialMasthead site={site} reduce={Boolean(reduce)} />
       </div>
 
-      {/* 10. EDITORIAL SCROLL-TO-DIVE CUE AT BOTTOM CENTER */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-5 z-35 hidden flex-col items-center gap-1.5 md:flex"
-      >
-        <span className="text-[10px] font-medium tracking-[0.28em] text-[#d4f2ff]/75 uppercase">
-          Dive into collection
-        </span>
-        <span className="relative block h-7 w-[1.5px] overflow-hidden rounded-full bg-white/25">
-          <span
-            className={`absolute top-0 left-0 h-3 w-full rounded-full bg-white/90 ${
-              reduce ? "opacity-75" : "animate-scroll-drop"
-            }`}
-          />
-        </span>
-      </div>
-
       {/* Floating Glass Caption Pill on Bubble or Message-Bottle Hover */}
-      {(hoveredArt || hoveredLetter) && (
+      {(hoveredArt || (hoveredLetter && letterStage === "closed")) && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed bottom-6 left-6 z-40 hidden max-w-[290px] rounded-full border border-white/35 bg-[#082c44]/80 px-4 py-2 text-left shadow-lg backdrop-blur-md transition-opacity duration-200 md:block"
@@ -2470,12 +2582,22 @@ export function OceanBottleSplitHero({
                 Message in a Bottle
               </p>
               <p className="truncate text-[11px] text-[#b4dff2]">
-                A rolled letter drifts within
+                Click to uncork &amp; read artist bio
               </p>
             </>
           )}
         </div>
       )}
+
+      {/* V50 Floating Sea-Dampened Bio Letter Modal (unfurls centered over Hero without covering full screen) */}
+      <BioLetterModal
+        open={letterStage === "open"}
+        bio={site.bioLetter}
+        brandName={site.brandName}
+        instagramUrl={site.instagramUrl}
+        contactEmail={site.contactEmail}
+        onClose={handleCloseLetterBottle}
+      />
     </div>
   );
 }

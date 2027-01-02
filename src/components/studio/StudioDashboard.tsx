@@ -34,10 +34,13 @@ import {
   SunHorizon,
   TextAa,
   FilmStrip,
+  Scroll,
 } from "@phosphor-icons/react";
 import {
+  DEFAULT_BIO_LETTER,
   slugifyId,
   type Artwork,
+  type BioLetterSettings,
   type HeroAlignment,
   type HeroLayoutMode,
   type PortfolioCatalog,
@@ -176,6 +179,12 @@ export function StudioDashboard({
   const [siteDraft, setSiteDraft] = useState<SiteSettings | null>(
     initialCatalog?.site ?? null
   );
+  const [bioTagsInput, setBioTagsInput] = useState<string>(
+    (
+      initialCatalog?.site?.bioLetter?.specialties ??
+      DEFAULT_BIO_LETTER.specialties
+    ).join(", ")
+  );
 
   useEffect(() => {
     if (!authenticated) return;
@@ -211,6 +220,11 @@ export function StudioDashboard({
     const data = (await res.json()) as PortfolioCatalog;
     setCatalog(data);
     setSiteDraft(data.site);
+    setBioTagsInput(
+      (data.site.bioLetter?.specialties ?? DEFAULT_BIO_LETTER.specialties).join(
+        ", "
+      )
+    );
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -531,6 +545,12 @@ export function StudioDashboard({
       }
       setCatalog(data.catalog);
       setSiteDraft(data.catalog.site);
+      setBioTagsInput(
+        (
+          data.catalog.site.bioLetter?.specialties ??
+          DEFAULT_BIO_LETTER.specialties
+        ).join(", ")
+      );
       showToast("ok", "Starter collection restored.");
     } catch (err) {
       showToast(
@@ -721,6 +741,19 @@ export function StudioDashboard({
 
   const unassignedCount = catalog.artworks.filter((a) => !a.sectionId).length;
   const draftTypo = sanitizeTypography(siteDraft.typography);
+  const draftBio: BioLetterSettings = {
+    ...DEFAULT_BIO_LETTER,
+    ...(siteDraft.bioLetter ?? {}),
+  };
+  const updateBioLetter = (patch: Partial<BioLetterSettings>) => {
+    setSiteDraft({
+      ...siteDraft,
+      bioLetter: {
+        ...draftBio,
+        ...patch,
+      },
+    });
+  };
   const draftHeroCount = Math.max(
     1,
     Math.min(12, siteDraft.heroArtworkCount || 3)
@@ -1884,6 +1917,217 @@ export function StudioDashboard({
                       <span>{toggle.label}</span>
                     </label>
                   ))}
+                </div>
+              </div>
+
+              {/* V50 Message-in-a-Bottle: Editable Artist Bio Letter */}
+              <div className="rounded-xl border border-[#082e29]/12 bg-white p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#082e29]">
+                      <Scroll size={14} weight="light" className="text-[#c96f2d]" />
+                      <span>Message-in-a-Bottle · Artist Bio Letter</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#3d6861]">
+                      Unfurls as a sea-dampened floating parchment letter when visitors click the slender Hero bottle.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#f8efe0] px-2.5 py-0.5 text-[10px] font-medium text-[#7f5b31]">
+                    {draftBio.body.length} / 1800 chars
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="bio-eyebrow"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Letter Eyebrow
+                    </label>
+                    <input
+                      id="bio-eyebrow"
+                      type="text"
+                      maxLength={60}
+                      value={draftBio.eyebrow}
+                      onChange={(e) =>
+                        updateBioLetter({ eyebrow: e.target.value })
+                      }
+                      placeholder="A Note From the Artist"
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bio-greeting"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Greeting / Heading
+                    </label>
+                    <input
+                      id="bio-greeting"
+                      type="text"
+                      maxLength={90}
+                      value={draftBio.greeting}
+                      onChange={(e) =>
+                        updateBioLetter({ greeting: e.target.value })
+                      }
+                      placeholder="Hello, I'm Fina Rusmita"
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bio-role"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Artist Role / Practice
+                    </label>
+                    <input
+                      id="bio-role"
+                      type="text"
+                      maxLength={90}
+                      value={draftBio.role}
+                      onChange={(e) =>
+                        updateBioLetter({ role: e.target.value })
+                      }
+                      placeholder="Traditional & Digital Illustrator"
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bio-location"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Location (optional)
+                    </label>
+                    <input
+                      id="bio-location"
+                      type="text"
+                      maxLength={60}
+                      value={draftBio.location || ""}
+                      onChange={(e) =>
+                        updateBioLetter({ location: e.target.value })
+                      }
+                      placeholder="Indonesia"
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="bio-body"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Bio Letter Body (blank line starts a new paragraph)
+                    </label>
+                    <textarea
+                      id="bio-body"
+                      rows={5}
+                      maxLength={1800}
+                      value={draftBio.body}
+                      onChange={(e) =>
+                        updateBioLetter({ body: e.target.value })
+                      }
+                      placeholder="Write your artist story, inspirations, and mediums..."
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs leading-relaxed text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bio-specialties"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Mediums / Specialties (comma-separated, up to 8)
+                    </label>
+                    <input
+                      id="bio-specialties"
+                      type="text"
+                      value={bioTagsInput}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setBioTagsInput(raw);
+                        const parsed = raw
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean)
+                          .slice(0, 8);
+                        updateBioLetter({ specialties: parsed });
+                      }}
+                      placeholder="Colored Pencil, Graphite, Watercolor, Digital Illustration"
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bio-signature"
+                      className="block text-[11px] font-semibold text-[#082e29]"
+                    >
+                      Closing Signature
+                    </label>
+                    <input
+                      id="bio-signature"
+                      type="text"
+                      maxLength={60}
+                      value={draftBio.signature}
+                      onChange={(e) =>
+                        updateBioLetter({ signature: e.target.value })
+                      }
+                      placeholder="Warmly, Fina"
+                      className="mt-1 w-full rounded-lg border border-[#082e29]/18 bg-[#fafdfb] px-3 py-2 text-xs text-[#082e29] focus:border-[#136d5f] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Live Mini Sea-Dampened Parchment Letter Preview */}
+                <div className="mt-4 overflow-hidden rounded-xl border border-[#b49b74]/40 bg-[#0d5476]/12 p-3">
+                  <p className="mb-2 text-[10px] font-semibold tracking-wider text-[#245750] uppercase">
+                    Live Damp Parchment Letter Preview
+                  </p>
+                  <div className="damp-parchment-sheet relative overflow-hidden rounded-md border border-[#b49b74]/50 px-4 py-3.5 text-[#173242] shadow-sm">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 right-0 h-16 w-24 rounded-bl-full bg-[#87bccb]/20 blur-[1px]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 left-0 h-16 w-24 rounded-tr-full bg-[#87bccb]/18 blur-[1px]"
+                    />
+                    <p className="text-[9px] font-semibold tracking-[0.2em] text-[#1a6b82] uppercase">
+                      {draftBio.eyebrow || DEFAULT_BIO_LETTER.eyebrow}
+                    </p>
+                    <p className="mt-1 font-display text-lg font-medium leading-tight text-[#112c3c]">
+                      {draftBio.greeting || DEFAULT_BIO_LETTER.greeting}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-medium text-[#375c70]">
+                      {draftBio.role || DEFAULT_BIO_LETTER.role}
+                      {draftBio.location ? ` · ${draftBio.location}` : ""}
+                    </p>
+                    <p className="mt-2 line-clamp-3 whitespace-pre-line text-[11px] leading-relaxed text-[#1d3948]">
+                      {draftBio.body || DEFAULT_BIO_LETTER.body}
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#9e835c]/22 pt-2">
+                      <div className="flex flex-wrap gap-1">
+                        {(draftBio.specialties || []).slice(0, 4).map((tag, i) => (
+                          <span
+                            key={`${tag}-${i}`}
+                            className="rounded-full border border-[#196c84]/20 bg-[#e8f4f7]/70 px-2 py-0.5 text-[9px] font-medium text-[#154c61]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="font-display text-sm italic text-[#143040]">
+                        {draftBio.signature || DEFAULT_BIO_LETTER.signature}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -1301,6 +1301,147 @@ body {
   }
 }
 
+/* V50 Bottle Uncork, Scroll Ascent, Cork Reseat & Floating Damp Parchment Animations */
+@keyframes corkPopOut {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  32% {
+    transform: translate3d(-4px, -18px, 0) rotate(-10deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(-15px, -46px, 0) rotate(-28deg);
+    opacity: 0.86;
+  }
+  100% {
+    transform: translate3d(-22px, -62px, 0) rotate(-38deg);
+    opacity: 0;
+  }
+}
+
+@keyframes corkReseat {
+  0% {
+    transform: translate3d(-18px, -50px, 0) rotate(-30deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(0, 3px, 0) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes scrollEmergeFromBottle {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(0, -14px, 0) scale(0.98);
+    opacity: 1;
+  }
+  85% {
+    transform: translate3d(0, -108px, 0) scale(0.88);
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(0, -138px, 0) scale(0.82);
+    opacity: 0;
+  }
+}
+
+@keyframes scrollReturnToBottle {
+  0% {
+    transform: translate3d(0, -110px, 0) scale(0.86);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes corkSplashDrop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.45);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--cx, 12px), var(--cy, -26px), 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes parchmentFloatIdle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4.5px, 0);
+  }
+}
+
+.damp-parchment-sheet {
+  background-color: #f4ebd9;
+  background-image:
+    radial-gradient(ellipse 92% 70% at 50% 42%, rgba(255, 252, 244, 0.82) 0%, rgba(244, 232, 210, 0.36) 62%, rgba(212, 191, 156, 0.44) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(138, 112, 74, 0.022) 0px,
+      rgba(138, 112, 74, 0.022) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+.animate-cork-pop-out {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: corkPopOut 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-cork-reseat {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: corkReseat 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-scroll-emerge {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: scrollEmergeFromBottle 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+.animate-scroll-return {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: scrollReturnToBottle 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-cork-splash-drop {
+  will-change: transform, opacity;
+  animation: corkSplashDrop 0.48s ease-out forwards;
+}
+.animate-parchment-float-idle {
+  will-change: transform;
+  animation: parchmentFloatIdle 6.4s ease-in-out infinite;
+}
+
 .animate-bottle-buoyancy {
   will-change: transform;
   animation: bottleBuoyancy 7.8s ease-in-out infinite;
@@ -1652,6 +1793,12 @@ body {
   .animate-letter-alarm-bubble,
   .animate-letter-under-bubble,
   .animate-letter-beacon-pulse,
+  .animate-cork-pop-out,
+  .animate-cork-reseat,
+  .animate-scroll-emerge,
+  .animate-scroll-return,
+  .animate-cork-splash-drop,
+  .animate-parchment-float-idle,
   .animate-letter-bubble-rise,
   .animate-letter-ripple-arc,
   .animate-letter-glass-glint,

@@ -127,6 +127,16 @@ export interface Artwork {
   featuredInBook?: boolean;
 }
 
+export interface BioLetterSettings {
+  eyebrow: string;
+  greeting: string;
+  role: string;
+  location?: string;
+  body: string;
+  specialties: string[];
+  signature: string;
+}
+
 export interface SiteSettings {
   brandName: string;
   heroPrefix: string;
@@ -148,6 +158,7 @@ export interface SiteSettings {
   showSeabedReef: boolean;
   instagramUrl?: string;
   contactEmail?: string;
+  bioLetter?: BioLetterSettings;
   spreadsHeading: string;
   editionHeading: string;
   archiveHeading: string;
@@ -291,6 +302,22 @@ export const DEFAULT_SECTIONS: PortfolioSection[] = [
   },
 ];
 
+export const DEFAULT_BIO_LETTER: BioLetterSettings = {
+  eyebrow: "A Note From the Artist",
+  greeting: "Hello, I'm Fina Rusmita",
+  role: "Traditional & Digital Illustrator",
+  location: "Indonesia",
+  body:
+    "Thank you for finding this little bottle drifting along the tide. I am an illustrator who moves between tactile traditional media and digital craft, capturing quiet human expressions, botanical details, and story-rich scenes.\n\nEach volume beneath these waters gathers years of patient pencil layering, graphite studies, mineral watercolor washes, and visual design work. Take your time exploring the books below.",
+  specialties: [
+    "Colored Pencil",
+    "Graphite",
+    "Watercolor",
+    "Digital Illustration",
+  ],
+  signature: "Warmly, Fina",
+};
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: "Portofolio",
   heroPrefix: "Selected",
@@ -311,6 +338,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   showSeabedReef: true,
   instagramUrl: "",
   contactEmail: "",
+  bioLetter: { ...DEFAULT_BIO_LETTER },
   spreadsHeading: "Panoramic Spreads",
   editionHeading: "Printed Folio and Bookmarks",
   archiveHeading: "Archive",

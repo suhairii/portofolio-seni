@@ -1,5 +1,6 @@
 import { list, put, del } from "@vercel/blob";
 import {
+  DEFAULT_BIO_LETTER,
   DEFAULT_CATALOG,
   DEFAULT_SECTIONS,
   DEFAULT_SITE_SETTINGS,
@@ -9,6 +10,7 @@ import {
   type ArtworkCategory,
   type ArtworkFormat,
   type ArtworkStageMode,
+  type BioLetterSettings,
   type CardAspectMode,
   type HeroAlignment,
   type HeroLayoutMode,
@@ -142,6 +144,48 @@ function sanitizeOptionalText(value: unknown, maxLen = 220): string | undefined 
   return cleaned || undefined;
 }
 
+function sanitizeMultilineText(
+  value: unknown,
+  fallback: string,
+  maxLen = 1800
+): string {
+  if (typeof value !== "string") return fallback;
+  const cleaned = value
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, maxLen);
+  return cleaned || fallback;
+}
+
+function sanitizeBioLetter(raw: unknown): BioLetterSettings {
+  const obj = (raw && typeof raw === "object" ? raw : {}) as Record<
+    string,
+    unknown
+  >;
+
+  const rawSpecialties = Array.isArray(obj.specialties)
+    ? obj.specialties
+        .filter((s): s is string => typeof s === "string")
+        .map((s) => s.trim().slice(0, 36))
+        .filter(Boolean)
+        .slice(0, 8)
+    : DEFAULT_BIO_LETTER.specialties;
+
+  return {
+    eyebrow: sanitizeText(obj.eyebrow, DEFAULT_BIO_LETTER.eyebrow, 60),
+    greeting: sanitizeText(obj.greeting, DEFAULT_BIO_LETTER.greeting, 90),
+    role: sanitizeText(obj.role, DEFAULT_BIO_LETTER.role, 90),
+    location:
+      typeof obj.location === "string"
+        ? obj.location.trim().slice(0, 60)
+        : DEFAULT_BIO_LETTER.location || "",
+    body: sanitizeMultilineText(obj.body, DEFAULT_BIO_LETTER.body, 1800),
+    specialties: rawSpecialties,
+    signature: sanitizeText(obj.signature, DEFAULT_BIO_LETTER.signature, 60),
+  };
+}
+
 function sanitizeAutoPlay(value: unknown): number {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return 0;
@@ -216,6 +260,7 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
     showSeabedReef: obj.showSeabedReef !== false,
     instagramUrl: sanitizeSafeExternalUrl(obj.instagramUrl),
     contactEmail: sanitizeOptionalText(obj.contactEmail, 120) || "",
+    bioLetter: sanitizeBioLetter(obj.bioLetter),
     spreadsHeading: sanitizeText(
       obj.spreadsHeading,
       DEFAULT_SITE_SETTINGS.spreadsHeading,
