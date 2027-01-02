@@ -1162,13 +1162,15 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
   useEffect(() => {
     stageRef.current = bottleStage;
     if (bottleStage !== "closed") {
+      hoveredRef.current = false;
+      onHoverChange(false);
       if (clearTimerRef.current !== null) {
         window.clearTimeout(clearTimerRef.current);
         clearTimerRef.current = null;
       }
       setIsRinging(false);
     }
-  }, [bottleStage]);
+  }, [bottleStage, onHoverChange]);
 
   // Local self-contained intermittent alarm scheduler (0 re-renders to parent Hero or sibling bubbles!)
   useEffect(() => {
@@ -1182,7 +1184,12 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
       node && typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             (entries) => {
-              inViewRef.current = entries[0]?.isIntersecting ?? true;
+              const visible = entries[0]?.isIntersecting ?? true;
+              inViewRef.current = visible;
+              if (!visible && hoveredRef.current) {
+                hoveredRef.current = false;
+                onHoverChange(false);
+              }
             },
             { rootMargin: "80px" }
           )
@@ -1225,9 +1232,10 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
       if (intervalId !== null) window.clearInterval(intervalId);
       if (clearTimerRef.current !== null) window.clearTimeout(clearTimerRef.current);
     };
-  }, [reduce]);
+  }, [reduce, onHoverChange]);
 
   const handleHoverEnter = () => {
+    if (stageRef.current !== "closed") return;
     hoveredRef.current = true;
     // Pause active alarm shiver immediately on hover so clicking is effortless
     if (isRinging) {
@@ -1324,15 +1332,8 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
         ))}
       </div>
 
-      {/* Buoyant bobbing wrapper OR active double-ring alarm shiver OR tactile uncork recoil */}
+      {/* Buoyant bobbing wrapper OR active double-ring alarm shiver OR tactile uncork recoil (no key remount -> never drops mouseleave!) */}
       <div
-        key={
-          bottleStage === "uncorking"
-            ? "uncork-recoil"
-            : isRinging
-            ? `ring-${alarmBurstId}`
-            : "calm"
-        }
         className={`relative z-20 h-full w-full ${
           reduce
             ? "-rotate-[9deg]"
@@ -1345,12 +1346,19 @@ const SlenderMessageBottle = memo(function SlenderMessageBottle({
       >
         <button
           type="button"
-          onClick={() => onClick?.()}
-          onMouseEnter={handleHoverEnter}
-          onMouseLeave={handleHoverLeave}
-          onFocus={handleHoverEnter}
+          onClick={(e) => {
+            handleHoverLeave();
+            e.currentTarget.blur();
+            onClick?.();
+          }}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") {
+              handleHoverEnter();
+            }
+          }}
+          onPointerLeave={handleHoverLeave}
           onBlur={handleHoverLeave}
-          aria-label="Message in a bottle"
+          aria-label="Bio in the bottle"
           className="group relative block h-full w-full cursor-pointer transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.05] focus-visible:-translate-y-1.5 focus-visible:scale-[1.05] focus-visible:outline-none active:scale-[0.98]"
         >
           {/* Subtle sunlit aqua-pearl rim bloom revealed smoothly on hover/focus */}
@@ -2072,13 +2080,30 @@ export function OceanBottleSplitHero({
   onOpenLetterBottle,
 }: OceanBottleSplitHeroProps) {
   const reduce = useReducedMotion();
+  const heroRootRef = useRef<HTMLDivElement | null>(null);
   const [hoveredArt, setHoveredArt] = useState<Artwork | null>(null);
   const [hoveredLetter, setHoveredLetter] = useState(false);
   const [letterStage, setLetterStage] = useState<BottleLetterStage>("closed");
   const stageTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const node = heroRootRef.current;
+    const observer =
+      node && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries[0] && !entries[0].isIntersecting) {
+                setHoveredArt(null);
+                setHoveredLetter(false);
+              }
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    if (node && observer) observer.observe(node);
+
     return () => {
+      observer?.disconnect();
       if (stageTimerRef.current !== null) {
         window.clearTimeout(stageTimerRef.current);
       }
@@ -2089,6 +2114,7 @@ export function OceanBottleSplitHero({
     onOpenLetterBottle?.();
     if (letterStage !== "closed") return;
     setHoveredLetter(false);
+    setHoveredArt(null);
     if (stageTimerRef.current !== null) {
       window.clearTimeout(stageTimerRef.current);
     }
@@ -2105,6 +2131,8 @@ export function OceanBottleSplitHero({
   };
 
   const handleCloseLetterBottle = () => {
+    setHoveredLetter(false);
+    setHoveredArt(null);
     if (letterStage !== "open" && letterStage !== "uncorking") return;
     if (stageTimerRef.current !== null) {
       window.clearTimeout(stageTimerRef.current);
@@ -2130,7 +2158,14 @@ export function OceanBottleSplitHero({
   const outerArtworks = selectedArtworks.slice(5, 10);
 
   return (
-    <div className="relative h-[830px] w-full overflow-hidden md:h-[clamp(780px,100svh,930px)]">
+    <div
+      ref={heroRootRef}
+      onPointerLeave={() => {
+        setHoveredArt(null);
+        setHoveredLetter(false);
+      }}
+      className="relative h-[830px] w-full overflow-hidden md:h-[clamp(780px,100svh,930px)]"
+    >
       {/* 1. FULL-BLEED 100vw ATMOSPHERIC SKY -> SUNLIT OCEAN DEPTH GRADIENT (alpha-dissolves to 0 into continuous body ocean!) */}
       <div
         aria-hidden="true"
@@ -2589,14 +2624,9 @@ export function OceanBottleSplitHero({
               </p>
             </>
           ) : (
-            <>
-              <p className="truncate font-display text-sm font-medium text-[#fff6e5]">
-                Message in a Bottle
-              </p>
-              <p className="truncate text-[11px] text-[#b4dff2]">
-                Click to uncork &amp; read artist bio
-              </p>
-            </>
+            <p className="truncate font-display text-sm font-medium text-[#fff6e5]">
+              Bio in the Bottle
+            </p>
           )}
         </div>
       )}
